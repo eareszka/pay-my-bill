@@ -1,486 +1,534 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-15T00:00:00Z",
+  "generatedAt": "2026-12-05T00:00:00Z",
   "title": "Design System: Yearnly",
   "extensions": {
     "colorMeta": {
-      "shell": {
+      "accent": {
         "role": "primary",
-        "displayName": "Dollar Green",
+        "displayName": "Yearnly Green",
         "canonical": "#3a7558",
-        "oklch": "oklch(51.4% 0.078 160.5)",
         "tonalRamp": [
-          "#001006",
-          "#082c1d",
-          "#1e4c37",
-          "#366e53",
-          "#5d8f75",
-          "#87b09a",
-          "#b2d2c0",
-          "#def5e8"
-        ]
+          "#0f2a1b",
+          "#1d4632",
+          "#2f6249",
+          "#3a7558",
+          "#4f9a73",
+          "#5fbf8c",
+          "#a9dcc0",
+          "#dcf1e6"
+        ],
+        "cssVar": "--accent",
+        "note": "Only accent. 5.43:1 under white text; 3.87:1 on black, so fills, large type and UI marks only there."
       },
-      "shell-deep": {
+      "accent-hover": {
         "role": "primary",
-        "displayName": "Deep Dollar",
+        "displayName": "Deep Green",
         "canonical": "#2f6249",
-        "oklch": "oklch(45.3% 0.069 160.5)",
         "tonalRamp": [
-          "#001006",
-          "#082d1d",
-          "#1f4c37",
-          "#3d6d55",
-          "#668d77",
-          "#8eae9c",
-          "#b8d0c2",
-          "#e3f3ea"
-        ]
+          "#0f2a1b",
+          "#1d4632",
+          "#2f6249",
+          "#3a7558",
+          "#4f9a73",
+          "#5fbf8c",
+          "#a9dcc0",
+          "#dcf1e6"
+        ],
+        "cssVar": "--accent-hover"
       },
-      "on-shell": {
+      "on-accent": {
         "role": "primary",
-        "displayName": "Shell White",
+        "displayName": "On Green",
         "canonical": "#ffffff",
-        "oklch": "oklch(100.0% 0.000 89.9)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#252525",
-          "#424242",
-          "#616161",
-          "#828282",
-          "#a5a5a5",
-          "#c9c9c9",
-          "#eeeeee"
-        ]
+          "#000000",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#a1a1a6",
+          "#e5e5ea",
+          "#f2f2f7"
+        ],
+        "cssVar": "--on-accent"
       },
-      "on-shell-muted": {
+      "accent-ink-on-ground": {
         "role": "primary",
-        "displayName": "Pale Mint",
-        "canonical": "#e8f2eb",
-        "oklch": "oklch(95.2% 0.014 155.6)",
+        "displayName": "Small-Words Green",
+        "canonical": "#5fbf8c",
         "tonalRamp": [
-          "#0a0b0b",
-          "#242525",
-          "#414241",
-          "#5f6260",
-          "#7f8480",
-          "#a1a7a2",
-          "#c3cbc6",
-          "#e7f1ea"
-        ]
+          "#0f2a1b",
+          "#1d4632",
+          "#2f6249",
+          "#3a7558",
+          "#4f9a73",
+          "#5fbf8c",
+          "#a9dcc0",
+          "#dcf1e6"
+        ],
+        "cssVar": "--accent-ink",
+        "note": "9.32:1 on black. Inside cards the light scope sets --accent-ink to #3a7558."
       },
-      "on-shell-hover": {
-        "role": "primary",
-        "displayName": "Shell White Hover",
-        "canonical": "#e2eee6",
-        "oklch": "oklch(93.8% 0.017 156.9)",
-        "tonalRamp": [
-          "#0a0b0b",
-          "#242524",
-          "#404341",
-          "#5e6260",
-          "#7e8480",
-          "#9fa7a2",
-          "#c2ccc5",
-          "#e6f2ea"
-        ]
-      },
-      "want": {
-        "role": "secondary",
-        "displayName": "Want Sage",
-        "canonical": "#b9dcc3",
-        "oklch": "oklch(86.2% 0.050 154.2)",
-        "tonalRamp": [
-          "#090c0a",
-          "#222623",
-          "#3c453e",
-          "#57665b",
-          "#74887a",
-          "#92ad9a",
-          "#b2d3bb",
-          "#d9f8e1"
-        ]
-      },
-      "need": {
-        "role": "secondary",
-        "displayName": "Need Seafoam",
-        "canonical": "#8fcfc0",
-        "oklch": "oklch(80.7% 0.069 178.2)",
-        "tonalRamp": [
-          "#070d0b",
-          "#1d2825",
-          "#324742",
-          "#496961",
-          "#628c82",
-          "#7bb2a5",
-          "#9ad8c9",
-          "#c8fbef"
-        ]
-      },
-      "on-field": {
-        "role": "secondary",
-        "displayName": "Field Ink",
-        "canonical": "#16261d",
-        "oklch": "oklch(25.1% 0.028 159.0)",
-        "tonalRamp": [
-          "#030e08",
-          "#192920",
-          "#38463e",
-          "#59655d",
-          "#7c857f",
-          "#a0a7a3",
-          "#c6cac8",
-          "#ecefed"
-        ]
-      },
-      "on-field-muted": {
-        "role": "secondary",
-        "displayName": "Field Ink Muted",
-        "canonical": "#2f4a3a",
-        "oklch": "oklch(38.2% 0.043 157.6)",
-        "tonalRamp": [
-          "#020f07",
-          "#152a1e",
-          "#2e4939",
-          "#506859",
-          "#74887c",
-          "#9aaaa0",
-          "#c1ccc5",
-          "#eaf0ec"
-        ]
-      },
-      "field-track": {
-        "role": "secondary",
-        "displayName": "Field Track",
-        "canonical": "rgb(22 38 29 / 0.2)",
-        "note": "20% of the green-black ink; the track under meters and step bars on a field.",
-        "tonalRamp": [
-          "#030e08",
-          "#192920",
-          "#38463e",
-          "#59655d",
-          "#7c857f",
-          "#a0a7a3",
-          "#c6cac8",
-          "#ecefed"
-        ]
-      },
-      "press": {
-        "role": "secondary",
-        "displayName": "Press Green",
-        "canonical": "#2f6249",
-        "oklch": "oklch(45.3% 0.069 160.5)",
-        "tonalRamp": [
-          "#001006",
-          "#082d1d",
-          "#1f4c37",
-          "#3d6d55",
-          "#668d77",
-          "#8eae9c",
-          "#b8d0c2",
-          "#e3f3ea"
-        ]
-      },
-      "bg": {
+      "ground": {
         "role": "neutral",
-        "displayName": "Jar Glass",
-        "canonical": "#f4f6f0",
-        "oklch": "oklch(97.0% 0.008 121.6)",
+        "displayName": "Stage Black",
+        "canonical": "#000000",
         "tonalRamp": [
-          "#0b0b0b",
-          "#252524",
-          "#424241",
-          "#616160",
-          "#828380",
-          "#a4a5a2",
-          "#c8cac5",
-          "#edefea"
-        ]
+          "#000000",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#a1a1a6",
+          "#e5e5ea",
+          "#f2f2f7"
+        ],
+        "cssVar": "--bg"
       },
-      "surface": {
+      "card": {
         "role": "neutral",
-        "displayName": "Panel White",
+        "displayName": "Card White",
         "canonical": "#ffffff",
-        "oklch": "oklch(100.0% 0.000 89.9)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#252525",
-          "#424242",
-          "#616161",
-          "#828282",
-          "#a5a5a5",
-          "#c9c9c9",
-          "#eeeeee"
-        ]
+          "#000000",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#a1a1a6",
+          "#e5e5ea",
+          "#f2f2f7"
+        ],
+        "cssVar": "--surface"
       },
-      "ink": {
+      "ink-on-ground": {
         "role": "neutral",
-        "displayName": "Green-Black Ink",
-        "canonical": "#16261d",
-        "oklch": "oklch(25.1% 0.028 159.0)",
-        "tonalRamp": [
-          "#030e08",
-          "#192920",
-          "#38463e",
-          "#59655d",
-          "#7c857f",
-          "#a0a7a3",
-          "#c6cac8",
-          "#ecefed"
-        ]
-      },
-      "deep": {
-        "role": "neutral",
-        "displayName": "Deep Ink",
-        "canonical": "#16261d",
-        "oklch": "oklch(25.1% 0.028 159.0)",
-        "tonalRamp": [
-          "#030e08",
-          "#192920",
-          "#38463e",
-          "#59655d",
-          "#7c857f",
-          "#a0a7a3",
-          "#c6cac8",
-          "#ecefed"
-        ]
-      },
-      "muted": {
-        "role": "neutral",
-        "displayName": "Moss Gray",
-        "canonical": "#4d5c52",
-        "oklch": "oklch(45.9% 0.025 156.1)",
-        "tonalRamp": [
-          "#070d09",
-          "#1e2821",
-          "#39463d",
-          "#57655c",
-          "#79867d",
-          "#9ea8a1",
-          "#c3cbc6",
-          "#ebf0ec"
-        ]
-      },
-      "line": {
-        "role": "neutral",
-        "displayName": "Hairline",
-        "canonical": "#dbe2d8",
-        "oklch": "oklch(90.5% 0.015 136.1)",
-        "tonalRamp": [
-          "#0b0b0a",
-          "#242524",
-          "#414240",
-          "#5f625e",
-          "#80847e",
-          "#a2a7a0",
-          "#c5cbc2",
-          "#eaf1e7"
-        ]
-      },
-      "edge": {
-        "role": "neutral",
-        "displayName": "Edge",
-        "canonical": "#7e8e82",
-        "oklch": "oklch(63.0% 0.026 153.2)",
-        "tonalRamp": [
-          "#090c0a",
-          "#212723",
-          "#3c443e",
-          "#5a645c",
-          "#79867c",
-          "#9ba99f",
-          "#c1cdc4",
-          "#e8f1ea"
-        ]
-      },
-      "action-bg": {
-        "role": "primary",
-        "displayName": "Action Green",
-        "canonical": "#3a7558",
-        "oklch": "oklch(51.4% 0.078 160.5)",
-        "tonalRamp": [
-          "#001006",
-          "#082c1d",
-          "#1e4c37",
-          "#366e53",
-          "#5d8f75",
-          "#87b09a",
-          "#b2d2c0",
-          "#def5e8"
-        ]
-      },
-      "action-fg": {
-        "role": "primary",
-        "displayName": "On Action",
+        "displayName": "Ground Ink",
         "canonical": "#ffffff",
-        "oklch": "oklch(100.0% 0.000 89.9)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#252525",
-          "#424242",
-          "#616161",
-          "#828282",
-          "#a5a5a5",
-          "#c9c9c9",
-          "#eeeeee"
+          "#000000",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#a1a1a6",
+          "#e5e5ea",
+          "#f2f2f7"
+        ],
+        "cssVar": "--ink (root)"
+      },
+      "muted-on-ground": {
+        "role": "neutral",
+        "displayName": "Ground Muted",
+        "canonical": "#a1a1a6",
+        "tonalRamp": [
+          "#000000",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#a1a1a6",
+          "#e5e5ea",
+          "#f2f2f7"
+        ],
+        "cssVar": "--muted (root)",
+        "note": "8.16:1 on black."
+      },
+      "line-on-ground": {
+        "role": "neutral",
+        "displayName": "Ground Line",
+        "canonical": "#2c2c2e",
+        "tonalRamp": [
+          "#000000",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#a1a1a6",
+          "#e5e5ea",
+          "#f2f2f7"
+        ],
+        "cssVar": "--line / --fill-hover (root)"
+      },
+      "edge-on-ground": {
+        "role": "neutral",
+        "displayName": "Ground Edge",
+        "canonical": "#6e6e73",
+        "tonalRamp": [
+          "#000000",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#a1a1a6",
+          "#e5e5ea",
+          "#f2f2f7"
+        ],
+        "cssVar": "--edge (root)",
+        "note": "Control strokes, 4.14:1 on black."
+      },
+      "fill-on-ground": {
+        "role": "neutral",
+        "displayName": "Ground Fill",
+        "canonical": "#1c1c1e",
+        "tonalRamp": [
+          "#000000",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#a1a1a6",
+          "#e5e5ea",
+          "#f2f2f7"
+        ],
+        "cssVar": "--fill (root)"
+      },
+      "nav-fill": {
+        "role": "neutral",
+        "displayName": "Nav Gray",
+        "canonical": "#3a3a3c",
+        "tonalRamp": [
+          "#000000",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#a1a1a6",
+          "#e5e5ea",
+          "#f2f2f7"
+        ],
+        "cssVar": "--nav-fill"
+      },
+      "nav-fill-hover": {
+        "role": "neutral",
+        "displayName": "Nav Gray Hover",
+        "canonical": "#48484a",
+        "tonalRamp": [
+          "#000000",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#a1a1a6",
+          "#e5e5ea",
+          "#f2f2f7"
         ]
       },
-      "action-hover": {
-        "role": "primary",
-        "displayName": "Action Green Hover",
-        "canonical": "#2f6249",
-        "oklch": "oklch(45.3% 0.069 160.5)",
+      "ink-on-card": {
+        "role": "neutral",
+        "displayName": "Card Ink",
+        "canonical": "#000000",
         "tonalRamp": [
-          "#001006",
-          "#082d1d",
-          "#1f4c37",
-          "#3d6d55",
-          "#668d77",
-          "#8eae9c",
-          "#b8d0c2",
-          "#e3f3ea"
-        ]
+          "#000000",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#a1a1a6",
+          "#e5e5ea",
+          "#f2f2f7"
+        ],
+        "cssVar": "--ink (light scope)"
       },
-      "good": {
-        "role": "status",
-        "displayName": "Follow-through Green",
-        "canonical": "#12784a",
-        "oklch": "oklch(50.7% 0.114 157.2)",
+      "muted-on-card": {
+        "role": "neutral",
+        "displayName": "Card Muted",
+        "canonical": "#6e6e73",
         "tonalRamp": [
-          "#001203",
-          "#002f15",
-          "#00502d",
-          "#0f7447",
-          "#4a946b",
-          "#7ab591",
-          "#a9d6b9",
-          "#d8f8e3"
-        ]
+          "#000000",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#a1a1a6",
+          "#e5e5ea",
+          "#f2f2f7"
+        ],
+        "cssVar": "--muted (light scope)",
+        "note": "5.07:1 on white, 4.54:1 on #f2f2f7."
       },
-      "good-tint": {
-        "role": "status",
-        "displayName": "Green Tint",
-        "canonical": "#dcf1e6",
-        "oklch": "oklch(94.0% 0.027 163.2)",
+      "line-on-card": {
+        "role": "neutral",
+        "displayName": "Card Line",
+        "canonical": "#e5e5ea",
         "tonalRamp": [
-          "#0a0c0b",
-          "#232624",
-          "#3f4341",
-          "#5c6360",
-          "#7b8580",
-          "#9ba9a2",
-          "#bdcec5",
-          "#e0f4e9"
-        ]
+          "#000000",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#a1a1a6",
+          "#e5e5ea",
+          "#f2f2f7"
+        ],
+        "cssVar": "--line (light scope)"
       },
-      "bad": {
-        "role": "status",
-        "displayName": "Tomato",
+      "edge-on-card": {
+        "role": "neutral",
+        "displayName": "Card Edge",
+        "canonical": "#86868b",
+        "tonalRamp": [
+          "#000000",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#a1a1a6",
+          "#e5e5ea",
+          "#f2f2f7"
+        ],
+        "cssVar": "--edge (light scope)",
+        "note": "Control strokes, 3.62:1 on white."
+      },
+      "fill-on-card": {
+        "role": "neutral",
+        "displayName": "Card Fill",
+        "canonical": "#f2f2f7",
+        "tonalRamp": [
+          "#000000",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#a1a1a6",
+          "#e5e5ea",
+          "#f2f2f7"
+        ],
+        "cssVar": "--fill (light scope)"
+      },
+      "danger": {
+        "role": "error",
+        "displayName": "Danger Red",
         "canonical": "#c4302b",
-        "oklch": "oklch(54.2% 0.186 27.4)",
         "tonalRamp": [
-          "#250000",
-          "#4f0000",
-          "#7d0f0f",
-          "#ae2623",
-          "#d45046",
-          "#ef8074",
-          "#ffaea2",
-          "#ffdbd2"
+          "#3b1411",
+          "#7a1d18",
+          "#a5241e",
+          "#c4302b",
+          "#ff453a",
+          "#ff6961",
+          "#f6b3ae",
+          "#fbe3e1"
+        ],
+        "note": "Destructive button fill on either ground."
+      },
+      "danger-hover": {
+        "role": "error",
+        "displayName": "Danger Red Hover",
+        "canonical": "#a5241e",
+        "tonalRamp": [
+          "#3b1411",
+          "#7a1d18",
+          "#a5241e",
+          "#c4302b",
+          "#ff453a",
+          "#ff6961",
+          "#f6b3ae",
+          "#fbe3e1"
         ]
       },
-      "bad-text": {
-        "role": "status",
-        "displayName": "Tomato Text",
+      "error-text-on-ground": {
+        "role": "error",
+        "displayName": "Ground Error Words",
+        "canonical": "#ff6961",
+        "tonalRamp": [
+          "#3b1411",
+          "#7a1d18",
+          "#a5241e",
+          "#c4302b",
+          "#ff453a",
+          "#ff6961",
+          "#f6b3ae",
+          "#fbe3e1"
+        ],
+        "cssVar": "--bad-text (root)",
+        "note": "7.45:1 on black."
+      },
+      "error-stroke-on-ground": {
+        "role": "error",
+        "displayName": "Ground Error Stroke",
+        "canonical": "#ff453a",
+        "tonalRamp": [
+          "#3b1411",
+          "#7a1d18",
+          "#a5241e",
+          "#c4302b",
+          "#ff453a",
+          "#ff6961",
+          "#f6b3ae",
+          "#fbe3e1"
+        ],
+        "cssVar": "--bad (root)"
+      },
+      "error-tint-on-ground": {
+        "role": "error",
+        "displayName": "Ground Error Tint",
+        "canonical": "#3b1411",
+        "tonalRamp": [
+          "#3b1411",
+          "#7a1d18",
+          "#a5241e",
+          "#c4302b",
+          "#ff453a",
+          "#ff6961",
+          "#f6b3ae",
+          "#fbe3e1"
+        ],
+        "cssVar": "--bad-tint (root)"
+      },
+      "error-text-on-card": {
+        "role": "error",
+        "displayName": "Card Error Words",
         "canonical": "#b0261f",
-        "oklch": "oklch(49.6% 0.175 28.4)",
         "tonalRamp": [
-          "#260000",
-          "#500000",
-          "#7e0b0a",
-          "#af251e",
-          "#cc594d",
-          "#e6877a",
-          "#ffb3a7",
-          "#ffdfd7"
-        ]
+          "#3b1411",
+          "#7a1d18",
+          "#a5241e",
+          "#c4302b",
+          "#ff453a",
+          "#ff6961",
+          "#f6b3ae",
+          "#fbe3e1"
+        ],
+        "cssVar": "--bad-text (light scope)"
       },
-      "bad-tint": {
-        "role": "status",
-        "displayName": "Tomato Tint",
+      "error-tint-on-card": {
+        "role": "error",
+        "displayName": "Card Error Tint",
         "canonical": "#fbe3e1",
-        "oklch": "oklch(93.5% 0.027 23.4)",
         "tonalRamp": [
-          "#0d0a0a",
-          "#272424",
-          "#454140",
-          "#675f5e",
-          "#8b7f7e",
-          "#b1a19f",
-          "#d8c4c2",
-          "#ffe8e6"
-        ]
+          "#3b1411",
+          "#7a1d18",
+          "#a5241e",
+          "#c4302b",
+          "#ff453a",
+          "#ff6961",
+          "#f6b3ae",
+          "#fbe3e1"
+        ],
+        "cssVar": "--bad-tint (light scope)"
       },
-      "info-tint": {
-        "role": "neutral",
-        "displayName": "Info Tint",
-        "canonical": "#e5ece4",
-        "oklch": "oklch(93.6% 0.013 141.8)",
+      "confirmed-on-ground": {
+        "role": "status",
+        "displayName": "Confirmed Green (ground)",
+        "canonical": "#30d158",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242524",
-          "#414241",
-          "#60625f",
-          "#80837f",
-          "#a2a6a1",
-          "#c5cbc4",
-          "#eaf1e9"
-        ]
+          "#0f2a1b",
+          "#0d4d2f",
+          "#12784a",
+          "#1f9d5f",
+          "#30d158",
+          "#7ee2a0",
+          "#bdf0cf",
+          "#dcf1e6"
+        ],
+        "cssVar": "--good (root)",
+        "note": "Confirmed-gift mark and success only; not an accent."
       },
-      "mark-empty": {
-        "role": "neutral",
-        "displayName": "Meter Track",
-        "canonical": "#dbe2d8",
-        "oklch": "oklch(90.5% 0.015 136.1)",
+      "confirmed-tint-on-ground": {
+        "role": "status",
+        "displayName": "Confirmed Tint (ground)",
+        "canonical": "#0f2a1b",
         "tonalRamp": [
-          "#0b0b0a",
-          "#242524",
-          "#414240",
-          "#5f625e",
-          "#80847e",
-          "#a2a7a0",
-          "#c5cbc2",
-          "#eaf1e7"
-        ]
+          "#0f2a1b",
+          "#0d4d2f",
+          "#12784a",
+          "#1f9d5f",
+          "#30d158",
+          "#7ee2a0",
+          "#bdf0cf",
+          "#dcf1e6"
+        ],
+        "cssVar": "--good-tint (root)"
+      },
+      "confirmed-on-card": {
+        "role": "status",
+        "displayName": "Confirmed Green (card)",
+        "canonical": "#12784a",
+        "tonalRamp": [
+          "#0f2a1b",
+          "#0d4d2f",
+          "#12784a",
+          "#1f9d5f",
+          "#30d158",
+          "#7ee2a0",
+          "#bdf0cf",
+          "#dcf1e6"
+        ],
+        "cssVar": "--good (light scope)"
+      },
+      "confirmed-tint-on-card": {
+        "role": "status",
+        "displayName": "Confirmed Tint (card)",
+        "canonical": "#dcf1e6",
+        "tonalRamp": [
+          "#0f2a1b",
+          "#0d4d2f",
+          "#12784a",
+          "#1f9d5f",
+          "#30d158",
+          "#7ee2a0",
+          "#bdf0cf",
+          "#dcf1e6"
+        ],
+        "cssVar": "--good-tint (light scope)"
+      },
+      "accent-tint-on-ground": {
+        "role": "accent",
+        "displayName": "Accent Tint (ground)",
+        "canonical": "#13261c",
+        "tonalRamp": [
+          "#0f2a1b",
+          "#13261c",
+          "#2f6249",
+          "#3a7558",
+          "#5fbf8c",
+          "#dcf1e6",
+          "#e3efe8"
+        ],
+        "cssVar": "--accent-tint (root)"
+      },
+      "accent-tint-on-card": {
+        "role": "accent",
+        "displayName": "Accent Tint (card)",
+        "canonical": "#e3efe8",
+        "tonalRamp": [
+          "#0f2a1b",
+          "#13261c",
+          "#2f6249",
+          "#3a7558",
+          "#5fbf8c",
+          "#dcf1e6",
+          "#e3efe8"
+        ],
+        "cssVar": "--accent-tint (light scope)"
       }
     },
     "typographyMeta": {
-      "display-hero": {
-        "displayName": "Display Hero",
-        "purpose": "The ask's title on the feed card and post hero; uppercase."
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "The \"Yearnly\" wordmark only, uppercase League Gothic; 1.875rem on the front door. font-display: block."
       },
-      "display": {
-        "displayName": "Display",
-        "purpose": "Page titles, empty-stage title, profile level; uppercase."
+      "large-title": {
+        "displayName": "Large Title",
+        "purpose": "Page and empty-state titles, sentence case, balanced wrap. Screen display sizes clamp this voice up to 2.75rem."
       },
-      "brand": {
-        "displayName": "Brand",
-        "purpose": "The wordmark in the top bar; uppercase."
-      },
-      "title": {
-        "displayName": "Title",
-        "purpose": "Section titles."
+      "section-title": {
+        "displayName": "Section Title",
+        "purpose": "Section heads and panel legends; 1rem at h3."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "All running text and controls."
+        "purpose": "All running text; long text near 68ch."
       },
-      "figure": {
-        "displayName": "Figure",
-        "purpose": "Raised and gift amounts; tabular numerals."
+      "hint": {
+        "displayName": "Hint",
+        "purpose": "Help text and secondary lines in the muted tone."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Nav and rail labels, deck count."
+        "purpose": "The tag only: uppercase metadata (bylines, categories). Never a kicker above a heading."
       }
     },
     "shadows": [],
@@ -488,466 +536,230 @@
       {
         "name": "fast",
         "value": "140ms",
-        "purpose": "Hover and state transitions on buttons, nav, tab, rail glyphs."
+        "purpose": "Default duration for colour and press transitions (--fast)."
       },
       {
         "name": "ease-out",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Settle easing and press/scale transitions."
+        "purpose": "Default easing for presses, slides and arrivals (--ease-out)."
       },
       {
-        "name": "throw",
-        "value": "180ms cubic-bezier(0.4, 0, 1, 1)",
-        "purpose": "A committed swipe throws the ticket off-screen, then follows the link."
+        "name": "press-pill",
+        "value": "transform: scale(0.98)",
+        "purpose": "Pills, tabs and links give on press."
       },
       {
-        "name": "settle",
-        "value": "200ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "An uncommitted drag returns to rest."
+        "name": "press-circle",
+        "value": "transform: scale(0.92)",
+        "purpose": "Circles, discs and nav glyphs give on press."
       },
       {
-        "name": "tilt",
-        "value": "4deg",
-        "purpose": "Maximum rotation, proportional to drag share of card width."
+        "name": "nav-circle-slide",
+        "value": "pill.js moves the current link's ::before",
+        "purpose": "The green circle slides from the section you left to the one you open."
       },
       {
-        "name": "drag-start",
-        "value": "8px",
-        "purpose": "Horizontal travel before a press becomes a drag."
+        "name": "sheet-in",
+        "value": "translateY(100%) to 0, 320ms ease-out",
+        "purpose": "A post slides up over the feed as a sheet."
       },
       {
-        "name": "toward",
-        "value": "24px",
-        "purpose": "Travel before the target rail glyph lights (stage data-toward)."
+        "name": "sheet-out",
+        "value": "0 to translateY(100%), 240ms cubic-bezier(0.4, 0, 1, 1)",
+        "purpose": "The sheet drops back off the feed, faster."
       },
       {
-        "name": "commit",
-        "value": "30% of card width, or flick > 0.5px/ms over >= 30px within 100ms",
-        "purpose": "Threshold to throw."
-      },
-      {
-        "name": "resist",
-        "value": "0.25",
-        "purpose": "Give when there is no neighbor in that direction."
+        "name": "fixed-bars",
+        "value": "view-transition-name topbar / tabbar / navyou, animation: none",
+        "purpose": "Both bars hold still through every page change."
       },
       {
         "name": "reduced-motion",
-        "value": "opacity fade, 120ms",
-        "purpose": "prefers-reduced-motion: the card fades instead of translating and tilting."
-      },
-      {
-        "name": "press",
-        "value": "scale(0.98)",
-        "purpose": "Button active state."
-      },
-      {
-        "name": "how-field",
-        "value": "cross-document view transition, names field-help / field-ask, 460ms var(--ease-out); group overflow clip, z-index 1, 28px (var(--r-bubble)) radius from 960px; group background in the field color only under types keep-help / keep-ask (both pages carry the field), otherwise the partnerless field just fades; snapshots object-fit none, object-position left bottom",
-        "purpose": "The tapped home door grows into its story field and the other door shrinks into the docked strip; on sign-up the story field sinks into the back strip; only under prefers-reduced-motion: no-preference."
-      },
-      {
-        "name": "how-cut",
-        "value": "clip-path inset(0 0 0 100%) + translateX(32px) to rest, 420ms var(--ease-out); old step fades and moves 32px left, 220ms ease-in",
-        "purpose": "Each story step's content (how-step) wipes in from the right."
-      },
-      {
-        "name": "how-back",
-        "value": "view transition type back: clip-path inset(0 100% 0 0) + translateX(-32px) in, old leaves 32px right",
-        "purpose": "Going back a step, to the doors (step 0), or from sign-up (step 99) to the story reverses the cut; set by how.js on pagereveal."
-      },
-      {
-        "name": "how-open",
-        "value": "view transition type open: incoming how-step delayed 220ms",
-        "purpose": "Opening a door or switching stories lets the field land before the words cut in."
-      },
-      {
-        "name": "join-handoff",
-        "value": "view transition name join-card on .how-end / .join-card, 460ms var(--ease-out), group overflow clip at var(--pill), z-index 2 with how-step; old snapshot centered, fades out 120ms after 100ms ease-in; new snapshot left top, fades in 200ms ease-out",
-        "purpose": "The last step's green Sign up grows into the sign-up form card while the step words cut and the field sinks into the strip; reduced motion is plain navigation."
-      },
-      {
-        "name": "how-swipe",
-        "value": "60px horizontal, pointer non-mouse, |dx| >= 1.5 * |dy|; ArrowLeft / ArrowRight",
-        "purpose": "Swipe or arrow keys follow the Back / Next links on story steps."
-      },
-      {
-        "name": "door-arrive",
-        "value": "html.arrive: .home-door clip-path inset(100% -24px -24px -24px) to inset(-24px), 520ms var(--ease-out), ask +110ms; words rise 12px and fade 420ms from 300ms (ask 410ms); .home-way-in fades 360ms from 560ms; reduced motion: 200ms fade",
-        "purpose": "On a fresh open of / the doors fill from the foot like a tip jar (#203); the -24px inset keeps the pointed tails unclipped."
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Nothing scales or slides; colour still answers every press."
       }
     ],
     "breakpoints": [
       {
         "name": "narrow",
-        "value": "max-width: 380px",
-        "purpose": "Tighter card right padding and tab gap."
+        "value": "max-width: 380px"
+      },
+      {
+        "name": "phone",
+        "value": "max-width: 959px"
+      },
+      {
+        "name": "short-phone",
+        "value": "max-width: 959px and max-height: 700px"
       },
       {
         "name": "desktop",
-        "value": "min-width: 960px",
-        "purpose": "Nav into top bar; the feed card becomes a wide ask (up to 660px) joined to a 400px Chip in panel with rail circles outside; post page two columns."
+        "value": "min-width: 960px"
       }
     ],
-    "layout": {
-      "container": "640px",
-      "desktopMax": "1120px",
-      "barHeight": {
-        "phone": "52px",
-        "desktop": "60px",
-        "frontDoor": "env(safe-area-inset-top) (no top bar on the logged-out home and How stories, #205)"
-      },
-      "navHeight": {
-        "phone": "64px",
-        "desktop": "0px"
-      },
-      "stage": {
-        "phone": "full bleed between the bars, min-height 520px; the ticket is an inset ask bubble at 8px 10px 12px",
-        "desktop": "up to 660px wide, min(620px, 100dvh - 230px) tall (460px min), joined to the 400px side panel; stage 28/0/0/28, side 0/28/6/0; alone, 28/28/6/28"
-      },
-      "sidePanel": "400px",
-      "desktopFeedMax": "1240px"
+    "focus": {
+      "onGround": "outline: 2px solid #ffffff; outline-offset: 2px",
+      "inCard": "outline: 2px solid #000000 (drawn inside the card, negative offset)",
+      "rule": "The ring takes --ink of the scope it is drawn in; a white surface whose ring falls outside it on black overrides to #ffffff."
     },
-    "theme": {
-      "scheme": "light only",
-      "note": "color-scheme: light on :root; prefers-color-scheme is ignored and there is no dark token set (owner, 2026-11-14, #200).",
-      "themeColor": "#3a7558",
-      "manifestBackground": "#3a7558"
-    },
-    "fades": [
-      {
-        "name": "feed-photo-mask",
-        "value": "mask-image: linear-gradient(to bottom, transparent 4%, #000 18%, #000 30%, transparent 58%)",
-        "purpose": "The feed card photo dissolves into the solid field above and below its band, so tabs, words, and Chip in sit on field."
-      },
-      {
-        "name": "feed-photo-top-wash",
-        "value": "linear-gradient(to bottom, color-mix(in srgb, var(--field) 85%, transparent), transparent 22%)",
-        "purpose": "Field wash at the top of a photo card behind the All / Needs / Wants tabs."
-      },
-      {
-        "name": "hero-photo-mask",
-        "value": "mask-image: linear-gradient(to bottom, #000 30%, transparent 62%)",
-        "purpose": "The post-hero photo fades out into the field before the title and amounts."
-      },
-      {
-        "name": "door-photo-fade",
-        "value": "linear-gradient(to bottom, transparent 18%, var(--field) 50%); 960px and up: linear-gradient(to bottom, transparent 22%, var(--field) 62%)",
-        "purpose": "Home door mosaic (grayscale(1) contrast(0.7) brightness(1.25), multiplied into the field, clipped to the bubble's top corners) fading to solid field before the words."
-      },
-      {
-        "name": "step-band-fade",
-        "value": "linear-gradient(to bottom, transparent 6%, var(--field) 30%); 960px and up: linear-gradient(to bottom, transparent 22%, var(--field) 50%)",
-        "purpose": "Story step photo band fading to solid field; step photos are softened with grayscale(1) contrast(0.7) brightness(1.25) because the headline sits on the band on phones."
-      }
-    ],
-    "contrast": [
-      {
-        "pair": "on-shell on shell",
-        "ratio": "5.43:1"
-      },
-      {
-        "pair": "on-shell-muted on shell",
-        "ratio": "4.74:1"
-      },
-      {
-        "pair": "on-shell on shell-deep",
-        "ratio": "7.08:1"
-      },
-      {
-        "pair": "on-field on want",
-        "ratio": "10.6:1"
-      },
-      {
-        "pair": "on-field on need",
-        "ratio": "8.92:1"
-      },
-      {
-        "pair": "on-field-muted on want",
-        "ratio": "6.52:1"
-      },
-      {
-        "pair": "on-field-muted on need",
-        "ratio": "5.48:1"
-      },
-      {
-        "pair": "deep on chip",
-        "ratio": "10.96:1"
-      },
-      {
-        "pair": "muted on bg",
-        "ratio": "6.5:1"
-      },
-      {
-        "pair": "ink on bg",
-        "ratio": "14.51:1"
-      }
-    ],
-    "shapes": {
-      "source": "owner, 2026-11-15, #205, Impeccable surface round 'Two Speech Bubbles', seed:4d569de5a9870911",
-      "idea": "Asking and helping are a conversation.",
-      "tokens": [
-        {
-          "name": "--r-bubble",
-          "value": "28px",
-          "purpose": "Big color fields and asks."
-        },
-        {
-          "name": "--r-panel",
-          "value": "22px",
-          "purpose": "Helper panels."
-        },
-        {
-          "name": "--r-tail",
-          "value": "6px",
-          "purpose": "The one tight tail corner of a bubble."
-        },
-        {
-          "name": "--pill",
-          "value": "999px",
-          "purpose": "Every button, tab, badge, meter, step bar, and the Example tag."
-        },
-        {
-          "name": "--radius",
-          "value": "14px",
-          "purpose": "Inputs, flashes and notices, the file field, the skip link, the admin photo, the Leaders 'you' row."
-        }
-      ],
-      "corners": [
-        {
-          "name": "ask",
-          "value": "28px 28px 6px 28px",
-          "appliesTo": "feed ticket (phones: inset 8px 10px 12px), post hero, example ask card",
-          "purpose": "Asks speak from the right."
-        },
-        {
-          "name": "helper",
-          "value": "22px 22px 22px 6px",
-          "appliesTo": ".group panels, .rewards, the sign-up .join-card",
-          "purpose": "Helpers answer from the left."
-        },
-        {
-          "name": "desktop-stage",
-          "value": "28px 0 0 28px",
-          "appliesTo": "feed stage beside the side panel (960px+)"
-        },
-        {
-          "name": "desktop-side",
-          "value": "0 28px 6px 0",
-          "appliesTo": "feed side panel (960px+)"
-        },
-        {
-          "name": "field-help",
-          "value": "28px 28px 28px 6px",
-          "appliesTo": "help door, help story field, help strip"
-        },
-        {
-          "name": "field-ask",
-          "value": "28px 28px 6px 28px",
-          "appliesTo": "ask door, ask story field, ask strip"
-        },
-        {
-          "name": "check",
-          "value": "7px",
-          "appliesTo": "drawn checkboxes (radios are 50%)"
-        }
-      ],
-      "pointedTail": {
-        "phone": "22x14px clip-path triangle in var(--field), bottom: -12px",
-        "desktop": "40x26px, bottom: -22px (min-width: 960px)",
-        "help": "left: 0; clip-path: polygon(0 0, 100% 0, 0 100%)",
-        "ask": "right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%)",
-        "only": "home doors, story fields, docked other-door strips (including the sign-up back strip)"
-      }
-    }
+    "interim": [
+      "Feed ticket cover photo fading into the white card, and the rail as a white pill on it: until phase 2 (#322).",
+      "Post hero full-bleed photo fade, the joined desktop stage and Chip in panel with its scroll fade, ask strip, chat, post facts: until phase 2 (#322).",
+      "One-question-per-screen posting flow: until phase 3 (#323).",
+      "Profile rewards, gifts, leaders, reports: until phase 4 (#324).",
+      "Front door photo-mosaic doors and the How story's darkened mosaic band: until phase 5 (#325).",
+      "Admin, legal, error and offline pages: until phase 6 (#326).",
+      "Legacy alias tokens (--shell, --press, --deep, --action-*, --field, --need, --want, --r-bubble, --r-panel, --r-tail) resolve into the new palette until each phase removes them."
+    ]
   },
   "components": [
     {
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one filled action: Dollar Green with white text, on the ground and on a field. A pill.",
-      "html": "<button class=\"ds-btn\">Post update</button>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 18px; font: 700 1rem/1.25 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; border: 1.5px solid transparent; border-radius: 999px; cursor: pointer; transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 140ms cubic-bezier(0.16, 1, 0.3, 1); color: #ffffff; background: #3a7558; } .ds-btn:hover { background: #2f6249; } .ds-btn:active { transform: scale(0.98); } .ds-btn:focus-visible { outline: 2px solid #16261d; outline-offset: 2px; }"
+      "description": "The one filled action on a screen: green pill, white text.",
+      "html": "<button class=\"ds-btn-primary\">Chip in</button>",
+      "css": ".ds-btn-primary { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 18px; font-size: 1rem; font-weight: 700; line-height: 1.25; color: var(--on-accent, #ffffff); background: var(--accent, #3a7558); border: 1.5px solid transparent; border-radius: 999px; cursor: pointer; transition: background-color 140ms ease-out, transform 140ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: var(--accent-hover, #2f6249); } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Outlined; every action that isn't the main one. A pill.",
-      "html": "<button class=\"ds-btn-o\">Cancel</button>",
-      "css": ".ds-btn-o { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 18px; font: 700 1rem/1.25 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; border: 1.5px solid transparent; border-radius: 999px; cursor: pointer; transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 140ms cubic-bezier(0.16, 1, 0.3, 1); color: #16261d; background: transparent; border-color: #7e8e82; } .ds-btn-o:hover { border-color: #16261d; } .ds-btn-o:focus-visible { outline: 2px solid #16261d; outline-offset: 2px; }"
+      "description": "Every other action: gray pill, ink text, no stroke. On black it is dark gray; in a card, light gray.",
+      "html": "<div class=\"ds-stage\"><button class=\"ds-btn-secondary\">Not now</button></div>",
+      "css": ".ds-stage { padding: 16px; background: #000000; } .ds-btn-secondary { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 18px; font-size: 1rem; font-weight: 700; line-height: 1.25; color: #ffffff; background: #1c1c1e; border: 1.5px solid transparent; border-radius: 999px; cursor: pointer; transition: background-color 140ms ease-out, transform 140ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-secondary:hover { background: #2c2c2e; } .ds-btn-secondary:active { transform: scale(0.98); } .ds-btn-secondary:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }"
     },
     {
       "name": "Danger Button",
       "kind": "button",
       "refersTo": "button-danger",
-      "description": "Tomato fill for confirmed destructive acts only. A pill.",
-      "html": "<button class=\"ds-btn-d\">Yes, delete</button>",
-      "css": ".ds-btn-d { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 18px; font: 700 1rem/1.25 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; border: 1.5px solid transparent; border-radius: 999px; cursor: pointer; transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 140ms cubic-bezier(0.16, 1, 0.3, 1); color: #ffffff; background: #c4302b; } .ds-btn-d:hover { background: #b0261f; } .ds-btn-d:focus-visible { outline: 2px solid #16261d; outline-offset: 2px; }"
+      "description": "Destructive acts only (delete, block, dispute): red pill, white text.",
+      "html": "<button class=\"ds-btn-danger\">Delete post</button>",
+      "css": ".ds-btn-danger { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 18px; font-size: 1rem; font-weight: 700; line-height: 1.25; color: #ffffff; background: #c4302b; border: 1.5px solid transparent; border-radius: 999px; cursor: pointer; transition: background-color 140ms ease-out, transform 140ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-danger:hover { background: #a5241e; } .ds-btn-danger:active { transform: scale(0.98); } .ds-btn-danger:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The white content surface on the black ground: 30px corners, no border or shadow, 6px apart, light-scope colours inside.",
+      "html": "<div class=\"ds-stage\"><article class=\"ds-card\"><h3 class=\"ds-card-title\">Rent is $120 short</h3><p class=\"ds-card-hint\">Need · maria · Tampa, FL</p></article><article class=\"ds-card\"><p class=\"ds-card-body\">A second card sits 6px below.</p></article></div>",
+      "css": ".ds-stage { padding: 8px; background: #000000; } .ds-card { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; margin: 0 0 6px; padding: 14px; color: #000000; background: #ffffff; border-radius: 30px; } .ds-card-title { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.3; } .ds-card-hint { margin: 4px 0 0; font-size: 0.9375rem; color: #6e6e73; } .ds-card-body { margin: 0; font-size: 1rem; line-height: 1.5; }"
+    },
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "A 44px gray circle holding a 20px Lucide line glyph.",
+      "html": "<div class=\"ds-stage\"><button class=\"ds-icon-btn\" aria-label=\"Close\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></div>",
+      "css": ".ds-stage { padding: 16px; background: #000000; } .ds-icon-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: #ffffff; background: #1c1c1e; border: 0; border-radius: 50%; cursor: pointer; transition: background-color 140ms ease-out, transform 140ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-icon-btn:hover { background: #2c2c2e; } .ds-icon-btn:active { transform: scale(0.92); } .ds-icon-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Small uppercase metadata label on a gray fill; a strong segment takes the accent ink. Metadata only, never a kicker.",
+      "html": "<div class=\"ds-stage\"><span class=\"ds-tag\">Need · <strong>3 of 10</strong></span></div>",
+      "css": ".ds-stage { padding: 16px; background: #000000; } .ds-tag { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 2px 8px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #a1a1a6; background: #1c1c1e; border-radius: 8px; } .ds-tag strong { font-weight: 600; color: #5fbf8c; }"
     },
     {
       "name": "Text Field",
       "kind": "input",
       "refersTo": "input",
-      "description": "Bold label, 1.5px edge stroke, hint below; tomato stroke on error.",
-      "html": "<label class=\"ds-field\">Goal amount<input class=\"ds-input\" value=\"$120\"><small>Up to $1,000.</small></label>",
-      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; font: 700 1rem/1.5 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16261d; } .ds-field small { font-size: 0.875rem; font-weight: 400; color: #4d5c52; } .ds-input { min-height: 48px; padding: 11px 13px; font: 400 1rem/1.5 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16261d; background: #ffffff; border: 1.5px solid #7e8e82; border-radius: 14px; transition: border-color 140ms ease-out; } .ds-input:hover { border-color: #16261d; } .ds-input:focus-visible { outline: 2px solid #16261d; outline-offset: 1px; border-color: #16261d; }"
+      "description": "Stroked field in the ground's own colour, 14px corners, 48px tall; ink stroke and ring on focus, red stroke when invalid.",
+      "html": "<div class=\"ds-stage\"><label class=\"ds-field\">Goal<input class=\"ds-input\" placeholder=\"$120\"></label><label class=\"ds-field\">City<input class=\"ds-input\" aria-invalid=\"true\" value=\"\"><small class=\"ds-error\">Enter your city.</small></label></div>",
+      "css": ".ds-stage { display: grid; gap: 16px; padding: 16px; background: #000000; } .ds-field { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; display: flex; flex-direction: column; gap: 6px; font-weight: 700; color: #ffffff; } .ds-input { width: 100%; min-height: 48px; padding: 11px 13px; font: inherit; font-weight: 400; color: #ffffff; background: #000000; border: 1.5px solid #6e6e73; border-radius: 14px; transition: border-color 140ms ease-out; } .ds-input::placeholder { color: #a1a1a6; } .ds-input:hover { border-color: #ffffff; } .ds-input:focus-visible { border-color: #ffffff; outline: 2px solid #ffffff; outline-offset: 1px; } .ds-input[aria-invalid=\"true\"] { border: 2px solid #ff453a; } .ds-error { font-size: 0.875rem; color: #ff6961; }"
     },
     {
-      "name": "Ask Ticket",
-      "kind": "card",
-      "refersTo": "ticket-need",
-      "description": "Signature: one ask as a Need Seafoam ask bubble (28px, 6px tail corner bottom-right) in dark ink, League Gothic title, pill field meter, and Press Green rail.",
-      "html": "<article class=\"ds-ticket\"><div class=\"ds-body\"><h2 class=\"ds-title\">Phone bill past due</h2><p class=\"ds-head\">Need · <b>priya_k</b> · Madison, WI</p><p class=\"ds-amt\"><strong>$45</strong> of $180</p><div class=\"ds-meter\"><i style=\"width:25%\"></i></div></div><nav class=\"ds-rail\"><a href=\"#\" class=\"ds-rail-btn\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/></svg><span>Back</span></a><a href=\"#\" class=\"ds-rail-btn ds-lit\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg><span>Next</span></a></nav><a class=\"ds-tab\" href=\"#\">Chip in</a></article>",
-      "css": ".ds-icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .ds-ticket { position: relative; display: flex; flex-direction: column; width: 320px; height: 520px; color: #16261d; background: #8fcfc0; border-radius: 28px 28px 6px 28px; overflow: hidden; font: 400 1rem/1.5 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; } .ds-body { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; padding: 64px 84px 18px 18px; } .ds-title { margin: auto 0; font: 400 3.5rem/0.92 'League Gothic', 'Arial Narrow', sans-serif; text-transform: uppercase; } .ds-head, .ds-amt { margin: 0; font-size: 0.9375rem; } .ds-head { color: #2f4a3a; } .ds-amt { margin-top: 14px; font-variant-numeric: tabular-nums; } .ds-amt strong { font-size: 1.75rem; } .ds-meter { height: 3px; margin-top: 10px; background: rgb(22 38 29 / 0.2); border-radius: 999px; } .ds-meter i { display: block; height: 100%; background: #16261d; border-radius: 999px; } .ds-rail { position: absolute; right: 10px; bottom: 96px; display: flex; flex-direction: column; gap: 14px; } .ds-rail-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 0.75rem 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16261d; text-decoration: none; } .ds-rail-btn .ds-icon { width: 52px; height: 52px; padding: 12px; border-radius: 50%; transition: background-color 140ms ease-out, color 140ms ease-out, transform 140ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-rail-btn:hover .ds-icon, .ds-lit .ds-icon { color: #ffffff; background: #2f6249; } .ds-lit .ds-icon { transform: scale(1.08); } .ds-rail-btn:focus-visible { outline: none; } .ds-rail-btn:focus-visible .ds-icon { color: #ffffff; background: #2f6249; outline: 2px solid #2f6249; outline-offset: 2px; } .ds-tab { display: block; margin: 0 18px 18px; padding: 15px; font: 700 1.0625rem 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; text-align: center; text-decoration: none; color: #16261d; background: #ffd166; border-radius: 999px; transition: background-color 140ms ease-out; } .ds-tab:hover { background: #f5c04a; } .ds-tab:focus-visible { outline: 2px solid #16261d; outline-offset: 3px; }"
-    },
-    {
-      "name": "Bottom Nav",
+      "name": "Foot Nav",
       "kind": "nav",
-      "refersTo": "nav-bar",
-      "description": "Phone nav on Dollar Green: Lucide icon over a Pale Mint label; the current item is white with a 58x32px Deep Dollar pill behind its icon. Moves into the top bar at 960px, where the current item is a Deep Dollar pill.",
-      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg><span>Feed</span></a><a href=\"#\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/></svg><span>Post</span></a><a href=\"#\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg><span>chris_p</span></a></nav>",
-      "css": ".ds-icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .ds-nav { display: flex; width: 360px; height: 64px; background: #3a7558; border-top: 1px solid #2f6249; } .ds-nav a { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #e8f2eb; font: 700 0.75rem 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; text-decoration: none; transition: color 140ms ease-out; } .ds-nav a:hover, .ds-nav a[aria-current=page] { color: #ffffff; } .ds-nav a > * { position: relative; } .ds-nav a[aria-current=page]::before { content: ''; position: absolute; top: 7px; left: 50%; width: 58px; height: 32px; translate: -50% 0; background: #2f6249; border-radius: 999px; } .ds-nav a[aria-current=page] .ds-icon { stroke-width: 2.5; } .ds-nav a:focus-visible { outline: 2px solid #ffffff; outline-offset: -4px; }"
+      "refersTo": "nav-circle",
+      "description": "Phone shell: 48px gray section circles at the left, Post at the right; the current one is green with an inset white ring and a heavier glyph.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><div class=\"ds-nav-main\"><a href=\"#\" class=\"ds-nav-circle\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg><span class=\"ds-sr\">Feed</span></a><a href=\"#\" class=\"ds-nav-circle\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/><path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/></svg><span class=\"ds-sr\">Leaders</span></a></div><a href=\"#\" class=\"ds-nav-circle\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg><span class=\"ds-sr\">Post</span></a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 16px; background: #000000; } .ds-nav-main { display: flex; gap: 10px; } .ds-nav-circle { position: relative; isolation: isolate; display: grid; place-items: center; width: 48px; height: 48px; color: #ffffff; background: #3a3a3c; border-radius: 50%; transition: background-color 140ms ease-out; } .ds-nav-circle:hover { background: #48484a; } .ds-nav-circle[aria-current=\"page\"]::before { content: \"\"; position: absolute; inset: 0; z-index: -1; background: #3a7558; border-radius: 50%; outline: 2px solid #ffffff; outline-offset: -6px; } .ds-nav-circle:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; } .ds-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }"
     },
     {
-      "name": "Home Door",
-      "kind": "custom",
-      "refersTo": "home-door",
-      "description": "A home door: a Want Sage speech bubble (28px, 6px tail corner bottom-left) with a pointed tail hanging 12px below, a League Gothic line, and a sliding-arrow link. No scrim.",
-      "html": "<a class=\"ds-door\" href=\"#\"><span class=\"ds-door-line\">I want to help</span><span class=\"ds-door-text\">Pick one person and chip in through your own app.</span><span class=\"ds-door-go\">See how it works <svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></span></a>",
-      "css": ".ds-icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .ds-door { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; position: relative; width: 306px; min-height: 0; margin: 0 34px 14px 0; padding: 26px 20px 20px; border-radius: 28px 28px 28px 6px; color: #16261d; background: #b9dcc3; text-decoration: none; font: 400 1rem/1.5 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; } .ds-door-line { font: 400 3rem/0.92 'League Gothic', 'Arial Narrow', sans-serif; text-transform: uppercase; } .ds-door-text { max-width: 34ch; font-size: 1rem; } .ds-door-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-weight: 700; } .ds-door-go .ds-icon { width: 20px; height: 20px; transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-door:hover .ds-door-go { text-decoration: underline; text-underline-offset: 0.18em; } .ds-door:hover .ds-door-go .ds-icon { transform: translateX(4px); } .ds-door:focus-visible { outline: 2px solid #16261d; outline-offset: -6px; } .ds-door::before { content: ''; position: absolute; left: 0; bottom: -12px; width: 22px; height: 14px; background: #b9dcc3; clip-path: polygon(0 0, 100% 0, 0 100%); }"
+      "name": "Segmented Pills",
+      "kind": "nav",
+      "refersTo": "segmented-pill",
+      "description": "Visible filter and tab pills (All, Needs, Wants; leader scopes): gray at rest, the current one green.",
+      "html": "<div class=\"ds-stage\"><nav class=\"ds-tabs\"><a href=\"#\" aria-current=\"page\">All</a><a href=\"#\">Needs</a><a href=\"#\">Wants</a></nav></div>",
+      "css": ".ds-stage { padding: 16px; background: #000000; } .ds-tabs { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; display: flex; flex-wrap: wrap; gap: 6px; } .ds-tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; font-weight: 700; color: #a1a1a6; text-decoration: none; background: #1c1c1e; border-radius: 999px; transition: background-color 140ms ease-out, color 140ms ease-out, transform 140ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tabs a:hover { color: #ffffff; background: #2c2c2e; } .ds-tabs a:active { transform: scale(0.98); } .ds-tabs a[aria-current=\"page\"] { color: #ffffff; background: #3a7558; } .ds-tabs a:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }"
     },
     {
-      "name": "State Mark",
+      "name": "Choice Pills",
       "kind": "chip",
       "refersTo": "",
-      "description": "A shape and a word, never a pill (a gift's state is never filled).",
-      "html": "<span class=\"ds-mark\">Waiting</span> <span class=\"ds-mark ds-ok\">Confirmed</span> <span class=\"ds-mark ds-bad\">Not received</span>",
-      "css": ".ds-mark { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font: 700 0.875rem 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16261d; } .ds-mark::before { content: ''; width: 10px; height: 10px; border: 2px solid #4d5c52; border-radius: 50%; box-sizing: border-box; } .ds-ok::before { background: #12784a; border-color: #12784a; } .ds-bad { color: #b0261f; } .ds-bad::before { background: #c4302b; border-color: #c4302b; border-radius: 2px; }"
-    },
-    {
-      "name": "Hairline List",
-      "kind": "custom",
-      "refersTo": "",
-      "description": "Dense rows between 1px hairlines; bold title, tabular amount right.",
-      "html": "<ul class=\"ds-list\"><li><a href=\"#\">Vet visit for my dog</a><b>$10</b><span>to ana.b · Waiting</span></li><li><a href=\"#\">Electric bill help</a><b>$25</b><span>to kayla.r · Confirmed</span></li></ul>",
-      "css": ".ds-list { width: 340px; margin: 0; padding: 0; list-style: none; font: 400 1rem/1.5 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16261d; border-top: 1px solid #dbe2d8; border-bottom: 1px solid #dbe2d8; } .ds-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; } .ds-list li + li { border-top: 1px solid #dbe2d8; } .ds-list a { font-weight: 700; color: inherit; text-decoration: none; } .ds-list a:hover { text-decoration: underline; } .ds-list b { font-variant-numeric: tabular-nums; } .ds-list span { grid-column: 1 / -1; font-size: 0.9375rem; color: #4d5c52; }"
-    },
-    {
-      "name": "Tabs",
-      "kind": "nav",
-      "refersTo": "tab-active",
-      "description": "Pill tabs (real links): muted labels, an Info Tint pill on hover, a Dollar Green pill with white text on the current tab.",
-      "html": "<nav class=\"ds-tabs\"><a href=\"#\" aria-current=\"page\">This week</a><a href=\"#\">All time</a><a href=\"#\">My state</a></nav>",
-      "css": ".ds-tabs { display: flex; flex-wrap: wrap; gap: 6px; font: 700 1rem/1.5 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; } .ds-tabs a { padding: 8px 16px; color: #4d5c52; text-decoration: none; border-radius: 999px; transition: background-color 140ms ease-out, color 140ms ease-out; } .ds-tabs a:hover { color: #16261d; background: #e5ece4; } .ds-tabs a[aria-current=page] { color: #ffffff; background: #3a7558; } .ds-tabs a:focus-visible { outline: 2px solid #16261d; outline-offset: 2px; }"
-    },
-    {
-      "name": "Checkbox and Radio",
-      "kind": "input",
-      "refersTo": "checkbox",
-      "description": "Drawn controls: 22px, 1.5px edge stroke on surface, a 7px box or a round radio; checked fills Dollar Green with a white check or dot.",
-      "html": "<label class=\"ds-choice\"><input type=\"checkbox\" checked> I'm 18 or older</label> <label class=\"ds-choice\"><input type=\"radio\" name=\"k\" checked> Need</label> <label class=\"ds-choice\"><input type=\"radio\" name=\"k\"> Want</label>",
-      "css": ".ds-choice { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-right: 18px; font: 400 1rem/1.5 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16261d; } .ds-choice input { display: grid; place-content: center; flex: none; width: 22px; height: 22px; margin: 0; appearance: none; background: #ffffff; border: 1.5px solid #7e8e82; border-radius: 7px; cursor: pointer; transition: background-color 140ms ease-out, border-color 140ms ease-out; } .ds-choice input[type=radio] { border-radius: 50%; } .ds-choice input:hover { border-color: #16261d; } .ds-choice input:checked { background: #3a7558; border-color: #3a7558; } .ds-choice input[type=checkbox]:checked::after { content: ''; width: 10px; height: 6px; margin-top: -3px; border: solid #ffffff; border-width: 0 0 2.5px 2.5px; rotate: -45deg; } .ds-choice input[type=radio]:checked::after { content: ''; width: 8px; height: 8px; background: #ffffff; border-radius: 50%; } .ds-choice input:focus-visible { outline: 2px solid #16261d; outline-offset: 2px; }"
-    },
-    {
-      "name": "Helper Panel",
-      "kind": "card",
-      "refersTo": "panel",
-      "description": "A helper answers from the left: white surface, 22px corners with the 6px tail bottom-left, 18px 16px padding, no shadow.",
-      "html": "<section class=\"ds-panel\"><h3>Chip in</h3><p>Send it in your own app, then tell them it's on the way.</p><button class=\"ds-pbtn\">Cash App</button></section>",
-      "css": ".ds-panel { display: flex; flex-direction: column; gap: 12px; width: 320px; padding: 18px 16px; color: #16261d; background: #ffffff; border-radius: 22px 22px 22px 6px; font: 400 1rem/1.5 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; } .ds-panel h3 { margin: 0; font-size: 1.125rem; font-weight: 700; } .ds-panel p { margin: 0; } .ds-pbtn { min-height: 46px; padding: 10px 18px; font: 700 1rem/1.25 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #ffffff; background: #3a7558; border: 0; border-radius: 999px; cursor: pointer; transition: background-color 140ms ease-out; } .ds-pbtn:hover { background: #2f6249; } .ds-pbtn:focus-visible { outline: 2px solid #16261d; outline-offset: 2px; }"
+      "description": "Single-choice pills (category, tip): outlined at rest, filled green when picked, the radio real but hidden.",
+      "html": "<div class=\"ds-stage\"><div class=\"ds-pills\" role=\"radiogroup\"><label class=\"ds-pill\"><input type=\"radio\" name=\"k\" checked>🏠 Rent</label><label class=\"ds-pill\"><input type=\"radio\" name=\"k\">🛒 Groceries</label></div></div>",
+      "css": ".ds-stage { padding: 16px; background: #000000; } .ds-pills { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; display: flex; flex-wrap: wrap; gap: 10px; } .ds-pill { position: relative; display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px 0 14px; font-weight: 700; color: #ffffff; border: 1.5px solid #6e6e73; border-radius: 999px; cursor: pointer; transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 140ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-pill input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .ds-pill:hover { border-color: #ffffff; } .ds-pill:active { transform: scale(0.98); } .ds-pill:has(input:checked) { background: #3a7558; border-color: #3a7558; } .ds-pill:has(input:focus-visible) { outline: 2px solid #ffffff; outline-offset: 2px; }"
     }
   ],
   "narrative": {
-    "northStar": "The Tip Jar",
-    "overview": "The app is a tip jar on a counter: small gifts from passersby, dropped in one at a time. The ground is pale jar glass (bg), the shell (top bar, phone nav, theme color, app icon) is a soft dollar green with white type, and inside it a single ask fills the screen as a light green speech bubble, Want Sage for helping and Need Seafoam for asking, with its title set huge in condensed uppercase in dark green ink. You move through people sideways: drag left for the next ask, drag right to go back, and the neighboring ask's field is already waiting underneath, so every move reads as a cut from one field to the next rather than a scroll. Tap the ask, or swipe it up, and its post opens; that is where you chip in (#235). There is no black anywhere: the darkest value is a green-black ink (#16261d).\n\nThe world is always light. There is no dark mode, and `prefers-color-scheme` is ignored (`color-scheme: light`). The working pages (Gifts, Leaders, profile, forms, admin, legal) are quiet and dense on the same ground with white panels, the same two typefaces, the same green filled button, and the same shapes. Asking and helping are a conversation (#205): an ask speaks from the right as a big soft bubble with one tight bottom-right corner, a helper's panel answers from the left with its tight corner bottom-left, and every button, tab, badge, and meter is a pill. Lists are hairline rows, progress is a single thin meter, and states are a small shape plus a word. There are no shadows, glass, or glow, and no dark scrim. The only gradients are fades into the field's own color: photos dissolve into the solid field so the words always sit on field.\n\nThe system is built for a phone held in one hand. It works at 360px without horizontal scroll and works without JavaScript, because every gesture has a real link behind it. Logged out, the front door (the home page and the How stories) has no bar at all: the way in lives on the page. At 960px and wider, the nav moves up into the bar, and the feed card takes the post page's shape: a wide landscape ask joined to a 400px Chip in panel, with big Back and Next buttons outside it. On a monitor nobody has to drag.",
+    "northStar": "The Lit Card on a Dark Stage",
+    "overview": "Yearnly speaks Orb Social's design language with its own brand (owner, 2026-12-05, epic #320). The ground is pure black and every piece of content is a white card set on it: square-cornered rectangles with big 30px rounding, 8px from the screen edges and 6px apart, with no border, shadow or glass. The black is the stage and the card is the thing lit on it; one person's ask at a time owns the screen. Type is the phone's own sans throughout, bold and slightly tight for titles, and the one brand voice left from the old world is the League Gothic \"Yearnly\" wordmark.\n\nColour is almost absent by design. Grays do the structural work (dark fills on black, light fills inside cards), and Yearnly green is the single accent: the filled action, the section you are in, what you picked, and how far an ask has come. Red appears only when something is wrong or destructive. Everything you press is round, a pill or a circle, and at least 44px.\n\nThis file records phase 1 of six (#321): tokens, type, shape, the shared components and the shell. Screen anatomies (feed card, post sheet, posting, profile, front door, admin and legal) land in phases 2 to 6 (#322 to #326); where those screens still carry interim styling it is named below and not specified.\n\nConfirmed departures from the Orb reference: no dotted grid, no dot-matrix type and no Orb logo (App Store guideline 4.1); no monospace numerals; the feed filter stays visible segmented pills rather than a title dropdown; no bell; flash messages stay in the page flow; emoji stay in the post fact pills and category choices because the owner asked for them (#295, #119).",
     "keyCharacteristics": [
-      "A pale jar-glass ground and a soft dollar-green shell with white type. Always light, no black anywhere.",
-      "One light green field per ask (Want Sage or Need Seafoam) with dark green ink and no scrim.",
-      "League Gothic uppercase for titles, set huge and tall. Public Sans for everything else.",
-      "Two speech bubbles: asks speak from the right (a 6px bottom-right corner), helpers answer from the left (a 6px bottom-left corner), and only the big color fields grow a pointed tail.",
-      "A green filled primary, outlined secondary, and tomato only for errors and destructive acts. Every button is a pill.",
-      "A thin pill meter, hairline rows, and Lucide 2px line icons.",
-      "Sideways gestures with a way back: left = next, right = back, each mirrored by a labeled rail button."
+      "Black ground, white cards, no third surface tone except gray fills.",
+      "One accent, Yearnly green; red reserved for errors and destructive acts.",
+      "Platform sans everywhere; League Gothic only in the wordmark.",
+      "30px square-cornered cards, pills and circles for everything pressable.",
+      "Flat: no shadows, no glass, no gradients except photo fades.",
+      "Every tap target at least 44px; current state never shown by colour alone."
     ],
     "rules": [
       {
-        "name": "The Dark Ink On Field Rule",
-        "body": "On a Sage or Seafoam field, every word and glyph set on the field itself is green-black ink (on-field, or on-field-muted for secondary lines), never white and never under a scrim. Filled controls on a field are only Dollar Green (the primary, such as the last step's Sign up, white text), Press Green (a lit rail glyph or the current feed tab, white), or a white example panel.",
+        "name": "The One Accent Rule",
+        "body": "Yearnly green is the only accent: fills, the current nav circle, selected states and meter fills. A selected or \"you\" row that needs a quieter mark takes the accent tint (#13261c on the ground, #e3efe8 in a card), never the confirmed-gift green. Nothing else on a screen is coloured except a red error or a confirmed-gift mark.",
         "section": "colors"
       },
       {
-        "name": "The No Black Rule",
-        "body": "No black and no neutral gray-black anywhere. The darkest color is the green-black ink (#16261d). (The `#000` inside a mask-image gradient is an alpha stop, not a rendered color.)",
+        "name": "The Light Scope Rule",
+        "body": "Colour tokens are named by role, not by value. The root declares them for the black ground; every white surface re-declares the same names (ink, muted, line, edge, fill, fill-hover, input background, info tint, empty mark, accent ink, good, bad, field track) with light values and `color-scheme: light`. A new white surface joins that scope list; it never hard-codes dark ink.",
         "section": "colors"
       },
       {
-        "name": "The Always Light Rule",
-        "body": "There is no dark mode. The root declares `color-scheme: light`, and nothing reads `prefers-color-scheme`.",
+        "name": "The Red Means Wrong Rule",
+        "body": "Red marks errors, invalid fields and destructive acts (delete, block, dispute), nothing else: never emphasis, never a count, never a brand note.",
         "section": "colors"
       },
       {
-        "name": "The Tomato Is Trouble Rule",
-        "body": "The bad family appears only for errors, disputed gifts, and destructive actions. It is never decoration, never a category, and never the Chip in color.",
-        "section": "colors"
-      },
-      {
-        "name": "The Two Voices Rule",
-        "body": "League Gothic is only for titles and the wordmark, always uppercase. Every sentence, label, number, and control is Public Sans. Don't use a system face for display.",
+        "name": "The One Face Rule",
+        "body": "The platform sans sets everything; League Gothic sets only the \"Yearnly\" wordmark. No other webfont and no condensed display type for titles.",
         "section": "typography"
       },
       {
-        "name": "The Tabular Money Rule",
-        "body": "Every amount, count, rank, and badge number uses tabular numerals.",
+        "name": "The Tabular Figures Rule",
+        "body": "Amounts, counts, ranks and badges use `font-variant-numeric: tabular-nums` in the same sans. No monospace numerals.",
         "section": "typography"
       },
       {
-        "name": "The Field Fade Only Rule",
-        "body": "The only gradients are fades into the field's own color. The feed card photo is masked transparent at 4%, solid from 18 to 30%, and transparent by 58%, and a photo card washes the field (85% field to transparent by 22%) behind the tabs. The post-hero photo is masked solid to 30% and transparent by 62%. The door and step mosaics fade to solid field before the words. Never a dark scrim, a fade to another hue, glass, glow, or a box or drop shadow.",
+        "name": "The Fixed Bars Rule",
+        "body": "Both bars hold still through every page change (named view transitions with no animation); only the page between them moves.",
+        "section": "layout"
+      },
+      {
+        "name": "The No Lift Rule",
+        "body": "No `box-shadow`, no `backdrop-filter`, no gradients, with one exception: a photo may fade into the surface it sits on so words stay on solid colour.",
         "section": "elevation"
-      },
-      {
-        "name": "The Conversation Rule",
-        "body": "An ask's tight corner is bottom-right and a helper's is bottom-left, always 6px, and a bubble has only one tight corner. If you can't say whether a new container is asking or answering, it's a helper panel.",
-        "section": "shapes"
-      },
-      {
-        "name": "The Tails On Fields Only Rule",
-        "body": "A pointed tail is a 22 by 14px clip-path triangle in the field's own color, hanging 12px below the tight corner (bottom-left on the help side, bottom-right on the ask side); from 960px it grows to 40 by 26px and hangs 22px below. Only the big color fields carry one: the home doors, the story fields, and the docked strips. Tickets, the post hero, panels, and cards keep just the tight corner.",
-        "section": "shapes"
-      },
-      {
-        "name": "The Pill Rule",
-        "body": "Whatever you press is a pill: buttons and tabs. Badges and meters are pills too. A gift's state is never a pill (see State Marks).",
-        "section": "shapes"
       }
     ],
     "dos": [
-      "**Do** keep the top bar and phone nav Dollar Green (#3a7558) with white type, the pages on the jar-glass ground, and the whole app light whatever the system setting.",
-      "**Do** give each ask a Sage or Seafoam field with field-ink type and no scrim, and check that any new category color holds dark ink at 4.5:1 or better.",
-      "**Do** shape asks as 28px bubbles with the 6px tail corner bottom-right, and helper panels as 22px bubbles with the 6px tail corner bottom-left.",
-      "**Do** make every button and tab a pill, and keep inputs, flashes, and notices at 14px.",
-      "**Do** fade every photo into the field's own color so the words and tabs sit on solid field.",
-      "**Do** set titles in League Gothic uppercase and everything else in Public Sans, with tabular numerals for money and counts.",
-      "**Do** use the green filled button for the screen's main action and outline everything else.",
-      "**Do** show progress only with the thin pill meter, and lists only as hairline rows.",
-      "**Do** use Lucide line icons at a 2px stroke from the `_icons.html` sprite, always with a visible text label.",
-      "**Do** back every gesture with a labeled button and a real link, so the feed works without JavaScript and at 360px with no horizontal scroll.",
-      "**Do** say \"gift\" and \"chip in\" in interface copy.",
-      "**Do** label every demo piece of the app \"Example\" with the outlined pill tag, and make it mirror the real component, its shape, and its real state exactly."
+      "**Do** put every piece of content on a white card on the black ground, 30px corners, 8px from the screen edge, 6px apart.",
+      "**Do** add any new white surface to the light scope so ink, muted, line, edge and fill read correctly on it.",
+      "**Do** use Yearnly Green (#3a7558) for the one filled action, the current section, selected states and meter fills; use #5fbf8c for small green words on black.",
+      "**Do** keep every tap target at least 44px, padding inline links rather than enlarging their text.",
+      "**Do** pair every current or selected state with a non-colour cue: an inner ring, a heavier glyph, a fill versus an outline.",
+      "**Do** let focus rings follow context: white where the ring falls on black, black where it falls inside a card.",
+      "**Do** set amounts and counts in tabular sans figures.",
+      "**Do** keep flash messages in the page flow."
     ],
     "donts": [
-      "**Don't** use black or a neutral gray-black anywhere, or add a dark mode.",
-      "**Don't** put white text or a dark scrim on a Sage or Seafoam field.",
-      "**Don't** use tomato for anything but errors, disputed gifts, and destructive actions.",
-      "**Don't** add box or drop shadows, glass, glow, or gradients other than the fades into the field's own color.",
-      "**Don't** give a bubble more than one tight corner, point an ask's tail left or a helper's right, or hang a pointed tail on anything but the home doors, the story fields, and the docked strips.",
-      "**Don't** turn a gift's state into a pill or a filled badge. Use a shape and a word.",
-      "**Don't** add a second progress style for money or goals (rings, segmented bars, or percentages as hero numbers). The segmented step bars on the How stories mark place in a story, never progress toward a goal.",
-      "**Don't** nest cards in panels or lay asks out as a card grid or vertical-scroll feed.",
-      "**Don't** put a top bar back on the logged-out front door.",
-      "**Don't** say \"donation\" or \"charity\" anywhere in the interface.",
-      "**Don't** invent stats, counts, testimonials, or quotes on marketing surfaces. The proof is the real app pieces, labeled Example."
+      "**Don't** add a second accent colour; red is for errors and destructive acts only.",
+      "**Don't** use shadows, glass or blur, or gradients other than a photo fading into its surface.",
+      "**Don't** set anything but the \"Yearnly\" wordmark in League Gothic, and don't add another webfont.",
+      "**Don't** bring back speech-bubble tails or pastel fields; cards are 30px all round.",
+      "**Don't** use a dotted grid, dot-matrix type, monospace numerals or the Orb logo.",
+      "**Don't** replace the visible segmented filter pills with a title dropdown, or add a bell.",
+      "**Don't** use an uppercase label as a kicker above a heading; the tag is metadata only."
     ]
   }
 }

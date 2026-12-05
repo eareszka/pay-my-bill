@@ -21,6 +21,9 @@
   --fill: #1c1c1e;
   --fill-hover: #2c2c2e;
   --nav-fill: #3a3a3c;
+  --nav-fill-hover: #48484a;
+  /* Selected and "you" rows take a tint of the accent, never the confirmed-gift green. */
+  --accent-tint: #13261c;
   --input-bg: #000000;
   --info-tint: #1c1c1e;
   --mark-empty: #3a3a3c;
@@ -76,6 +79,7 @@
   --info-tint: #f2f2f7;
   --mark-empty: #e5e5ea;
   --accent-ink: var(--accent);
+  --accent-tint: #e3efe8;
   --good: #12784a;
   --good-tint: #dcf1e6;
   --bad: #c4302b;
@@ -204,11 +208,11 @@ h3.section-title { font-size: 1rem; }
   border-radius: 50%;
   transition: background-color var(--fast) ease-out;
 }
-.nav-main a:hover, .nav-post a:hover { background: #48484a; }
+.nav-main a:hover, .nav-post a:hover { background: var(--nav-fill-hover); }
 .nav-main .nav-label, .nav-post .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* The section you're in is the green circle, ringed so it never rests on color alone. It is the link's own
    ::before, so pill.js slides it over from the circle you just left (#227). */
-.topbar > nav a[aria-current="page"]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent); border-radius: 50%; outline: 2px solid var(--ink); outline-offset: 2px; }
+.topbar > nav a[aria-current="page"]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent); border-radius: 50%; outline: 2px solid var(--ink); outline-offset: -6px; }
 .topbar > nav a[aria-current="page"] .icon { stroke-width: 2.5; }
 /* Your circle sits top right, in the bar's row: your initial, or Log in and Sign up while logged out. */
 .nav-you { position: fixed; top: calc(env(safe-area-inset-top) + 4px); right: max(16px, env(safe-area-inset-right)); z-index: 11; display: flex; align-items: center; gap: 8px; }
@@ -490,6 +494,10 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
 @keyframes q-in-back { from { opacity: 0; translate: -32px 0; } }
 @keyframes q-tick { from { scale: 0.4; } }
 .field { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+/* A set of choices laid out as a field (the report reasons): no browser frame, and each choice keeps its own small box. */
+fieldset.field { min-width: 0; margin: 0; padding: 0; border: 0; }
+fieldset.field > legend { margin-bottom: 4px; padding: 0; font-weight: 700; }
+.field .choice input { width: 22px; min-height: 0; height: 22px; padding: 0; }
 .field small { font-size: 0.875rem; font-weight: 400; }
 .field input, .field select, .field textarea {
   width: 100%;
@@ -516,7 +524,7 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
 .hint { margin: 0; font-size: 0.9375rem; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .choice { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; }
-/* Checkboxes and radios in the bubble grammar: a rounded box or a round dot, filled shell green when chosen. */
+/* Checkboxes and radios: a rounded box or a round dot, filled green when chosen. */
 .choice input {
   display: grid;
   place-content: center;
@@ -614,7 +622,7 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
 .reactions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .reactions form { margin: 0; }
 .react { min-height: 44px; padding: 6px 14px; font-variant-numeric: tabular-nums; }
-.react[aria-pressed="true"] { background: var(--good-tint); border-color: var(--good); }
+.react[aria-pressed="true"] { background: var(--accent-tint); border-color: var(--accent); }
 .reaction-count { color: var(--muted); font-variant-numeric: tabular-nums; }
 .reactions-hint { margin-top: 8px; }
 
@@ -647,7 +655,7 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
 .leader-list li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; padding: 12px 4px; }
 .gift-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding: 12px 0; }
 .gift-list li + li, .leader-list li + li { border-top: 1px solid var(--line); }
-.gift-list a.gift-list-title { font-weight: 700; text-decoration: none; }
+.gift-list a.gift-list-title { padding-block: 10px; margin-block: -10px; font-weight: 700; text-decoration: none; }
 .gift-list-title:hover { text-decoration: underline; }
 .gift-list-amount { justify-self: end; font-weight: 700; font-variant-numeric: tabular-nums; }
 .gift-list-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 0.9375rem; color: var(--muted); }
@@ -657,11 +665,12 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; isolation: isolate; }
 .tabs + .tabs { margin-top: -4px; }
 .tabs a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; font-weight: 700; color: var(--muted); text-decoration: none; border-radius: var(--pill); transition: background-color var(--fast) ease-out, color var(--fast) ease-out, transform var(--fast) var(--ease-out); }
-.tabs a:hover { color: var(--ink); background: var(--info-tint); }
+.tabs a { background: var(--fill); }
+.tabs a:hover { color: var(--ink); background: var(--fill-hover); }
 .tabs a[aria-current="page"] { color: var(--on-shell); background: none; }
 .tabs a[aria-current="page"]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--shell); border-radius: var(--pill); }
 .leaders-hint { margin: -6px 0 16px; }
-.leader-list .is-you { font-weight: 700; background: var(--good-tint); border-radius: var(--radius); }
+.leader-list .is-you { font-weight: 700; background: var(--accent-tint); border-radius: var(--radius); }
 .leader-rank { justify-self: end; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 .leader-people { justify-self: end; font-variant-numeric: tabular-nums; }
 .leader-you { margin: 12px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -677,7 +686,7 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
 .rewards-stats { font-variant-numeric: tabular-nums; }
 .rewards-streak { font-weight: 700; }
 .badge-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
-.badge-list li { padding: 3px 10px; font-size: 0.875rem; font-weight: 700; background: var(--good-tint); border-radius: var(--pill); }
+.badge-list li { padding: 3px 10px; font-size: 0.875rem; font-weight: 700; background: var(--accent-tint); border-radius: var(--pill); }
 .follow-through { margin: 16px 0 0; font-weight: 700; }
 .follow-through-hint { margin-top: 2px; }
 .handles { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0; }
@@ -710,7 +719,7 @@ a.post-create { display: flex; width: 100%; min-height: 52px; font-size: 1.0625r
 .settings-back .icon { width: 18px; height: 18px; }
 .post-list-goal { font-weight: 400; color: var(--muted); }
 .post-list-actions { display: inline-flex; gap: 16px; margin-left: auto; }
-.post-list-actions a { display: inline-block; padding-block: 8px; margin-block: -8px; font-weight: 700; color: var(--ink); }
+.post-list-actions a { display: inline-block; padding-block: 10px; margin-block: -10px; font-weight: 700; color: var(--ink); }
 .post-hero .post-edited { margin: 4px 0 0; font-size: 0.875rem; color: var(--on-field-muted); }
 .report-link { margin-top: 28px; font-size: 0.875rem; text-align: center; }
 .report-link a { color: var(--muted); }
@@ -774,7 +783,13 @@ a.post-create { display: flex; width: 100%; min-height: 52px; font-size: 1.0625r
 /* The page ends above the discs, so Report, Block and the footer are never under them. */
 body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 96px); }
 /* On a phone the discs sit in a band of ground above the tab bar (#305), so the story scrolls under the band, never under a disc. */
-@media (max-width: 959px) { .sheet-actions { right: 0; left: 0; justify-content: flex-end; padding: 12px 16px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); background: var(--bg); } }
+@media (max-width: 959px) {
+  /* On a phone they sit in the foot band's right slot, where "+" steps aside (#321). */
+  .sheet-actions { right: max(16px, env(safe-area-inset-right)); bottom: env(safe-area-inset-bottom); z-index: 11; height: var(--nav-h); gap: 10px; }
+  .sheet-chat { width: 48px; height: 48px; }
+  .chip-fab { width: 56px; height: 56px; border: 0; }
+  body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px); }
+}
 @media (prefers-reduced-motion: reduce) { .chip-fab, .sheet-chat { transition: none; } }
 
 /* Chip in and chat pages (#295): the ask in brief speaks from the right in its field color, and the reply answers
@@ -792,7 +807,7 @@ body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-ins
 .ask-strip .amounts { margin-top: 4px; font-size: 0.875rem; }
 .ask-strip .amounts strong { font-size: 1.125rem; }
 .ask-strip .meter { height: 3px; background: var(--field-track); }
-.ask-strip:focus-visible { outline-color: var(--deep); outline-offset: 3px; }
+.ask-strip:focus-visible { outline-color: #ffffff; outline-offset: 3px; }
 .chat { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding: 18px 16px; background: var(--surface); border-radius: var(--r-panel) var(--r-panel) var(--r-panel) var(--r-tail); }
 .chat-title { margin: 0; font: 700 1.375rem/1.2 var(--sans); text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
 .chat-preview { margin: 0; font-size: 0.875rem; color: var(--muted); }
@@ -868,7 +883,7 @@ body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-ins
   .stage { grid-area: stage; height: min(620px, calc(100dvh - var(--bar-h) - 170px)); min-height: 460px; border-radius: var(--r-bubble) 0 0 var(--r-bubble); }
   .deck-layout:not(:has(.deck-side)) .stage { grid-column: stage / side; border-radius: var(--r-bubble) var(--r-bubble) var(--r-tail) var(--r-bubble); }
   /* contain: size keeps a tall Chip in panel from stretching the row; it scrolls inside the card's height. */
-  .deck-side { grid-area: side; align-self: stretch; contain: size; display: flex; flex-direction: column; overflow-y: auto; padding: 28px; background: var(--surface); border-radius: 0 var(--r-bubble) var(--r-tail) 0; }
+  .deck-side { grid-area: side; align-self: stretch; contain: size; display: flex; flex-direction: column; overflow-y: auto; padding: 28px; background: var(--surface); border-radius: 0 var(--r-bubble) var(--r-tail) 0; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
   .deck .deck-ticket { inset: 0; border-radius: 0; }
   .deck .card-title a:focus-visible::after { border-radius: calc(var(--r-bubble) - 6px) 0 0 calc(var(--r-bubble) - 6px); }
   .deck-layout:not(:has(.deck-side)) .card-title a:focus-visible::after { border-radius: calc(var(--r-bubble) - 6px) calc(var(--r-bubble) - 6px) 0 calc(var(--r-bubble) - 6px); }
@@ -933,6 +948,10 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
 /* The two bubbles share the height down to the way in, so the ground is only ever a gutter (#218). */
 .home-doors { display: grid; flex: 1; grid-auto-rows: minmax(var(--door-h), 1fr); gap: 24px; }
 .home-doors:not(:has(.home-mosaic)) { grid-auto-rows: 1fr; }
+@media (max-width: 959px) {
+  .home-doors:has(.home-door-help .home-mosaic):not(:has(.home-door-ask .home-mosaic)) { grid-template-rows: minmax(var(--door-h), 1fr) auto; }
+  .home-doors:has(.home-door-ask .home-mosaic):not(:has(.home-door-help .home-mosaic)) { grid-template-rows: auto minmax(var(--door-h), 1fr); }
+}
 .home-door {
   display: flex;
   flex-direction: column;
@@ -949,9 +968,6 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
 .home-door-help, .home-door-ask { margin: 0; }
 .home-door:not(:has(.home-mosaic)) { min-height: 0; padding-top: 26px; }
 /* Each tail reaches 6px up into its bubble, so the rounded tail corner never leaves a seam beside it. */
-.home-door::before, .how-field::before, .how-other::before { content: none; }
-.home-door-help::before, .how-story-help .how-field::before, .how-other-help::before { left: 0; clip-path: polygon(0 0, 100% 0, 100% 6px, 0 100%); }
-.home-door-ask::before, .how-story-ask .how-field::before, .how-other-ask::before { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 6px); }
 /* Real photos from posts tile the top of a door, turned to the door's own color, and the field takes over under the words. */
 .home-door { position: relative; isolation: isolate; }
 .home-door > span:not(.home-mosaic) { position: relative; z-index: 2; }
@@ -981,7 +997,7 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
 .home-door-go .icon, .how-other-go .icon { width: 20px; height: 20px; transition: transform var(--fast) var(--ease-out); }
 .home-door:hover .home-door-go, .how-other:hover .how-other-go { background: var(--fill-hover); }
 .how-nav .how-back { background: var(--surface); }
-.how-nav .how-back:hover { background: #e5e5ea; }
+.how-nav .how-back:hover { background: var(--fill-hover); }
 .home-door:active .home-door-go, .how-other:active .how-other-go, .how-nav a:active { transform: scale(0.98); }
 .home-door:hover .home-door-go .icon, .how-other:hover .how-other-go .icon { transform: translateX(4px); }
 .how-other:focus-visible { outline: 2px solid var(--on-field); outline-offset: -6px; }
@@ -1085,8 +1101,6 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
 .join { display: flex; flex-direction: column; gap: 22px; min-height: calc(100svh - var(--bar-h) - var(--nav-h) - env(safe-area-inset-bottom)); padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 20px); color: var(--ink); }
 /* Sign-up is the story's last step (#208): the form waits inside a speech bubble in that story's color, with its tail. Plain /signup speaks in the front door's sage. */
 .join-step { --field: transparent; position: relative; width: 100%; max-width: 480px; margin: 0 auto; padding: 18px 4px 22px; color: var(--ink); background: var(--field); border-radius: var(--r-card); }
-.join-step::before { content: none; }
-.join-step-ask::before { right: 0; left: auto; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 6px); }
 .join-line { margin: 0 0 8px; font: 700 clamp(2rem, 9vw, 2.75rem) / 1.08 var(--sans); letter-spacing: -0.02em; }
 .join-line + .join-card { margin-top: 14px; }
 .join-login + .join-login { margin-top: 4px; }
@@ -1176,7 +1190,6 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
   .home { --door-h: clamp(380px, calc(100svh - 300px), 580px); width: 100%; max-width: 1240px; margin: 0 auto; padding: 36px 24px 36px; gap: 24px; }
   .home-doors { grid-template-columns: 1fr 1fr; column-gap: 28px; }
   .home-door-help, .home-door-ask { margin: 0; }
-  .home-door::before, .how-field::before, .how-other::before { bottom: -22px; width: 40px; height: 32px; }
   .home-way-in { width: 100%; max-width: 420px; margin: auto auto 0; }
   /* The two doors share rows, so their headlines sit on one line whatever the sentences below them do. */
   .home-doors { grid-template-rows: minmax(0, 1fr) auto auto auto; min-height: calc(var(--door-h) + 20px); }
@@ -1184,6 +1197,13 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
   .home-door-line { grid-area: 2 / 1; align-self: end; }
   .home-door-text { grid-area: 3 / 1; }
   .home-door-go { grid-area: 4 / 1; justify-self: start; }
+  /* A door without photos starts below the photo row, so its card is only as tall as its words (#321). */
+  .home-door-help { grid-column: 1; }
+  .home-door-ask { grid-column: 2; }
+  .home-door:not(:has(.home-mosaic)) { grid-row: 2 / span 3; }
+  .home-door:not(:has(.home-mosaic)) .home-door-line { grid-area: 1 / 1; }
+  .home-door:not(:has(.home-mosaic)) .home-door-text { grid-area: 2 / 1; }
+  .home-door:not(:has(.home-mosaic)) .home-door-go { grid-area: 3 / 1; }
   .home-door { padding: 32px; }
   .home-mosaic { grid-template-rows: repeat(2, 1fr); height: 62%; }
   .home-mosaic img:nth-child(n + 4) { display: block; }
@@ -1198,7 +1218,6 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
   .how-other { padding: 16px 40px; }
   .join { gap: 26px; max-width: 1240px; min-height: calc(100svh - var(--bar-h)); margin: 0 auto; padding: 24px 24px 32px; }
   .join-step { padding: 28px 32px 32px; }
-  .join-step::before { bottom: -22px; width: 40px; height: 32px; }
   .join-back { position: relative; bottom: auto; }
 }
 

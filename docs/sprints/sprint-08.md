@@ -19,7 +19,7 @@
 | Reseed live test posts from Actions (owner's ask) | #316 | ui | — | Done (#317) |
 | Post photos back down the page (owner's ask) | #318 | ui | — | Done (#319) |
 | Redesign in Orb's design language (owner's ask, epic) | #320 | ui | — | Phase 1 in progress |
-| Redesign 1: foundation and shell | #321 | ui | — | In progress |
+| Redesign 1: foundation and shell | #321 | ui | — | In review |
 | Redesign 2: feed, post sheet, Chip in, Chat | #322 | ui | — | To do |
 | Redesign 3: posting | #323 | ui | — | To do |
 | Redesign 4: profile, settings, gifts, leaders, reports | #324 | ui | — | To do |
@@ -52,3 +52,4 @@
 - 2026-12-05 (ui): #314: post photos in one swipeable strip (dots, arrows, ← →), press feedback, reduced motion. Show less kept (ADR 0018). Next: owner's phone check. Blocked: none.
 - 2026-12-05 (ui): #316: Demo data workflow reseeds live test posts with photos (no Render shell). Repo secrets added; Daily jobs had been skipping without them. Blocked: none.
 - 2026-12-05 (ui): #318: owner wants the Bumble-style photos back; strip removed, cover on top, photos 2–5 down the page. Press feedback stays. Blocked: none.
+- 2026-12-05 (ui): #321: redesign phase 1 (tokens, system font, black shell with circle nav, theme colors). e2e 0 findings. Next: #322 feed and post sheet. Blocked: owner phone check, TestFlight run.
