@@ -17,19 +17,31 @@
     <header class="post-hero{% if post.photo_key %} has-photo{% endif %}">
       {# The way back to the feed ticket (#252), in the hero's corner so it never covers text (#295). #}
       <div class="sheet-top"><a class="sheet-close" href="{{ url_for('main.index') }}" aria-label="Close, back to the feed"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></a></div>
-      {% if post.photo_key %}<img class="hero-photo" src="{{ photo_url(post.photo_key) }}" alt="Photo from {{ post.user.username }}">{% endif %}
+      {# Every photo in one swipeable strip at the top (#314). The strip holds its height before a photo arrives. #}
+      {% if post.photo_key %}
+        {% set keys = [post.photo_key] + post.more_photo_keys %}
+        <div class="hero-gallery">
+          <div class="hero-photos"{% if keys | length > 1 %} tabindex="0" role="region" aria-roledescription="carousel" aria-label="Photos from {{ post.user.username }}, {{ keys | length }} in all"{% endif %}>
+            {% for key in keys %}<img class="hero-photo" src="{{ photo_url(key) }}" alt="Photo {{ loop.index }}{% if keys | length > 1 %} of {{ loop.length }}{% endif %} from {{ post.user.username }}"{% if loop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">{% endfor %}
+          </div>
+          {% if keys | length > 1 %}
+            <div class="hero-dots" hidden>
+              {% for key in keys %}<button type="button" aria-label="Photo {{ loop.index }} of {{ loop.length }}"{% if loop.first %} aria-current="true"{% endif %}></button>{% endfor %}
+            </div>
+            <button type="button" class="hero-step hero-prev" aria-label="Previous photo" hidden disabled><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+            <button type="button" class="hero-step hero-next" aria-label="Next photo" hidden><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+            <p class="sr-only" aria-live="polite" data-hero-count></p>
+            <script src="{{ url_for('static', filename='js/carousel.js') }}" defer></script>
+          {% endif %}
+        </div>
+      {% endif %}
       <h1>{{ post.title }}</h1>
       {% include "posts/_meta.html" %}
       {% if post.edited_at %}<p class="post-edited">Edited {{ post.edited_at | date }}</p>{% endif %}
       <p class="amounts"><strong>{{ post.raised_cents | cents }}</strong> raised of {{ post.goal_cents | cents }}</p>
       {{ meter(post.progress_percent, "Progress toward goal") }}
     </header>
-    {# The whole person, Bumble-style (#282): story, facts, photo 2, poster card, photos 3-5. #}
-    {% macro photos(keys, start) %}{% if keys %}
-      <div class="post-photos">
-        {% for key in keys %}<img src="{{ photo_url(key) }}" alt="Photo {{ loop.index0 + start }} from {{ post.user.username }}" loading="lazy" decoding="async">{% endfor %}
-      </div>
-    {% endif %}{% endmacro %}
+    {# The whole person, Bumble-style (#282): story, facts, poster card. The photos live in the hero (#314). #}
     <p class="post-body">{{ post.body }}</p>
     <ul class="post-facts" aria-label="About this ask">
       <li class="post-fact-kind"><span aria-hidden="true">{{ post.category.emoji }}</span> {{ post.category.label }}</li>
@@ -38,7 +50,6 @@
       {% if post.is_open %}<li><span aria-hidden="true">⏳</span> Open until {{ post.last_open_day | date }}</li>{% endif %}
       {% if post.user.region and not post.user.is_deleted %}<li><span aria-hidden="true">📍</span> {{ post.user.region }}</li>{% endif %}
     </ul>
-    {{ photos(post.more_photo_keys[:1], 2) }}
     {% if not post.user.is_deleted %}
       <section class="poster-card" aria-labelledby="poster-name">
         <h2 class="section-title" id="poster-name">{{ post.user.username }}</h2>
@@ -56,7 +67,6 @@
         {% endif %}
       </section>
     {% endif %}
-    {{ photos(post.more_photo_keys[1:], 3) }}
     <div class="post-side">
     {% if post.update_body %}
       <section class="group" id="update">

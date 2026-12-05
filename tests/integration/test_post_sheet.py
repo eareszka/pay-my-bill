@@ -83,26 +83,46 @@ def test_sheet_shows_the_whole_person_in_order(client: FlaskClient, make_user: M
     login_as(client, donor)
     page = client.get(f"/posts/{post.id}").get_data(as_text=True)
     order = [
-        'class="hero-photo"',
+        "Photo 1 of 5 from maria_g",
+        "Photo 2 of 5 from maria_g",
+        "Photo 5 of 5 from maria_g",
         post.body,
         '<span aria-hidden="true">💡</span> Bills and utilities',
         '<span aria-hidden="true">🙏</span> Need',
         '<span aria-hidden="true">🎯</span> Goal $80',
         '<span aria-hidden="true">📍</span> Tampa, FL',
-        "Photo 2 from maria_g",
         'class="poster-card"',
         BIO,
         '<span aria-hidden="true">⭐</span> Level 1',
         '<span aria-hidden="true">🤝</span> 1 person helped',
         '<span aria-hidden="true">📅</span> Joined',
-        "Photo 3 from maria_g",
-        "Photo 5 from maria_g",
         f'href="/posts/{post.id}/chat" aria-label="Chat with maria_g"',
         f'href="/posts/{post.id}/chip-in" aria-label="Chip in"',
     ]
     assert 'id="chip-in"' not in page
     spots = [page.index(text) for text in order]
     assert spots == sorted(spots)
+
+
+def test_photos_are_one_strip_in_the_hero(client: FlaskClient, make_user: MakeUser) -> None:
+    post = make_post(make_user("maria_g"))
+    page = client.get(f"/posts/{post.id}").get_data(as_text=True)
+    assert page.count('class="hero-photo"') == 5
+    assert 'aria-roledescription="carousel"' in page
+    assert page.count('aria-label="Photo ') == 5
+    assert 'aria-label="Photo 1 of 5" aria-current="true"' in page
+    assert 'aria-label="Next photo"' in page
+    assert "js/carousel.js" in page
+
+
+def test_one_photo_has_no_controls(client: FlaskClient, make_user: MakeUser) -> None:
+    post = make_post(make_user("maria_g"))
+    post.more_photo_keys = []
+    db.session.commit()
+    page = client.get(f"/posts/{post.id}").get_data(as_text=True)
+    assert 'alt="Photo 1 from maria_g"' in page
+    assert "carousel" not in page
+    assert "hero-dots" not in page
 
 
 def test_no_chip_in_button_for_the_poster(client: FlaskClient, make_user: MakeUser) -> None:
