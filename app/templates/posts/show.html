@@ -14,9 +14,9 @@
       {% if post.can_edit %}{{ menu_link(url_for('posts.edit', post_id=post.id), "pencil", "Edit post") }}{% endif %}
       {% if post.owes_update and not post.update_body %}{{ menu_link("#update", "update", "Post update") }}{% endif %}
       {% if post.is_open %}{{ menu_link(url_for('posts.show', post_id=post.id, close=1) ~ "#delete", "lock", "Close post") }}{% endif %}
-      {% if post.photo_key %}{{ menu_form(url_for('posts.delete_photo', post_id=post.id), "trash", "Remove " ~ ("photos" if post.more_photo_keys else "photo")) }}{% endif %}
-      {% if post.update_photo_key %}{{ menu_form(url_for('posts.delete_update_photo', post_id=post.id), "trash", "Remove update photo") }}{% endif %}
-      {% if not post.is_deleted or post.update_body %}{{ menu_link(url_for('posts.show', post_id=post.id, delete=1) ~ "#delete", "trash", "Delete " ~ ("update" if post.is_deleted else "post")) }}{% endif %}
+      {% if post.photo_key %}{{ menu_form(url_for('posts.delete_photo', post_id=post.id), "image-off", "Remove " ~ ("photos" if post.more_photo_keys else "photo")) }}{% endif %}
+      {% if post.update_photo_key %}{{ menu_form(url_for('posts.delete_update_photo', post_id=post.id), "image-off", "Remove update photo") }}{% endif %}
+      {% if not post.is_deleted or post.update_body %}{{ menu_link(url_for('posts.show', post_id=post.id, delete=1) ~ "#delete", "trash", "Delete " ~ ("update" if post.is_deleted else "post"), danger=true) }}{% endif %}
     {% else %}
       {{ menu_link(url_for('reports.post', post_id=post.id), "flag", "Report this post") }}
       {% if current_user.is_authenticated and not post.user.is_deleted %}
@@ -28,7 +28,7 @@
 {% block content %}
   {# Back from Stripe (#327): thank the giver, and say when the gift shows if its webhook hasn't landed yet. #}
   {% if paid %}
-    <p class="flash flash-success" role="status">{% if paid_gift %}Thanks! Your {{ paid_gift.amount_cents | cents }} gift reached {{ post.user.username }}, and it's counted.{% else %}Thanks! Stripe is confirming your gift to {{ post.user.username }}. It shows here within a minute.{% endif %}</p>
+    <p class="flash flash-success" role="status">{% if paid_gift %}Thanks! Your {{ paid_gift.amount_cents | cents }} gift reached {{ post.user.username }}, and it's counted.{% else %}Thanks for chipping in! A card gift shows here once Stripe confirms it, usually within a minute.{% endif %}</p>
   {% endif %}
   {% if post.status == PostStatus.PENDING_REVIEW %}
     <p class="notice">{% if is_owner %}Your post is waiting for review. Only you and moderators can see it until then.{% else %}Pending review: hidden from everyone except the poster and moderators.{% endif %}</p>

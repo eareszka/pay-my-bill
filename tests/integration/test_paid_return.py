@@ -46,7 +46,7 @@ def test_stripe_return_thanks_the_giver_while_it_confirms(
     # Stripe can send the giver back before its webhook lands (#327).
     login_as(client, donor)
     page = client.get(f"/posts/{post.id}?paid=1").get_data(as_text=True)
-    assert "Stripe is confirming your gift to maria_g" in page
+    assert "A card gift shows here once Stripe confirms it" in page
 
 
 def test_stripe_return_says_the_gift_counted(client: FlaskClient, post: Post, donor: User) -> None:
@@ -69,7 +69,9 @@ def test_only_a_fresh_confirmed_card_gift_counts_as_this_one(
 ) -> None:
     card_gift(post, donor, hours_ago, **fields)
     login_as(client, donor)
-    assert "Stripe is confirming" in client.get(f"/posts/{post.id}?paid=1").get_data(as_text=True)
+    page = client.get(f"/posts/{post.id}?paid=1").get_data(as_text=True)
+    assert "A card gift shows here once Stripe confirms it" in page
+    assert "reached maria_g" not in page
 
 
 def test_no_thanks_without_the_return_or_a_login(

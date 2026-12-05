@@ -292,7 +292,8 @@ a.who:hover .who-name { text-decoration: underline; text-decoration-thickness: 2
 .who-words { display: flex; flex-direction: column; min-width: 0; }
 .who-name { overflow: hidden; font-weight: 700; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
 .byline time { white-space: nowrap; }
-.byline { font-size: 0.75rem; font-weight: 600; line-height: 1.35; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+/* One line, always: what and when lead, and a long city gives way with an ellipsis. */
+.byline { overflow: hidden; font-size: 0.75rem; font-weight: 600; line-height: 1.35; letter-spacing: 0.04em; text-transform: uppercase; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 .avatar { display: grid; flex: none; place-items: center; width: 40px; height: 40px; font: 700 1.125rem/1 var(--sans); color: #ffffff; background: var(--nav-fill); border-radius: var(--radius); }
 .avatar-lg { width: 56px; height: 56px; font-size: 1.5rem; border-radius: var(--r-media); }
 /* The ask: its title opens the post, and its link covers the whole card. */
@@ -317,12 +318,20 @@ a.who:hover .who-name { text-decoration: underline; text-decoration-thickness: 2
 .photo-grid-many { grid-template-columns: repeat(6, 1fr); }
 .photo-grid-many .photo-tile { grid-column: span 2; aspect-ratio: 1; }
 .photo-grid-many .photo-tile:first-child { grid-column: span 6; aspect-ratio: 16 / 10; }
-.photo-grid-many:has(.photo-tile:nth-child(5)) .photo-tile:not(:first-child) { grid-column: span 3; aspect-ratio: 4 / 3; }
+.photo-grid-many:not(.photo-grid-compact):has(.photo-tile:nth-child(5)) .photo-tile:not(:first-child) { grid-column: span 3; aspect-ratio: 4 / 3; }
+.photo-tile[hidden] { display: none; }
+/* The rest of a post's photos wait in the viewer, counted on the last tile. */
+.photo-more { position: absolute; inset: 0; display: grid; place-items: center; font: 700 1.375rem/1 var(--sans); color: #ffffff; background: rgb(0 0 0 / 0.45); font-variant-numeric: tabular-nums; }
 /* How far along, then what you can do. */
 .post-progress { margin-top: 12px; }
 .post-progress .amounts { margin-bottom: 6px; }
 .post-progress .amounts strong { font-size: 1.375rem; }
-.post-foot { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+/* The foot reads Chip in, chat, how many chipped in, then "…" at the far end, as on the reference. Each
+   control sits over the card's link on its own, so an open menu can still rise above the page. */
+.post-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.post-foot > :not(.menu) { position: relative; z-index: 1; }
+.post-foot > .menu { margin-left: auto; }
+.chipped { font-size: 0.875rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .post-foot:empty { display: none; }
 .chip-in-pill { padding-inline: 20px 22px; }
 .post-foot .icon-btn { width: 46px; height: 46px; }
@@ -353,26 +362,26 @@ a.who:hover .who-name { text-decoration: underline; text-decoration-thickness: 2
 .menu > summary { list-style: none; }
 .menu > summary::-webkit-details-marker { display: none; }
 .menu-button { width: 44px; height: 44px; }
-.post-card .menu-button { margin: 0 -4px 0 0; background: none; }
+.post-card .menu-button { margin: 0 -6px 0 0; background: none; }
 .post-card .menu-button:hover, .post-card .menu[open] .menu-button { background: var(--fill); }
 .menu-panel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 41; display: flex; flex-direction: column; min-width: 260px; padding: 6px; color: var(--ink); background: var(--surface); border-radius: 22px; }
 .title-menu .menu-panel { right: auto; left: 0; }
-.menu-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 14px; font: inherit; font-weight: 600; text-align: left; color: var(--ink); text-decoration: none; background: none; border: 0; border-radius: 16px; cursor: pointer; }
-.menu-item:hover { background: var(--fill); }
-.menu-item .icon { width: 20px; height: 20px; color: var(--muted); }
+/* Every row is the same: the same height, inset, type and icon slot, whatever element it is (Block is a button
+   that keeps its own page style elsewhere, so the panel's rule leads). */
+.menu-panel .menu-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; margin: 0; padding: 10px 14px; font: inherit; font-weight: 600; text-align: left; color: var(--ink); text-decoration: none; background: none; border: 0; border-radius: 16px; cursor: pointer; }
+.menu-panel .menu-item:hover { background: var(--fill); color: var(--ink); }
+.menu-panel .menu-item .icon { flex: none; width: 20px; height: 20px; color: var(--muted); }
 .menu-item[aria-current="page"] { font-weight: 700; }
 .menu-item[aria-current="page"] .icon { color: var(--accent); stroke-width: 2.5; }
-.menu-item-danger, .menu-item-danger .icon { color: var(--bad-text); }
+.menu-panel .menu-item-danger, .menu-panel .menu-item-danger:hover, .menu-panel .menu-item-danger .icon { color: var(--bad-text); }
 .menu-form { margin: 0; }
 .menu-panel .block-confirm { margin: 4px 8px 8px; }
-/* Block in a menu is a row like the others, in the danger red, not the quiet link it is on a page. */
-.menu-panel .block-ask { font-size: inherit; color: var(--bad-text); text-decoration: none; }
-.menu-panel .block-ask:hover { color: var(--bad-text); background: var(--fill); }
+
 @media (max-width: 959px) {
   .menu[open]::before { content: ""; position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / 0.6); cursor: default; }
   .menu-panel { position: fixed; top: auto; right: max(8px, env(safe-area-inset-right)); bottom: calc(env(safe-area-inset-bottom) + 8px); left: max(8px, env(safe-area-inset-left)); min-width: 0; max-height: calc(100dvh - 96px); overflow-y: auto; padding: 8px; border-radius: var(--r-card); }
   .title-menu .menu-panel { right: max(8px, env(safe-area-inset-right)); left: max(8px, env(safe-area-inset-left)); }
-  .menu-item { min-height: 52px; font-size: 1.0625rem; }
+  .menu-panel .menu-item { min-height: 52px; font-size: 1.0625rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .menu[open] .menu-panel { animation: menu-rise 200ms var(--ease-out) both; }

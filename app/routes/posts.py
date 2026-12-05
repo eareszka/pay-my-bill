@@ -122,14 +122,9 @@ def listed_posts(user: User, is_owner: bool) -> list[Post]:
 
 @bp.get("/")
 @login_required
-def mine() -> str:
-    user: User = current_user
-    return render_template(
-        "posts/mine.html",
-        posts=listed_posts(user, is_owner=True),
-        post_limit=PROFILE_POST_LIMIT,
-        at_limit=active_post_count(user) >= MAX_OPEN_POSTS,
-    )
+def mine() -> Response:
+    # Your posts live on your profile, and "+" opens the composer itself (#322).
+    return redirect(url_for("profile.show", username=current_user.username))
 
 
 @bp.route("/new", methods=["GET", "POST"])

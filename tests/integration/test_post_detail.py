@@ -37,7 +37,8 @@ def test_open_post_shows_story_poster_goal_progress_and_handles(
     assert '<h1 class="post-title">Electric bill help</h1>' in page
     assert "AC broke in August.\nThe bill came in high." in page
     assert 'href="/u/maria_g">' in page
-    assert "Need · Other · Tampa, FL · <time" in page
+    assert "Need · Other · <time" in page
+    assert "</time> · Tampa, FL</span>" in page
     assert "<strong>$0</strong> raised of $250" in page
     assert 'aria-valuenow="0"' in page
     assert f'class="btn action-primary" href="/posts/{post.id}/chip-in"' in page

@@ -170,9 +170,39 @@ def test_through_rebuilds_every_card_it_had_loaded(
     assert len(titles(rest)) == 3
 
 
-@pytest.mark.parametrize("bad", ["", "junk", "1-2", "2-5-6", "0-x-1", "0-1-0"])
+@pytest.mark.parametrize("bad", ["", "junk", "1-2", "loans-5-6", "rent-x-1", "rent-1-0"])
 def test_a_bad_cursor_is_not_found(client: FlaskClient, bad: str) -> None:
     assert client.get(f"/feed/page?after={bad}").status_code == 404
+
+
+def test_a_reload_after_its_cards_closed_still_offers_the_rest(
+    client: FlaskClient, make_user: MakeUser
+) -> None:
+    posts = many_posts(make_user(), PAGE_SIZE + 4)
+    first = client.get("/feed").get_data(as_text=True)
+    through = re.findall(r'data-cursor="([^"]+)"', first)[-1]
+    for post in posts[-PAGE_SIZE:]:
+        post.status = PostStatus.CLOSED
+    db.session.commit()
+    reload = client.get(f"/feed?through={through}").get_data(as_text=True)
+    assert "You've seen every open post." not in reload
+    rest = client.get(more_link(reload) or "").get_data(as_text=True)
+    assert len(titles(reload)) + len(titles(rest)) == 4
+
+
+@pytest.mark.parametrize(("before", "between"), [(None, "less"), ("less", "more")])
+def test_a_page_cursor_survives_show_less_and_undo(
+    client: FlaskClient, make_user: MakeUser, before: str | None, between: str
+) -> None:
+    # Show less, or its Undo, can happen between two pages (#322); the next page still comes.
+    many_posts(make_user(), PAGE_SIZE + 5)
+    if before:
+        client.post(f"/feed/{before}/other", data={"next": "/feed"})
+    first = client.get("/feed").get_data(as_text=True)
+    client.post(f"/feed/{between}/other", data={"next": "/feed"})
+    rest = titles(client.get(more_link(first) or "").get_data(as_text=True))
+    assert len(rest) == 5
+    assert len(set(titles(first)) | set(rest)) == PAGE_SIZE + 5
 
 
 def test_a_bad_through_opens_the_top(client: FlaskClient, make_user: MakeUser) -> None:
@@ -184,7 +214,8 @@ def test_card_says_who_what_and_where(client: FlaskClient, make_user: MakeUser) 
     post = add_post(make_user(city="Tampa", state="FL"), "Only post")
     page = client.get("/feed").get_data(as_text=True)
     card = page[page.index('class="post-card"') :]
-    assert "Need · Other · Tampa, FL · <time" in card
+    assert "Need · Other · <time" in card
+    assert "</time> · Tampa, FL</span>" in card
     assert f'href="/posts/{post.id}" data-open' in card
     assert 'href="/u/alice"' in card
     assert card.index('class="who-name"') < card.index('class="post-title"')

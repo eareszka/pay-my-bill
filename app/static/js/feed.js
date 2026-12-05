@@ -34,6 +34,12 @@
       const response = await fetch(url, { credentials: "same-origin", headers: { Accept: "text/html" } });
       if (!response.ok) throw new Error(String(response.status));
       const page = document.createRange().createContextualFragment(await response.text());
+      // A card folded by Show less comes back further down, where the feed now puts it; the
+      // hidden copy higher up gives way to it.
+      page.querySelectorAll(".post-card").forEach((card) => {
+        const earlier = document.getElementById(card.id);
+        if (earlier?.hidden) earlier.remove();
+      });
       const count = page.querySelectorAll(".post-card").length;
       more.replaceWith(page);
       remember();
@@ -79,7 +85,7 @@
     undo.className = "btn btn-secondary";
     undo.textContent = "Undo";
     note.append(words, undo);
-    const hidden = [...feed.querySelectorAll(`.post-card[data-category="${CSS.escape(category)}"]`)];
+    const hidden = [...feed.querySelectorAll(`.post-card[data-category="${CSS.escape(category)}"]:not([data-top])`)];
     hidden.forEach((each) => { each.hidden = true; });
     card.before(note);
     undo.addEventListener("click", async () => {

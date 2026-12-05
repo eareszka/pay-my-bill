@@ -98,7 +98,7 @@ def index() -> str:
         less=less,
         undo=undo if undo in less else None,
         continued=False,
-        cursor=lambda post: feed.Cursor.of(post, less).dump(),
+        cursor=lambda post: feed.Cursor.of(post).dump(),
     )
 
 
@@ -119,7 +119,7 @@ def feed_page() -> str:
         less=less,
         undo=None,
         continued=True,
-        cursor=lambda post: feed.Cursor.of(post, less).dump(),
+        cursor=lambda post: feed.Cursor.of(post).dump(),
     )
 
 

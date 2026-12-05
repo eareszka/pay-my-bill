@@ -10,7 +10,7 @@
     <summary class="screen-title"><span>{{ feed_name }}</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg><span class="sr-only">, choose what the feed shows</span></summary>
     <nav class="menu-panel" aria-label="Filter posts">
       {% for value, label in [(None, "For you"), ("need", "Needs"), ("want", "Wants")] %}
-        <a class="menu-item" href="{{ url_for('main.index', kind=value) }}"{% if kind == value %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-{{ 'check' if kind == value else 'feed' if value is none else 'next' }}"/></svg>{{ label }}</a>
+        <a class="menu-item" href="{{ url_for('main.index', kind=value) }}"{% if kind == value %} aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>{% else %}><span class="icon" aria-hidden="true"></span>{% endif %}{{ label }}</a>
       {% endfor %}
     </nav>
   </details>
@@ -29,7 +29,8 @@
       </form>
     </div>
   {% endif %}
-  {% if page.posts %}
+  {# A reload can find every card up to its place closed since, yet more still waiting below. #}
+  {% if page.posts or page.next %}
     <div class="feed" data-feed>
       {% include "feed/_page.html" %}
     </div>

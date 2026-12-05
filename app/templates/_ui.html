@@ -21,8 +21,8 @@
 {%- endmacro %}
 
 {# One row in a menu: a link, or a form that posts with its token. #}
-{% macro menu_link(href, icon, label) -%}
-  <a class="menu-item" href="{{ href }}"><svg class="icon" aria-hidden="true"><use href="#i-{{ icon }}"/></svg>{{ label }}</a>
+{% macro menu_link(href, icon, label, danger=false) -%}
+  <a class="menu-item{% if danger %} menu-item-danger{% endif %}" href="{{ href }}"><svg class="icon" aria-hidden="true"><use href="#i-{{ icon }}"/></svg>{{ label }}</a>
 {%- endmacro %}
 {% macro menu_form(action, icon, label, fields={}, danger=false) -%}
   <form class="menu-form" method="post" action="{{ action }}">
@@ -32,19 +32,23 @@
   </form>
 {%- endmacro %}
 
-{# Who posted and where, as one small byline: NEED · BILLS · TAMPA, FL · 2H. #}
+{# What and when, then where, as one small line: NEED · BILLS · 2H · TAMPA, FL. A long city gives way first. #}
 {% macro byline(post) -%}
-  <span class="byline">{{ post.kind.value | capitalize }} · {{ post.category.value | capitalize }}{% if post.user.region and not post.user.is_deleted %} · {{ post.user.region }}{% endif %} · <time datetime="{{ post.created_at.isoformat() }}">{{ post.created_at | ago }}</time></span>
+  <span class="byline">{{ post.kind.value | capitalize }} · {{ post.category.value | capitalize }} · <time datetime="{{ post.created_at.isoformat() }}">{{ post.created_at | ago }}</time>{% if post.user.region and not post.user.is_deleted %} · {{ post.user.region }}{% endif %}</span>
 {%- endmacro %}
 
 {# A post's photos, Orb-style: one fills the frame; two or more share a grid, and the first stays largest.
    Each opens the viewer; without JavaScript it opens the photo itself. #}
-{% macro photo_grid(post, keys, eager=false, lead=false) -%}
+{% macro photo_grid(post, keys, eager=false, lead=false, compact=false) -%}
   {% set count = keys | length %}
-  <div class="photo-grid photo-grid-{{ count if count < 4 else 'many' }}" data-viewer-group>
+  {# In the feed a card shows its cover and up to three more, so the next card always peeks in; the
+     viewer still holds every photo. #}
+  {% set shown = 4 if compact and count > 4 else count %}
+  <div class="photo-grid photo-grid-{{ shown if shown < 4 else 'many' }}{% if compact %} photo-grid-compact{% endif %}" data-viewer-group>
     {% for key in keys %}
-      <a class="photo-tile" href="{{ photo_url(key) }}" data-viewer="{{ loop.index0 }}" aria-label="Photo {{ loop.index }} of {{ count }}, from {{ post.user.username }}">
+      <a class="photo-tile" href="{{ photo_url(key) }}" data-viewer="{{ loop.index0 }}" aria-label="Photo {{ loop.index }} of {{ count }}, from {{ post.user.username }}"{% if loop.index > shown %} hidden{% endif %}>
         <img src="{{ photo_url(key) }}" alt="" loading="{{ 'eager' if eager and loop.first else 'lazy' }}" decoding="async"{% if lead and loop.first %} fetchpriority="high"{% endif %}>
+        {% if loop.index == shown and count > shown %}<span class="photo-more" aria-hidden="true">+{{ count - shown }}</span>{% endif %}
       </a>
     {% endfor %}
   </div>
