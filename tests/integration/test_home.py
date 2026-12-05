@@ -131,8 +131,10 @@ def test_log_in_is_the_sign_up_bubble(client: FlaskClient) -> None:
 @pytest.mark.parametrize("url", ["/feed", "/leaders", "/rules"])
 def test_other_logged_out_pages_keep_the_nav(client: FlaskClient, url: str) -> None:
     page = page_at(client, url)
-    assert 'aria-label="Main"' in page and "site-footer" in page
+    assert 'aria-label="Main"' in page
     assert "front-door" not in page
+    # A scrolling feed never reaches a footer (#322); the other pages keep theirs.
+    assert ("site-footer" in page) is (url != "/feed")
 
 
 def test_logged_in_stories_keep_the_nav(client: FlaskClient, make_user: MakeUser) -> None:
@@ -146,7 +148,7 @@ def test_feed_is_open_to_everyone(client: FlaskClient) -> None:
 
 
 def test_brand_goes_home(client: FlaskClient) -> None:
-    assert '<a class="brand" href="/">Yearnly</a>' in page_at(client, "/feed")
+    assert '<a class="brand" href="/">Yearnly</a>' in page_at(client, "/leaders")
 
 
 @pytest.mark.parametrize(("path", "total", "other"), STORIES)

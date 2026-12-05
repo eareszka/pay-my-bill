@@ -158,8 +158,6 @@ def show(username: str) -> str:
     stats = progress(gifts)
     posts = listed_posts(user, is_owner)
     tab = "chipped" if is_owner and request.args.get("tab") == "chipped" else "posts"
-    seen_before = user.gifts_seen_at
-    news = gift_routes.gift_news(user) if is_owner else []
     chosen = show_less.parse(user.show_less)
     page = render_template(
         "profile/show.html",
@@ -172,19 +170,14 @@ def show(username: str) -> str:
         is_owner=is_owner,
         post_limit=PROFILE_POST_LIMIT,
         tab=tab,
-        to_confirm=gift_routes.pending_for(user) if is_owner and tab == "posts" else [],
+        to_confirm=[],
         sent=gift_routes.sent_by(user) if is_owner and tab == "chipped" else [],
         sent_limit=gift_routes.MY_GIFTS_LIMIT,
-        disputing=request.args.get("dispute", type=int),
-        news=news,
         less=[c for c in PostCategory if c in chosen] if is_owner else [],
         blocking=current_user.is_authenticated
         and not is_owner
         and blocks.is_blocking(current_user, user),
     )
-    # The news counts as seen only once its page rendered, and a visit with none writes nothing.
-    if user.gifts_seen_at != seen_before:
-        db.session.commit()
     return page
 
 

@@ -3,5 +3,5 @@
 {% block content %}
   <h1 class="sr-only">Thanks</h1>
   <p class="flash flash-{{ category }}" role="status">{{ message }}</p>
-  <p><a class="btn btn-secondary" href="{{ url_for('profile.show', username=current_user.username) if current_user.is_authenticated else url_for('gifts.index') }}">Back to your profile</a></p>
+  <p><a class="btn btn-secondary" href="{{ url_for('activity.index') }}">See your activity</a></p>
 {% endblock %}

@@ -23,29 +23,28 @@ def test_requires_login(client: FlaskClient) -> None:
     assert client.get("/posts/").location == "/login?next=/posts/"
 
 
-def test_lists_your_posts_under_create_new(client: FlaskClient, make_user: MakeUser) -> None:
+def test_your_posts_live_on_your_profile(client: FlaskClient, make_user: MakeUser) -> None:
+    # "+" opens the composer itself (#322); the old Post tab sends you to your profile's posts.
     me, other = make_user("me"), make_user("other")
     add_post(me.id, "Mine in review", PostStatus.PENDING_REVIEW)
     add_post(other.id, "Not mine")
     login_as(client, me)
-    page = client.get("/posts/").get_data(as_text=True)
-    assert page.index("Create new post") < page.index("Mine in review")
-    assert 'href="/posts/new"' in page
+    assert client.get("/posts/").location == "/u/me"
+    page = client.get("/u/me").get_data(as_text=True)
+    assert "Mine in review" in page
     assert "Not mine" not in page
-    assert '<a href="/posts/" aria-current="page"' in page
 
 
-def test_at_the_limit_says_why(client: FlaskClient, make_user: MakeUser) -> None:
-    me = make_user()
+def test_at_the_limit_the_composer_says_why(client: FlaskClient, make_user: MakeUser) -> None:
+    me = make_user(venmo_handle="@me")
     for n in range(MAX_OPEN_POSTS):
         add_post(me.id, f"Open {n}")
     login_as(client, me)
-    page = client.get("/posts/").get_data(as_text=True)
-    assert "Create new post" not in page
-    assert f"You have {MAX_OPEN_POSTS} open posts" in page
+    page = client.get("/posts/new").get_data(as_text=True)
+    assert f"You already have {MAX_OPEN_POSTS} open posts" in page
 
 
-def test_tab_stays_current_on_the_questions(client: FlaskClient, make_user: MakeUser) -> None:
+def test_plus_stays_current_on_the_composer(client: FlaskClient, make_user: MakeUser) -> None:
     login_as(client, make_user(venmo_handle="@me"))
     page = client.get("/posts/new").get_data(as_text=True)
-    assert '<a href="/posts/" aria-current="page"' in page
+    assert '<a href="/posts/new" aria-current="page"' in page

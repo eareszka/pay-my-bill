@@ -17,7 +17,7 @@ from tests.integration.test_signup import FORM as SIGNUP
 @pytest.fixture(autouse=True)
 def no_top_pick(monkeypatch: pytest.MonkeyPatch) -> None:
     # The follow-through pick (ADR 0013) has its own tests; here the stack is plain.
-    monkeypatch.setattr("app.routes.main.top_post", lambda kind: None)
+    monkeypatch.setattr("app.feed.top_post", lambda kind: None)
 
 
 @pytest.fixture
@@ -53,9 +53,14 @@ def stack(poster: User) -> tuple[Post, Post]:
     )
 
 
-def shown(client: FlaskClient, query: str = "") -> str:
+def order(client: FlaskClient, query: str = "") -> list[str]:
+    """The feed's cards, top to bottom (ADR 0021)."""
     page = client.get(f"/feed{query}").get_data(as_text=True)
-    return re.findall(r'<h2 class="card-title">.*?</span>(.*?)</a>', page)[0]
+    return re.findall(r'<span class="sr-only">(?:Need|Want): </span>([^<]+)</a></h2>', page)
+
+
+def shown(client: FlaskClient, query: str = "") -> str:
+    return order(client, query)[0]
 
 
 def show_less(client: FlaskClient, category: str = "rent", next_: str = "/feed?undo=rent"):  # type: ignore[no-untyped-def]
@@ -105,8 +110,7 @@ def test_show_less_moves_a_category_later(
     resp = show_less(client)
     assert resp.location == "/feed?undo=rent"
     assert viewer.show_less == "rent"
-    assert shown(client) == "Bills"
-    assert shown(client, "?n=2") == "Rent"
+    assert order(client) == ["Bills", "Rent"]
 
 
 def test_undo_right_away(client: FlaskClient, viewer: User, stack: tuple[Post, Post]) -> None:
@@ -120,7 +124,7 @@ def test_undo_right_away(client: FlaskClient, viewer: User, stack: tuple[Post, P
     assert "Show less Bills and utilities</button>" in page
     client.post("/feed/more/rent", data={"next": "/feed"})
     assert viewer.show_less is None
-    assert shown(client) == "Rent"
+    assert order(client) == ["Rent", "Bills"]
 
 
 def test_undo_notice_needs_a_real_choice(
@@ -135,19 +139,17 @@ def test_first_ticket_stays_the_follow_through_pick(
     client: FlaskClient, viewer: User, stack: tuple[Post, Post], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     bills, rent = stack
-    monkeypatch.setattr("app.routes.main.top_post", lambda kind: rent)
+    monkeypatch.setattr("app.feed.top_post", lambda kind: rent)
     login_as(client, viewer)
     show_less(client)
-    assert shown(client) == "Rent"
-    assert shown(client, "?n=2") == "Bills"
+    assert order(client) == ["Rent", "Bills"]
 
 
 def test_never_hides_a_post(client: FlaskClient, viewer: User, stack: tuple[Post, Post]) -> None:
     login_as(client, viewer)
     show_less(client, "rent")
     show_less(client, "bills")
-    assert "1 of 2" in client.get("/feed").get_data(as_text=True)
-    assert {shown(client), shown(client, "?n=2")} == {"Rent", "Bills"}
+    assert sorted(order(client)) == ["Bills", "Rent"]
 
 
 def test_unknown_category_is_404(client: FlaskClient, viewer: User) -> None:
@@ -168,6 +170,21 @@ def test_logged_out_choice_lives_in_a_cookie(client: FlaskClient, stack: tuple[P
     assert shown(client) == "Bills"
     client.post("/feed/more/rent", data={"next": "/feed"})
     assert shown(client) == "Rent"
+
+
+def test_the_feed_script_gets_the_cookie_and_no_page(
+    client: FlaskClient, stack: tuple[Post, Post]
+) -> None:
+    # The card folds in place (#322), so a redirect would only fetch a page nobody reads.
+    inline = {"X-Requested-With": "fetch"}
+    resp = client.post("/feed/less/rent", data={"next": "/feed"}, headers=inline)
+    assert (resp.status_code, resp.location, resp.get_data()) == (204, None, b"")
+    assert f"{COOKIE}=rent" in resp.headers["Set-Cookie"]
+    assert shown(client) == "Bills"
+    resp = client.post("/feed/more/rent", data={"next": "/feed"}, headers=inline)
+    assert resp.status_code == 204
+    assert shown(client) == "Rent"
+    assert client.post("/feed/less/loans", headers=inline).status_code == 404
 
 
 def test_a_tampered_cookie_is_ignored(client: FlaskClient, stack: tuple[Post, Post]) -> None:
@@ -227,10 +244,11 @@ def test_cookie_joins_the_account_at_sign_up(client: FlaskClient) -> None:
 def test_no_show_less_on_the_follow_through_pick(
     client: FlaskClient, viewer: User, stack: tuple[Post, Post], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("app.routes.main.top_post", lambda kind: stack[1])
+    monkeypatch.setattr("app.feed.top_post", lambda kind: stack[1])
     login_as(client, viewer)
-    assert 'class="show-less"' not in client.get("/feed").get_data(as_text=True)
-    assert 'class="show-less"' in client.get("/feed?n=2").get_data(as_text=True)
+    page = client.get("/feed").get_data(as_text=True)
+    assert 'action="/feed/less/rent"' not in page
+    assert 'action="/feed/less/bills"' in page
 
 
 def test_moving_a_post_to_another_category_is_not_an_edit(

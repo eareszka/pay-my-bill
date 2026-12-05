@@ -1,0 +1,60 @@
+{# Shared pieces of the rebuilt screens (#322). #}
+
+{# A person's circle. There are no profile photos, so it carries their initial. #}
+{% macro avatar(user, size="md") -%}
+  <span class="avatar avatar-{{ size }}" aria-hidden="true">{{ user.username[:1] | upper }}</span>
+{%- endmacro %}
+
+{# A person as one row (#334): their circle, name and one fact, leading to their profile. #}
+{% macro person_row(user, detail="") -%}
+  <li><a class="person-row" href="{{ url_for('profile.show', username=user.username) }}">{{ avatar(user) }}<span class="who-words"><span class="who-name">{{ user.username }}</span>{% if detail %}<span class="byline">{{ detail }}</span>{% endif %}</span></a></li>
+{%- endmacro %}
+
+{# Back names where it goes; nav.js steps back through history when that's where you came from, so the
+   page you return to keeps its place. Without JavaScript it's a plain link. #}
+{% macro back_pill(href, label) -%}
+  <a class="back-pill" href="{{ href }}" data-back><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg><span class="back-label">{{ label }}</span></a>
+{%- endmacro %}
+
+{# The "…" menu. It's a details element, so it opens without JavaScript; on a phone its panel rises
+   from the foot as a sheet, and nav.js closes it on a tap outside or Escape. #}
+{% macro menu(label) -%}
+  <details class="menu">
+    <summary class="icon-btn menu-button" aria-label="{{ label }}"><svg class="icon" aria-hidden="true"><use href="#i-dots"/></svg></summary>
+    <div class="menu-panel" role="group" aria-label="{{ label }}">{{ caller() }}</div>
+  </details>
+{%- endmacro %}
+
+{# One row in a menu: a link, or a form that posts with its token. #}
+{% macro menu_link(href, icon, label, danger=false) -%}
+  <a class="menu-item{% if danger %} menu-item-danger{% endif %}" href="{{ href }}"><svg class="icon" aria-hidden="true"><use href="#i-{{ icon }}"/></svg>{{ label }}</a>
+{%- endmacro %}
+{% macro menu_form(action, icon, label, fields={}, danger=false) -%}
+  <form class="menu-form" method="post" action="{{ action }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for name, value in fields.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <button type="submit" class="menu-item{% if danger %} menu-item-danger{% endif %}"><svg class="icon" aria-hidden="true"><use href="#i-{{ icon }}"/></svg>{{ label }}</button>
+  </form>
+{%- endmacro %}
+
+{# What and when, then where, as one small line: NEED · BILLS · 2H · TAMPA, FL. A long city gives way first. #}
+{% macro byline(post) -%}
+  <span class="byline">{{ post.kind.value | capitalize }} · {{ post.category.value | capitalize }} · <time datetime="{{ post.created_at.isoformat() }}">{{ post.created_at | ago }}</time>{% if post.user.region and not post.user.is_deleted %} · {{ post.user.region }}{% endif %}</span>
+{%- endmacro %}
+
+{# A post's photos, Orb-style: one fills the frame; two or more share a grid, and the first stays largest.
+   Each opens the viewer; without JavaScript it opens the photo itself. #}
+{% macro photo_grid(post, keys, eager=false, lead=false, compact=false) -%}
+  {% set count = keys | length %}
+  {# In the feed a card shows its cover and up to three more, so the next card always peeks in; the
+     viewer still holds every photo. #}
+  {% set shown = 4 if compact and count > 4 else count %}
+  <div class="photo-grid photo-grid-{{ shown if shown < 4 else 'many' }}{% if compact %} photo-grid-compact{% endif %}" data-viewer-group>
+    {% for key in keys %}
+      <a class="photo-tile" href="{{ photo_url(key) }}" data-viewer="{{ loop.index0 }}" aria-label="Photo {{ loop.index }} of {{ count }}, from {{ post.user.username }}"{% if loop.index > shown %} hidden{% endif %}>
+        <img src="{{ photo_url(key) }}" alt="" loading="{{ 'eager' if eager and loop.first else 'lazy' }}" decoding="async"{% if lead and loop.first %} fetchpriority="high"{% endif %}>
+        {% if loop.index == shown and count > shown %}<span class="photo-more" aria-hidden="true">+{{ count - shown }}</span>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+{%- endmacro %}

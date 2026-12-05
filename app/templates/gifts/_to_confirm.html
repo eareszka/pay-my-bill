@@ -1,4 +1,4 @@
-{% set you = url_for('profile.show', username=current_user.username) %}
+{% set here = url_for('activity.index') %}
 <section class="gift-section" aria-labelledby="to-confirm">
   <h2 class="section-title" id="to-confirm">To confirm <span class="count">{{ to_confirm | length }}</span></h2>
   <p class="hint">Check your app first. Only confirm money that actually arrived.</p>
@@ -17,7 +17,7 @@
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-danger">Not received</button>
             </form>
-            <a class="btn btn-secondary" href="{{ you }}#gift-{{ gift.id }}">Cancel</a>
+            <a class="btn btn-secondary" href="{{ here }}#gift-{{ gift.id }}">Cancel</a>
           </div>
         {% else %}
           <div class="gift-actions">
@@ -25,7 +25,7 @@
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn">Confirm</button>
             </form>
-            <a class="btn btn-secondary" href="{{ url_for('profile.show', username=current_user.username, dispute=gift.id) }}#gift-{{ gift.id }}">Didn't get it</a>
+            <a class="btn btn-secondary" href="{{ url_for('activity.index', dispute=gift.id) }}#gift-{{ gift.id }}">Didn't get it</a>
           </div>
         {% endif %}
       </li>

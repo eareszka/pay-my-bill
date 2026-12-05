@@ -43,6 +43,13 @@ def visible_posts() -> ColumnElement[bool]:
     return ~_between(current_user.id, Post.user_id)
 
 
+def visible_people() -> ColumnElement[bool]:
+    """People the current viewer may find in search (#334): never across a block."""
+    if not signed_in():
+        return true()
+    return ~_between(current_user.id, User.id)
+
+
 def is_blocking(user: User, other: User) -> bool:
     return bool(
         db.session.scalar(

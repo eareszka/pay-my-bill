@@ -47,15 +47,18 @@ def add_gift(post: Post, donor: User, **fields: Any) -> Donation:
     return gift
 
 
-def test_you_opens_your_profile_with_the_badge(
+def test_you_opens_your_profile_and_the_bell_counts(
     client: FlaskClient, poster: User, donor: User
 ) -> None:
+    # The count of gifts waiting moved from your circle to the bell (#334).
     add_gift(add_post(poster), donor)
     login_as(client, poster)
     page = client.get("/feed").get_data(as_text=True)
     assert 'class="nav-user" href="/u/maria_g"' in page
     you = page.split('class="nav-user"')[1].split("</a>")[0]
-    assert '<span class="badge" aria-hidden="true">1</span>' in you
+    assert 'class="badge"' not in you
+    bell = page.split('class="nav-bell"')[1].split("</a>")[0]
+    assert '<span class="badge" aria-hidden="true">1</span>' in bell
     assert 'href="/gifts"' not in page
 
 
@@ -69,7 +72,9 @@ def test_owner_sees_tabs_settings_and_to_confirm(
     assert '<a href="/u/maria_g" aria-current="page">Posts</a>' in page
     assert '<a href="/u/maria_g?tab=chipped">Chipped in</a>' in page
     assert 'href="/profile">Settings</a>' in page
-    assert page.index("To confirm") < page.index("Your posts")
+    # What needs you lives under the bell now (#334), not on your profile.
+    assert "To confirm" not in page
+    assert "To confirm" in client.get("/activity").get_data(as_text=True)
 
 
 def test_chipped_in_tab_lists_my_gifts(client: FlaskClient, poster: User, donor: User) -> None:
@@ -139,9 +144,9 @@ def test_settings_links_back_to_your_profile(client: FlaskClient, poster: User) 
     assert 'aria-current="page"' in you
 
 
-def test_see_your_gifts_opens_chipped_in(client: FlaskClient, poster: User, donor: User) -> None:
+def test_see_your_gifts_opens_activity(client: FlaskClient, poster: User, donor: User) -> None:
     post = add_post(poster)
     add_gift(post, donor)
     login_as(client, donor)
     page = client.get(f"/posts/{post.id}/chip-in").get_data(as_text=True)
-    assert 'href="/u/dev_tom?tab=chipped">See your gifts</a>' in page
+    assert 'href="/activity#your-gifts">See your gifts</a>' in page

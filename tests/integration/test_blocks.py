@@ -66,7 +66,7 @@ def test_cannot_block_yourself_or_nobody(client: FlaskClient, viewer: User) -> N
     login_as(client, viewer)
     assert client.post("/u/dev_tom/block").status_code == 404
     assert client.post("/u/nobody/block").status_code == 404
-    assert "/block" not in client.get("/u/dev_tom").get_data(as_text=True)
+    assert "/u/dev_tom/block" not in client.get("/u/dev_tom").get_data(as_text=True)
 
 
 def test_blocking_needs_a_login(client: FlaskClient, poster: User) -> None:

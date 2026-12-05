@@ -1,9 +1,11 @@
+import re
 from datetime import timedelta
 
 import pytest
 from flask.testing import FlaskClient
 
 from app.extensions import db
+from app.feed import PAGE_SIZE
 from app.models import (
     Donation,
     DonationStatus,
@@ -15,6 +17,8 @@ from app.models import (
     utcnow,
 )
 from tests.conftest import MakeUser, login_as
+
+MORE = re.compile(r'class="feed-more[^"]*" href="([^"]+)"')
 
 
 def add_post(
@@ -38,25 +42,28 @@ def add_post(
     return post
 
 
-def test_one_ticket_shows_at_a_time_newest_after_the_top(
-    client: FlaskClient, make_user: MakeUser
-) -> None:
+def titles(page: str) -> list[str]:
+    return re.findall(r'<span class="sr-only">(?:Need|Want): </span>([^<]+)</a></h2>', page)
+
+
+def more_link(page: str) -> str | None:
+    found = MORE.search(page)
+    return found.group(1).replace("&amp;", "&") if found else None
+
+
+def many_posts(user: User, count: int) -> list[Post]:
+    return [add_post(user, f"Post number {i:02}", hours_ago=count - i) for i in range(count)]
+
+
+def test_feed_lists_posts_newest_after_the_top(client: FlaskClient, make_user: MakeUser) -> None:
     user = make_user(venmo_handle="@maria-g")
     add_post(user, "The top ticket", hours_ago=9)
     add_post(user, "Older need", hours_ago=5)
     add_post(user, "Newest want", kind=PostKind.WANT, hours_ago=1)
-    first = client.get("/feed").get_data(as_text=True)
-    assert "The top ticket" in first
-    assert "Newest want" not in first.split("<template")[0]
-    assert "1 of 3" in first
-    second = client.get("/feed?n=2").get_data(as_text=True)
-    assert "Newest want" in second
-    assert "ticket-want" in second
-    assert '<span class="sr-only">Want: </span>' in second
-    third = client.get("/feed?n=3").get_data(as_text=True)
-    assert "Older need" in third
-    assert "ticket-need" in third
-    assert "$0</strong> of $120.50" in third
+    page = client.get("/feed").get_data(as_text=True)
+    assert titles(page) == ["The top ticket", "Newest want", "Older need"]
+    assert '<span class="sr-only">Want: </span>Newest want' in page
+    assert "$0</strong> of $120.50" in page
 
 
 @pytest.mark.parametrize(
@@ -91,93 +98,174 @@ def test_unknown_kind_shows_all(client: FlaskClient, make_user: MakeUser) -> Non
     user = make_user()
     add_post(user, "A want", kind=PostKind.WANT)
     add_post(user, "A need")
-    assert "1 of 2" in client.get("/feed?kind=loan").get_data(as_text=True)
+    assert set(titles(client.get("/feed?kind=loan").get_data(as_text=True))) == {"A want", "A need"}
 
 
-def test_next_and_back_walk_the_stack_and_wrap(client: FlaskClient, make_user: MakeUser) -> None:
+@pytest.mark.parametrize("old", ["0", "-3", "abc", "99999999999999999999", "4", "2"])
+def test_old_stack_positions_open_the_top(
+    client: FlaskClient, make_user: MakeUser, old: str
+) -> None:
+    # Links from the one-ticket stack (?n=) still open the feed, at the top (ADR 0021).
     user = make_user()
     for i in range(3):
-        add_post(user, f"Post number {i}", kind=PostKind.WANT)
-    first = client.get("/feed?kind=want").get_data(as_text=True)
-    assert 'class="rail-btn deck-next" href="/feed?kind=want&amp;n=2"' in first
-    assert "deck-back" not in first
-    last = client.get("/feed?kind=want&n=3").get_data(as_text=True)
-    assert 'class="rail-btn deck-back" href="/feed?kind=want&amp;n=2"' in last
-    assert 'class="rail-btn deck-next" href="/feed?kind=want"' in last
+        add_post(user, f"Post number {i}", hours_ago=3 - i)
+    page = client.get(f"/feed?n={old}").get_data(as_text=True)
+    assert titles(page) == titles(client.get("/feed").get_data(as_text=True))
 
 
-@pytest.mark.parametrize("bad", ["0", "-3", "abc", "99999999999999999999", "4"])
-def test_position_off_the_stack_shows_the_first_ticket(
-    client: FlaskClient, make_user: MakeUser, bad: str
+def test_pages_follow_one_another_without_repeats(client: FlaskClient, make_user: MakeUser) -> None:
+    posts = many_posts(make_user(), 2 * PAGE_SIZE + 5)
+    first = client.get("/feed").get_data(as_text=True)
+    seen = titles(first)
+    assert len(seen) == PAGE_SIZE
+    link = more_link(first)
+    assert link and link.startswith("/feed/page?after=")
+    second = client.get(link).get_data(as_text=True)
+    seen += titles(second)
+    third = client.get(more_link(second) or "").get_data(as_text=True)
+    seen += titles(third)
+    assert more_link(third) is None
+    assert "You've seen every open post." in third
+    assert sorted(seen) == sorted(post.title for post in posts)
+    assert len(seen) == len(set(seen))
+
+
+def test_a_post_added_mid_scroll_never_shifts_the_next_page(
+    client: FlaskClient, make_user: MakeUser
 ) -> None:
     user = make_user()
-    for i in range(3):
-        add_post(user, f"Post number {i}")
-    assert "1 of 3" in client.get(f"/feed?n={bad}").get_data(as_text=True)
+    many_posts(user, PAGE_SIZE + 3)
+    first = client.get("/feed").get_data(as_text=True)
+    add_post(user, "Brand new post")
+    rest = titles(client.get(more_link(first) or "").get_data(as_text=True))
+    assert not set(rest) & set(titles(first))
+    assert len(titles(first)) + len(rest) == PAGE_SIZE + 3
+    assert "Brand new post" not in rest
 
 
-def test_only_ticket_has_no_next_or_stack(client: FlaskClient, make_user: MakeUser) -> None:
+def test_a_page_comes_as_a_fragment_for_the_script(
+    client: FlaskClient, make_user: MakeUser
+) -> None:
+    many_posts(make_user(), PAGE_SIZE + 2)
+    link = more_link(client.get("/feed").get_data(as_text=True)) or ""
+    fragment = client.get(link + "&fragment=1").get_data(as_text=True)
+    assert "<html" not in fragment
+    assert len(titles(fragment)) == 2
+    assert "You've seen every open post." in fragment
+    whole = client.get(link).get_data(as_text=True)
+    assert "<html" in whole
+    assert "Back to the top" in whole
+
+
+def test_through_rebuilds_every_card_it_had_loaded(
+    client: FlaskClient, make_user: MakeUser
+) -> None:
+    many_posts(make_user(), 2 * PAGE_SIZE + 3)
+    first = client.get("/feed").get_data(as_text=True)
+    second = client.get(more_link(first) or "").get_data(as_text=True)
+    last = re.findall(r'data-cursor="([^"]+)"', second)[-1]
+    rebuilt = client.get(f"/feed?through={last}").get_data(as_text=True)
+    assert titles(rebuilt) == titles(first) + titles(second)
+    rest = client.get(more_link(rebuilt) or "").get_data(as_text=True)
+    assert len(titles(rest)) == 3
+
+
+@pytest.mark.parametrize("bad", ["", "junk", "1-2", "loans-5-6", "rent-x-1", "rent-1-0"])
+def test_a_bad_cursor_is_not_found(client: FlaskClient, bad: str) -> None:
+    assert client.get(f"/feed/page?after={bad}").status_code == 404
+
+
+def test_a_reload_after_its_cards_closed_still_offers_the_rest(
+    client: FlaskClient, make_user: MakeUser
+) -> None:
+    posts = many_posts(make_user(), PAGE_SIZE + 4)
+    first = client.get("/feed").get_data(as_text=True)
+    through = re.findall(r'data-cursor="([^"]+)"', first)[-1]
+    for post in posts[-PAGE_SIZE:]:
+        post.status = PostStatus.CLOSED
+    db.session.commit()
+    reload = client.get(f"/feed?through={through}").get_data(as_text=True)
+    assert "You've seen every open post." not in reload
+    rest = client.get(more_link(reload) or "").get_data(as_text=True)
+    assert len(titles(reload)) + len(titles(rest)) == 4
+
+
+@pytest.mark.parametrize(("before", "between"), [(None, "less"), ("less", "more")])
+def test_a_page_cursor_survives_show_less_and_undo(
+    client: FlaskClient, make_user: MakeUser, before: str | None, between: str
+) -> None:
+    # Show less, or its Undo, can happen between two pages (#322); the next page still comes.
+    many_posts(make_user(), PAGE_SIZE + 5)
+    if before:
+        client.post(f"/feed/{before}/other", data={"next": "/feed"})
+    first = client.get("/feed").get_data(as_text=True)
+    client.post(f"/feed/{between}/other", data={"next": "/feed"})
+    rest = titles(client.get(more_link(first) or "").get_data(as_text=True))
+    assert len(rest) == 5
+    assert len(set(titles(first)) | set(rest)) == PAGE_SIZE + 5
+
+
+def test_a_bad_through_opens_the_top(client: FlaskClient, make_user: MakeUser) -> None:
     add_post(make_user(), "Only post")
+    assert titles(client.get("/feed?through=junk").get_data(as_text=True)) == ["Only post"]
+
+
+def test_card_says_who_what_and_where(client: FlaskClient, make_user: MakeUser) -> None:
+    post = add_post(make_user(city="Tampa", state="FL"), "Only post")
     page = client.get("/feed").get_data(as_text=True)
-    assert "deck-next" not in page
-    assert "deck-stacked" not in page
-    assert "1 of 1" in page
+    card = page[page.index('class="post-card"') :]
+    assert "Need · Other · <time" in card
+    assert "</time> · Tampa, FL</span>" in card
+    assert f'href="/posts/{post.id}" data-open' in card
+    assert 'href="/u/alice"' in card
+    assert card.index('class="who-name"') < card.index('class="post-title"')
+    assert card.index('class="post-title"') < card.index('class="meter"')
 
 
-def test_ticket_says_who_where_and_kind(client: FlaskClient, make_user: MakeUser) -> None:
-    add_post(make_user(city="Tampa", state="FL"), "Only post")
+def test_card_offers_chip_in_and_chat_to_others(client: FlaskClient, make_user: MakeUser) -> None:
+    post = add_post(make_user(venmo_handle="@they-pay"), "Only post")
+    login_as(client, make_user("donor"))
     page = client.get("/feed").get_data(as_text=True)
-    ticket = page[page.index('class="ticket deck-ticket') :]
-    assert "Need · " in ticket
-    assert ticket.index("Tampa, FL") < ticket.index('class="meter"')
-    assert 'class="grow"' not in page
+    assert f'href="/posts/{post.id}/chip-in"' in page
+    assert f'href="/posts/{post.id}/chat" aria-label="Chat with alice"' in page
+    assert "Report this post" in page
+    assert "Block alice" in page
 
 
-def test_chip_in_panel_sits_beside_the_ticket(client: FlaskClient, make_user: MakeUser) -> None:
-    post = add_post(make_user(venmo_handle="@maria-g"), "Only post")
-    login_as(client, make_user("dev_tom"))
-    page = client.get("/feed").get_data(as_text=True)
-    assert 'class="deck-side"' in page
-    assert f'action="/posts/{post.id}/gifts"' in page
-    assert "side-amount" in page
-
-
-def test_own_post_has_no_form_beside_the_ticket(client: FlaskClient, make_user: MakeUser) -> None:
+def test_your_own_card_offers_your_tools(client: FlaskClient, make_user: MakeUser) -> None:
     owner = make_user(venmo_handle="@maria-g")
-    add_post(owner, "Only post")
+    post = add_post(owner, "Only post")
     login_as(client, owner)
     page = client.get("/feed").get_data(as_text=True)
-    assert "This is your post." in page
-    assert 'class="chip-in"' not in page
+    assert f'href="/posts/{post.id}/chip-in"' not in page
+    assert "Your post" in page
+    assert f'href="/posts/{post.id}/edit"' in page
+    assert "Block alice" not in page
 
 
-def test_empty_board_has_no_panel(client: FlaskClient) -> None:
-    assert "deck-side" not in client.get("/feed").get_data(as_text=True)
+def test_logged_out_cards_have_no_block(client: FlaskClient, make_user: MakeUser) -> None:
+    add_post(make_user(), "Only post")
+    page = client.get("/feed").get_data(as_text=True)
+    assert "Report this post" in page
+    assert "Block alice" not in page
 
 
-def test_ticket_body_is_shortened(client: FlaskClient, make_user: MakeUser) -> None:
+def test_card_story_is_shortened(client: FlaskClient, make_user: MakeUser) -> None:
     post = add_post(make_user(), "Only post")
     post.body = "word " * 100
     db.session.commit()
-    assert "word " * 40 not in client.get("/feed").get_data(as_text=True)
-
-
-def test_ticket_opens_the_post(client: FlaskClient, make_user: MakeUser) -> None:
-    post = add_post(make_user(), "Only post")
-    assert f'href="/posts/{post.id}"' in client.get("/feed").get_data(as_text=True)
-
-
-def test_ticket_has_no_chip_in_tab(client: FlaskClient, make_user: MakeUser) -> None:
-    # Chip in lives on the post page; the card itself opens it (#235).
-    add_post(make_user(venmo_handle="@they-pay"), "Only post")
-    login_as(client, make_user("donor"))
-    assert "#chip-in" not in client.get("/feed").get_data(as_text=True)
+    assert "word " * 70 not in client.get("/feed").get_data(as_text=True)
 
 
 def test_empty_state_for_logged_out_visitor(client: FlaskClient) -> None:
     page = client.get("/feed").get_data(as_text=True)
     assert "No open posts here yet." in page
     assert "to post one" in page
+
+
+def test_empty_state_for_members_offers_posting(client: FlaskClient, make_user: MakeUser) -> None:
+    login_as(client, make_user())
+    assert 'href="/posts/new">Post a want or need' in client.get("/feed").get_data(as_text=True)
 
 
 def test_layout_has_mobile_viewport(client: FlaskClient) -> None:
@@ -208,93 +296,20 @@ def test_progress_bar_only_looks_full_when_funded(
     assert f'<i style="--p: {width}%">' in client.get(f"/posts/{post.id}").get_data(as_text=True)
 
 
-def test_heading_is_for_screen_readers_only(client: FlaskClient) -> None:
-    assert '<h1 class="sr-only">Help someone out</h1>' in client.get("/feed").get_data(as_text=True)
-
-
-def test_heading_steps_back_for_members(client: FlaskClient, make_user: MakeUser) -> None:
-    login_as(client, make_user())
-    assert '<h1 class="sr-only">Help someone out</h1>' in client.get("/feed").get_data(as_text=True)
-
-
-def test_logging_in_from_the_panel_returns_to_that_post(
-    client: FlaskClient, make_user: MakeUser
+@pytest.mark.parametrize(("kind", "name"), [("", "For you"), ("need", "Needs"), ("want", "Wants")])
+def test_the_title_names_the_feed_and_switches_it(
+    client: FlaskClient, kind: str, name: str
 ) -> None:
-    post = add_post(make_user(venmo_handle="@maria-g"), "Only post")
-    page = client.get("/feed").get_data(as_text=True)
-    assert f'href="/login?next=/posts/{post.id}/chip-in">Log in first' in page
+    page = client.get(f"/feed?kind={kind}").get_data(as_text=True)
+    assert f'<h1 class="sr-only">{name}</h1>' in page
+    assert f'<summary class="screen-title"><span>{name}</span>' in page
+    for other in ("/feed", "/feed?kind=need", "/feed?kind=want"):
+        assert f'href="{other}"' in page
 
 
-def test_lone_ticket_does_not_use_the_stack(client: FlaskClient, make_user: MakeUser) -> None:
+def test_feed_loads_its_scripts_and_no_footer(client: FlaskClient, make_user: MakeUser) -> None:
     add_post(make_user(), "Only post")
-    assert "deck-stacked" not in client.get("/feed").get_data(as_text=True)
-
-
-def test_swipe_script_loads_only_with_a_ticket(client: FlaskClient, make_user: MakeUser) -> None:
-    assert "js/swipe.js" not in client.get("/feed").get_data(as_text=True)
-    add_post(make_user(), "Only post")
-    assert "js/swipe.js" in client.get("/feed").get_data(as_text=True)
-
-
-def test_back_link_is_there_to_swipe_to(client: FlaskClient, make_user: MakeUser) -> None:
-    user = make_user()
-    add_post(user, "First post")
-    add_post(user, "Second post")
-    assert "deck-back" not in client.get("/feed").get_data(as_text=True)
-    assert "deck-back" in client.get("/feed?n=2").get_data(as_text=True)
-
-
-def under_card(page: str, side: str) -> str:
-    start = page.find(f'<template id="deck-under-{side}">')
-    return "" if start < 0 else page[start : page.index("</template>", start)]
-
-
-def three_posts(user: User) -> None:
-    for title in ("Oldest post", "Middle post", "Newest post"):
-        add_post(user, title)
-
-
-def test_neighbors_wait_under_a_middle_ticket(client: FlaskClient, make_user: MakeUser) -> None:
-    three_posts(make_user(venmo_handle="@maria-g"))
-    page = client.get("/feed?n=2").get_data(as_text=True)
-    shown = page[: page.index("<template")]
-    titles = ("Oldest post", "Middle post", "Newest post")
-    current = next(title for title in titles if title in shown)
-    next_title = next(title for title in titles if title in under_card(page, "next"))
-    back_title = next(title for title in titles if title in under_card(page, "back"))
-    assert {current, next_title, back_title} == set(titles)
-
-
-def test_first_ticket_has_nothing_to_go_back_to(client: FlaskClient, make_user: MakeUser) -> None:
-    three_posts(make_user())
     page = client.get("/feed").get_data(as_text=True)
-    assert under_card(page, "next")
-    assert not under_card(page, "back")
-
-
-def test_last_ticket_wraps_to_the_first_underneath(
-    client: FlaskClient, make_user: MakeUser
-) -> None:
-    three_posts(make_user())
-    first = client.get("/feed").get_data(as_text=True)
-    first_title = first[: first.index("<template")]
-    last = client.get("/feed?n=3").get_data(as_text=True)
-    wrapped = under_card(last, "next")
-    title = next(t for t in ("Oldest post", "Middle post", "Newest post") if t in first_title)
-    assert title in wrapped
-
-
-def test_lone_ticket_has_nothing_underneath(client: FlaskClient, make_user: MakeUser) -> None:
-    add_post(make_user(), "Only post")
-    assert "<template" not in client.get("/feed").get_data(as_text=True)
-
-
-def test_tabs_and_rail_sit_around_the_stage(client: FlaskClient, make_user: MakeUser) -> None:
-    user = make_user()
-    for i in range(2):
-        add_post(user, f"Post number {i}")
-    page = client.get("/feed").get_data(as_text=True)
-    stage = page.index('<div class="stage">')
-    assert page.index('<nav class="tabs"') < stage < page.index('<nav class="rail"')
-    assert page.index('<nav class="rail"') < page.index('<aside class="deck-side">')
-    assert "← → to move" in page
+    assert "js/feed.js" in page
+    assert "js/viewer.js" in page
+    assert "site-footer" not in page

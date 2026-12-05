@@ -36,8 +36,9 @@ TAP_JS = """
   const visible = el => {
     const s = getComputedStyle(el);
     const r = el.getBoundingClientRect();
+    // checkVisibility also skips what a closed <details> holds: it is laid out but never shown.
     return s.visibility !== 'hidden' && s.display !== 'none' && r.width > 0 && r.height > 0
-      && !el.closest('[hidden], .sr-only, [aria-hidden=true]');
+      && !el.closest('[hidden], .sr-only, [aria-hidden=true]') && (el.checkVisibility?.() ?? true);
   };
   // WCAG 2.5.8 exempts links inside a sentence; only standalone controls must be big.
   const inline = el => {
@@ -114,6 +115,7 @@ CONTRAST_JS = """
     const text = t.textContent.trim();
     const el = t.parentElement;
     if (!text || !el || el.closest('[hidden], .sr-only, [aria-hidden=true], script, style')) continue;
+    if (el.checkVisibility && !el.checkVisibility()) continue;
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) continue;
     const s = getComputedStyle(el);

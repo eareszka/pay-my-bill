@@ -83,11 +83,12 @@ def test_new_post_with_a_photo_shows_it(app: Flask, client: FlaskClient, poster:
     assert post.photo_key and post.photo_key.endswith(".webp")
     assert stored(app, post).read_bytes()[8:12] == b"WEBP"
     page = client.get(f"/posts/{post.id}").get_data(as_text=True)
-    assert f'src="/media/{post.photo_key}" alt="Photo from maria_g"' in page
+    tile = f'href="/media/{post.photo_key}" data-viewer="0"'
+    assert f'{tile} aria-label="Photo 1 of 1, from maria_g"' in page
     assert "Remove photo" in page
     feed = client.get("/feed").get_data(as_text=True)
-    assert f'<img class="ticket-photo" src="/media/{post.photo_key}"' in feed
-    assert "has-photo" in feed
+    assert f'<img src="/media/{post.photo_key}"' in feed
+    assert "photo-grid-1" in feed
 
 
 def test_a_photo_is_required(client: FlaskClient, poster: User) -> None:
@@ -118,11 +119,11 @@ def test_up_to_five_photos_the_first_is_the_cover(
     assert len(post.photo_keys) == 5 and len(set(post.photo_keys)) == 5
     assert all((photo_dir(app) / key).exists() for key in post.photo_keys)
     page = client.get(f"/posts/{post.id}").get_data(as_text=True)
-    assert f'src="/media/{post.photo_key}" alt="Photo from maria_g"' in page
-    for n, key in enumerate(post.more_photo_keys, start=2):
-        assert f'src="/media/{key}" alt="Photo {n} from maria_g"' in page
+    for n, key in enumerate(post.photo_keys, start=1):
+        tile = f'href="/media/{key}" data-viewer="{n - 1}"'
+        assert f'{tile} aria-label="Photo {n} of 5, from maria_g"' in page
     feed = client.get("/feed").get_data(as_text=True)
-    assert f'<img class="ticket-photo" src="/media/{post.photo_key}"' in feed
+    assert all(f'<img src="/media/{key}"' in feed for key in post.photo_keys)
     files = [photo_dir(app) / key for key in post.photo_keys]
     assert "Remove photos" in page
     client.post(f"/posts/{post.id}/photo/delete")
@@ -329,12 +330,13 @@ def test_feed_loads_the_visible_photo_first(app: Flask, client: FlaskClient, pos
     shown = with_photo(app, poster, "Shown first")
     waiting = with_photo(app, poster, "Waiting underneath")
     page = client.get("/feed").get_data(as_text=True)
-    first = shown if f'src="/media/{shown.photo_key}" alt="" decoding="sync"' in page else waiting
-    other = waiting if first is shown else shown
+    ahead = page.index(f'id="post-{shown.id}"') < page.index(f'id="post-{waiting.id}"')
+    first, other = (shown, waiting) if ahead else (waiting, shown)
+    # The first card's photo is preloaded and jumps the queue; the next one loads early.
     assert f'<link rel="preload" as="image" href="/media/{first.photo_key}"' in page
-    assert f'src="/media/{first.photo_key}" alt="" decoding="sync" fetchpriority="high"' in page
-    template = page[page.index('<template id="deck-under-next">') :]
-    assert f'src="/media/{other.photo_key}" alt="" decoding="async">' in template
+    early = 'alt="" loading="eager" decoding="async"'
+    assert f'src="/media/{first.photo_key}" {early} fetchpriority="high">' in page
+    assert f'src="/media/{other.photo_key}" {early}>' in page
 
 
 def test_removing_a_post_deletes_its_photo(

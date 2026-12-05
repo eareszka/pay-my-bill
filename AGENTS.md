@@ -31,7 +31,7 @@ The owner runs one Claude Code session per role and tells each session its role 
    - 0002: link-out payments (Cash App, Venmo, PayPal). 0014 and 0016: card gifts through Stripe Connect with a 1% fee (0014 is Proposed until Stripe approves the platform)
    - 0004: **only recipient-confirmed donations count** toward XP, badges, streaks, leaderboards, and post progress
    - 0006: money is integer cents · 0010: XP per person helped (amount-blind) · 0013: the top of the board rewards follow-through
-   - 0015: post photos in R2 · 0020: up to 5 photos per post, the first required · 0017: the product name is Yearnly · 0018: Show less moves a category later in your stack · 0019: no platform fee; an optional tip on the web only (amends 0016)
+   - 0015: post photos in R2 · 0020: up to 5 photos per post, the first required · 0017: the product name is Yearnly · 0018: Show less moves a category later in your stack · 0019: no platform fee; an optional tip on the web only (amends 0016) · 0021: the feed is a scrolling list, cut by a cursor (amends 0013 and 0018)
 - **ui:** `PRODUCT.md`, `DESIGN.md`, and the `.impeccable/surfaces/` brief for the screen you're working on.
 - **coordinator:** `docs/backlog/product-backlog.md`, `docs/roadmap.md`, and `docs/sprints/velocity.md`.
 
@@ -75,7 +75,7 @@ flask --app app run
 - Leaderboards rank by **distinct recipients helped**, never by dollars (ADR 0009).
 - A post that closes with any confirmed donation owes a **results update** within 7 days of the later of the close and the latest confirmation (note ≥ 20 chars, text only, never a required receipt). Open posts close on their own after 30 days. While one is overdue, that user can't create posts (ADR 0008).
 - `pending` donations auto-expire after 14 days with no credit (T15). Users must attest they're 18+ at signup (T13).
-- The feed shows one ticket at a time, and the first ticket rewards follow-through: overdue posters are out, a good record comes first, then first-time posters, then closest to goal (ADR 0013).
+- The feed is a scrolling list of post cards (ADR 0021). Its first card rewards follow-through: overdue posters are out, a good record comes first, then first-time posters, then closest to goal (ADR 0013).
 - Region is self-reported city and state. No GPS.
 - Every form needs a CSRF token. Passwords are hashed. Logins are rate-limited.
 

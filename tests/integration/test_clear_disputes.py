@@ -70,7 +70,7 @@ def test_visitors_never_see_the_name(client: FlaskClient, poster: User, donor: U
 def test_poster_sees_the_name(client: FlaskClient, poster: User, donor: User) -> None:
     named_gift(poster, donor)
     login_as(client, poster)
-    assert "</a> as “Tom Reyes”</p>" in client.get("/u/maria_g").get_data(as_text=True)
+    assert "</a> as “Tom Reyes”</p>" in client.get("/activity").get_data(as_text=True)
 
 
 def test_answer_page_shows_name_and_date(client: FlaskClient, poster: User, donor: User) -> None:
@@ -88,7 +88,7 @@ def sent_on(gift: Donation) -> str:
 def test_to_confirm_shows_when_it_was_sent(client: FlaskClient, poster: User, donor: User) -> None:
     gift = named_gift(poster, donor)
     login_as(client, poster)
-    assert sent_on(gift) in client.get("/u/maria_g").get_data(as_text=True)
+    assert sent_on(gift) in client.get("/activity").get_data(as_text=True)
 
 
 def test_chipped_in_shows_when_it_was_sent(client: FlaskClient, poster: User, donor: User) -> None:
@@ -100,7 +100,7 @@ def test_chipped_in_shows_when_it_was_sent(client: FlaskClient, poster: User, do
 def test_not_received_wording(client: FlaskClient, poster: User, donor: User) -> None:
     gift = add_gift(add_post(poster), donor)
     login_as(client, poster)
-    page = client.get(f"/u/maria_g?dispute={gift.id}").get_data(as_text=True)
+    page = client.get(f"/activity?dispute={gift.id}").get_data(as_text=True)
     assert "Not received</button>" in page
     assert "ispute" not in page.replace("dispute=", "").replace("/dispute", "")
 

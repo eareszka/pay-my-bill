@@ -201,7 +201,8 @@ def test_post_page_links_to_edit_for_owner(client: FlaskClient, poster: User) ->
     post = add_post(poster)
     login_as(client, poster)
     page = client.get(f"/posts/{post.id}").get_data(as_text=True)
-    assert f'href="/posts/{post.id}/edit">Edit post</a>' in page
+    assert f'href="/posts/{post.id}/edit"><svg' in page
+    assert "Edit post</a>" in page
 
 
 def test_post_page_has_no_edit_for_others(

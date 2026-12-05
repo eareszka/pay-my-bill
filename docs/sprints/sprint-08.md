@@ -18,13 +18,14 @@
 | Post photo strip and press feedback (owner's ask) | #314 | ui | — | Done (#315) |
 | Reseed live test posts from Actions (owner's ask) | #316 | ui | — | Done (#317) |
 | Post photos back down the page (owner's ask) | #318 | ui | — | Done (#319) |
-| Redesign in Orb's design language (owner's ask, epic) | #320 | ui | — | Phase 1 in progress |
-| Redesign 1: foundation and shell | #321 | ui | — | In review |
-| Redesign 2: feed, post sheet, Chip in, Chat | #322 | ui | — | To do |
-| Redesign 3: posting | #323 | ui | — | To do |
-| Redesign 4: profile, settings, gifts, leaders, reports | #324 | ui | — | To do |
-| Redesign 5: front door | #325 | ui | — | To do |
-| Redesign 6: admin, legal, errors, finish review | #326 | ui | — | To do |
+| Redesign in Orb's design language (owner's ask, epic; rebuild per #320, 2026-12-05) | #320 | main + ui | — | Rebuild in progress |
+| Redesign 1: foundation and shell | #321 | ui | — | Done (#333) |
+| Rebuild 1: shell, feed, post, viewer, Chip in, Chat | #322 | main + ui | — | Done (#335), merged at the owner's ask before the phone check |
+| Rebuild 2: Activity (bell) and Discover with search | #334 | main + ui | — | Merged at the owner's ask; code review, design review, and phone check owed |
+| Rebuild 3: profile, Settings, Leaders, reports, block, gift answer | #324 | main + ui | — | To do |
+| Rebuild 4: composer, edit, results update | #323 | main + ui | — | To do |
+| Rebuild 5: logged-out feed, sign up, log in, stories | #325 | main + ui | — | To do |
+| Rebuild 6: admin, legal, errors, offline, finish review | #326 | ui | — | To do |
 
 **Total:** 5 points, plus 8 carried (Sprint 7: 21 of 16).
 
@@ -53,3 +54,5 @@
 - 2026-12-05 (ui): #316: Demo data workflow reseeds live test posts with photos (no Render shell). Repo secrets added; Daily jobs had been skipping without them. Blocked: none.
 - 2026-12-05 (ui): #318: owner wants the Bumble-style photos back; strip removed, cover on top, photos 2–5 down the page. Press feedback stays. Blocked: none.
 - 2026-12-05 (ui): #321: redesign phase 1 (tokens, system font, black shell with circle nav, theme colors). e2e 0 findings. Next: #322 feed and post sheet. Blocked: owner phone check, TestFlight run.
+- 2026-12-05: Owner rejected phase 1 as a reskin; rebuild decided on #320 (feed-first, bell, Discover search). #322: scrolling feed, post page, viewer, ADR 0021. Next: #334. Blocked: none.
+- 2026-12-05 (later): #334: Activity under a bell (to confirm, updates owed, gift news, your gifts) and Discover with search; gifts leave the profile. #322: Show less gets a 204 from the server, not a redirect (e2e request check). The owner asked to merge slices 1 and 2 to carry on from another device; the handoff is on #320. Next: #334's code review, design review, and phone check, then #324. Blocked: none.

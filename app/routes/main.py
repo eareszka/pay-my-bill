@@ -12,45 +12,18 @@ from flask import (
     url_for,
 )
 from flask_login import current_user
-from sqlalchemy import case, func, select
-from sqlalchemy.orm import joinedload
 from werkzeug.wrappers import Response
 
-from app import show_less, stripe_pay
-from app.blocks import visible_posts
+from app import feed, show_less, stripe_pay
 from app.door_photos import door_photos
-from app.extensions import db
-from app.models import Post, PostCategory, PostKind, open_posts
+from app.models import PostCategory, PostKind
 from app.photos import LocalStore, store
 from app.routes.auth import safe_next
-from app.routes.posts import chip_in_context
 from app.static_cache import front_door_page
-from app.top_spot import top_post
 
 bp = Blueprint("main", __name__)
 
 PHOTO_KEY = re.compile(r"posts/[0-9a-f]{32}\.webp")
-
-
-def ticket_at(
-    position: int, kind: PostKind | None, top: Post | None, less: set[PostCategory]
-) -> Post | None:
-    # The earned ticket comes first (ADR 0013), then the rest of the stack, newest first,
-    # with categories the viewer sees less of moved to the end (ADR 0018).
-    if top and position == 1:
-        return top
-    later = [case((Post.category.in_(less), 1), else_=0)] if less else []
-    query = (
-        select(Post)
-        .options(joinedload(Post.user))
-        .where(open_posts(), visible_posts())
-        .order_by(*later, Post.created_at.desc(), Post.id.desc())
-    )
-    if kind:
-        query = query.where(Post.kind == kind)
-    if top:
-        query = query.where(Post.id != top.id)
-    return db.session.scalars(query.offset(position - (2 if top else 1)).limit(1)).first()
 
 
 @bp.get("/")
@@ -112,35 +85,41 @@ def story_neighbors(path: str, step: int, total: int) -> list[str]:
 
 @bp.get("/feed")
 def index() -> str:
+    # A scrolling list of cards (ADR 0021). Old ?n= links from the one-ticket stack open the top.
     kind = request.args.get("kind", type=PostKind)
-    count = select(func.count()).select_from(Post).where(open_posts(), visible_posts())
-    if kind:
-        count = count.where(Post.kind == kind)
-    total = db.session.scalar(count) or 0
-    position = request.args.get("n", 1, type=int)
-    # An old link can point past the end of a stack that has shrunk.
-    if not 1 <= position <= total:
-        position = 1
     less = show_less.chosen()
-    top = top_post(kind) if total else None
-    post = ticket_at(position, kind, top, less) if total else None
-    # The tickets either side go in the page, so a swipe reveals one straight away.
-    next_at = position + 1 if position < total else 1
-    next_post = ticket_at(next_at, kind, top, less) if total > 1 else None
-    back_post = ticket_at(position - 1, kind, top, less) if position > 1 else None
+    through = feed.Cursor.parse(request.args.get("through"))
+    page = feed.page_through(kind, less, through) if through else feed.first_page(kind, less)
     undo = request.args.get("undo", type=PostCategory)
     return render_template(
-        "index.html",
-        post=post,
-        next_post=next_post,
-        back_post=back_post,
+        "feed/index.html",
+        page=page,
         kind=kind.value if kind else None,
-        position=position,
-        total=total,
         less=less,
         undo=undo if undo in less else None,
-        top_pick=top is not None and position == 1,
-        **(chip_in_context(post) if post else {}),
+        continued=False,
+        cursor=lambda post: feed.Cursor.of(post).dump(),
+    )
+
+
+@bp.get("/feed/page")
+def feed_page() -> str:
+    """The next page of cards: a fragment for feed.js, or a whole page without JavaScript."""
+    kind = request.args.get("kind", type=PostKind)
+    after = feed.Cursor.parse(request.args.get("after"))
+    if after is None:
+        abort(404)
+    less = show_less.chosen()
+    page = feed.page_after(kind, less, after, request.args.get("t", type=int))
+    template = "feed/_page.html" if request.args.get("fragment") else "feed/index.html"
+    return render_template(
+        template,
+        page=page,
+        kind=kind.value if kind else None,
+        less=less,
+        undo=None,
+        continued=True,
+        cursor=lambda post: feed.Cursor.of(post).dump(),
     )
 
 
@@ -150,16 +129,24 @@ def category_or_404(value: str) -> PostCategory:
     return PostCategory(value)
 
 
+def kept_or_back() -> Response:
+    """The feed script folds the card where it is, so it needs only the cookie; a plain form
+    post goes back to the page it came from (#322)."""
+    if request.headers.get("X-Requested-With") == "fetch":
+        return Response(status=204)
+    return redirect(safe_next(request.form.get("next")))
+
+
 @bp.post("/feed/less/<category>")
 def less(category: str) -> Response:
-    response = redirect(safe_next(request.form.get("next")))
+    response = kept_or_back()
     show_less.save(show_less.chosen() | {category_or_404(category)}, response)
     return response
 
 
 @bp.post("/feed/more/<category>")
 def more(category: str) -> Response:
-    response = redirect(safe_next(request.form.get("next")))
+    response = kept_or_back()
     show_less.save(show_less.chosen() - {category_or_404(category)}, response)
     return response
 

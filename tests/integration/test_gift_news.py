@@ -57,6 +57,12 @@ def confirm(gift: Donation) -> None:
     db.session.commit()
 
 
+def activity_page(client: FlaskClient, user: User) -> str:
+    # Gift news lives in Activity, under the bell (#334).
+    login_as(client, user)
+    return client.get("/activity").get_data(as_text=True)
+
+
 def seen(user: User) -> None:
     user.gifts_seen_at = utcnow() - timedelta(minutes=1)
     db.session.commit()
@@ -65,11 +71,11 @@ def seen(user: User) -> None:
 def test_banner_shows_news_once(client: FlaskClient, poster: User, donor: User) -> None:
     seen(donor)
     confirm(add_gift(add_post(poster), donor))
-    page = you_page(client, donor)
-    assert '<section class="gift-news"' in page
+    page = activity_page(client, donor)
+    assert '<section class="card gift-news"' in page
     assert "maria_g confirmed your $20." in page
     assert "You've helped 1 person." in page
-    assert 'class="gift-news"' not in client.get("/u/dev_tom").get_data(as_text=True)
+    assert 'gift-news"' not in client.get("/activity").get_data(as_text=True)
 
 
 def test_banner_skips_card_gifts_removed_posts_and_old_accounts(
@@ -83,7 +89,7 @@ def test_banner_skips_card_gifts_removed_posts_and_old_accounts(
     confirm(add_gift(removed, donor))
     removed.status = PostStatus.REMOVED
     db.session.commit()
-    assert 'class="gift-news"' not in you_page(client, donor)
+    assert 'gift-news"' not in activity_page(client, donor)
 
 
 def test_accounts_from_before_the_banner_get_no_backlog(
@@ -92,7 +98,7 @@ def test_accounts_from_before_the_banner_get_no_backlog(
     donor.gifts_seen_at = None
     db.session.commit()
     confirm(add_gift(add_post(poster), donor))
-    assert 'class="gift-news"' not in you_page(client, donor)
+    assert 'gift-news"' not in activity_page(client, donor)
     assert donor.gifts_seen_at is not None
 
 
@@ -121,7 +127,7 @@ def test_chipped_in_strip_for_a_new_donor(client: FlaskClient, donor: User) -> N
 def test_a_visit_with_no_news_writes_nothing(client: FlaskClient, donor: User) -> None:
     seen(donor)
     before = donor.gifts_seen_at
-    you_page(client, donor)
+    activity_page(client, donor)
     db.session.refresh(donor)
     assert donor.gifts_seen_at == before
 
@@ -132,7 +138,7 @@ def test_seen_moves_only_to_the_newest_gift_shown(
     seen(donor)
     gift = add_gift(add_post(poster), donor)
     confirm(gift)
-    you_page(client, donor)
+    activity_page(client, donor)
     db.session.rollback()  # Only a committed seen time survives the request.
     db.session.refresh(donor)
     assert donor.gifts_seen_at == gift.resolved_at

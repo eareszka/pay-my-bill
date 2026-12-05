@@ -56,7 +56,8 @@ def test_owner_gets_an_inline_confirm_before_closing(client: FlaskClient, poster
     post = add_post(poster)
     login_as(client, poster)
     page = client.get(f"/posts/{post.id}").get_data(as_text=True)
-    assert f'href="/posts/{post.id}?close=1#delete">Close post</a>' in page
+    assert f'href="/posts/{post.id}?close=1#delete"><svg' in page
+    assert "Close post</a>" in page
     assert "Yes, close it" not in page
     page = client.get(f"/posts/{post.id}?close=1").get_data(as_text=True)
     assert "Close this post?" in page

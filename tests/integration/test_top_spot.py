@@ -285,13 +285,10 @@ def test_earned_ticket_comes_first_and_is_not_repeated(
     past_post(keeper, donor)
     top = open_post(keeper)
     other = open_post(make_user("second"))
-    first = client.get("/feed").get_data(as_text=True)
-    assert top.title in first
-    assert f'href="/posts/{top.id}"' in first
-    assert "1 of 2" in first
-    second = client.get("/feed?n=2").get_data(as_text=True)
-    assert other.title in second
-    assert top.title not in second.split("<template")[0]
+    page = client.get("/feed").get_data(as_text=True)
+    # The earned card leads the list and isn't repeated further down (ADR 0013, ADR 0021).
+    assert page.index(f'id="post-{top.id}"') < page.index(f'id="post-{other.id}"')
+    assert page.count(f'id="post-{top.id}"') == 1
 
 
 def test_stack_without_a_top_is_newest_first(client: FlaskClient, make_user: MakeUser) -> None:

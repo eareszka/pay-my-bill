@@ -33,6 +33,9 @@ from app.models import (
     MIN_CARD_GIFT_CENTS,
     PUBLIC_STATUSES,
     UPDATE_DUE_DAYS,
+    Donation,
+    DonationStatus,
+    PaymentMethod,
     Post,
     PostCategory,
     PostKind,
@@ -40,6 +43,7 @@ from app.models import (
     Reaction,
     ReactionKind,
     User,
+    as_utc,
     open_posts,
     posts_with_confirmed_gifts,
     utcnow,
@@ -118,14 +122,9 @@ def listed_posts(user: User, is_owner: bool) -> list[Post]:
 
 @bp.get("/")
 @login_required
-def mine() -> str:
-    user: User = current_user
-    return render_template(
-        "posts/mine.html",
-        posts=listed_posts(user, is_owner=True),
-        post_limit=PROFILE_POST_LIMIT,
-        at_limit=active_post_count(user) >= MAX_OPEN_POSTS,
-    )
+def mine() -> Response:
+    # Your posts live on your profile, and "+" opens the composer itself (#322).
+    return redirect(url_for("profile.show", username=current_user.username))
 
 
 @bp.route("/new", methods=["GET", "POST"])
@@ -221,7 +220,8 @@ def visitor_post(post_id: int) -> Post:
 
 @bp.get("/<int:post_id>")
 def show(post_id: int) -> str:
-    return render_post(viewable_post(post_id))
+    # Stripe sends a card gift back here with ?paid=1 (#327).
+    return render_post(viewable_post(post_id), paid=request.args.get("paid") == "1")
 
 
 @bp.get("/<int:post_id>/chip-in")
@@ -264,7 +264,7 @@ def reaction_view(post: Post) -> dict[str, object]:
 
 
 def chip_in_context(post: Post, form: GiftForm | None = None) -> dict[str, object]:
-    # What the Chip in panel needs, on the post page and beside the ticket on the feed.
+    # What the Chip in panel needs.
     return {
         "form": form or GiftForm.for_post(post),
         "pay_options": pay_options(post.user),
@@ -284,12 +284,36 @@ def render_chip_in(post: Post, form: GiftForm, card_error: str | None = None) ->
     )
 
 
-def render_post(post: Post, update_form: ResultsUpdateForm | None = None) -> str:
+# A card gift's thanks shows for this long after Stripe sends the giver back.
+CARD_RETURN_WINDOW = timedelta(hours=2)
+
+
+def card_gift_back(post: Post) -> Donation | None:
+    """The viewer's card gift that Stripe just sent them back from, once its webhook landed."""
+    if not current_user.is_authenticated:
+        return None
+    recent = utcnow() - CARD_RETURN_WINDOW
+    mine = [
+        gift
+        for gift in post.donations
+        if gift.donor_id == current_user.id
+        and gift.method == PaymentMethod.CARD
+        and gift.status == DonationStatus.CONFIRMED
+        and as_utc(gift.created_at) > recent
+    ]
+    return max(mine, key=lambda gift: (gift.created_at, gift.id), default=None)
+
+
+def render_post(
+    post: Post, update_form: ResultsUpdateForm | None = None, paid: bool = False
+) -> str:
     gifts = confirmed_gifts(post.user)
     stats = progress(gifts)
     return render_template(
         "posts/show.html",
         post=post,
+        paid=paid and current_user.is_authenticated,
+        paid_gift=card_gift_back(post) if paid else None,
         waiting_gift=(
             post.pending_gift_from(current_user.id) if current_user.is_authenticated else None
         ),

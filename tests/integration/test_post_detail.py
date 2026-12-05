@@ -34,12 +34,14 @@ def test_open_post_shows_story_poster_goal_progress_and_handles(
 ) -> None:
     post = add_post(owner)
     page = client.get(f"/posts/{post.id}").get_data(as_text=True)
-    assert "<h1>Electric bill help</h1>" in page
+    assert '<h1 class="post-title">Electric bill help</h1>' in page
     assert "AC broke in August.\nThe bill came in high." in page
-    assert 'href="/u/maria_g">maria_g</a> · Tampa, FL' in page
+    assert 'href="/u/maria_g">' in page
+    assert "Need · Other · <time" in page
+    assert "</time> · Tampa, FL</span>" in page
     assert "<strong>$0</strong> raised of $250" in page
     assert 'aria-valuenow="0"' in page
-    assert f'href="/posts/{post.id}/chip-in" aria-label="Chip in"' in page
+    assert f'class="btn action-primary" href="/posts/{post.id}/chip-in"' in page
     page = client.get(f"/posts/{post.id}/chip-in").get_data(as_text=True)
     assert "<strong>$0</strong> of $250" in page
     assert 'href="https://cash.app/$mariag" data-amount-sep="/"' in page
@@ -114,10 +116,8 @@ def test_open_post_without_handles(client: FlaskClient, make_user: MakeUser) -> 
 
 def test_feed_card_links_to_detail(client: FlaskClient, owner: User) -> None:
     post = add_post(owner)
-    assert (
-        f'href="/posts/{post.id}"><span class="sr-only">Need: </span>Electric bill help'.encode()
-        in client.get("/feed").data
-    )
+    link = f'href="/posts/{post.id}" data-open><span class="sr-only">Need: </span>'
+    assert (link + "Electric bill help").encode() in client.get("/feed").data
 
 
 def test_new_post_redirects_to_detail(client: FlaskClient, owner: User) -> None:
@@ -143,6 +143,6 @@ def test_owner_sees_no_pay_buttons(client: FlaskClient, owner: User) -> None:
     post = add_post(owner)
     login_as(client, owner)
     page = client.get(f"/posts/{post.id}").get_data(as_text=True)
-    assert "chip-fab" not in page
+    assert f"/posts/{post.id}/chip-in" not in page
     assert "cash.app" not in page
     assert client.get(f"/posts/{post.id}/chip-in").status_code == 404
