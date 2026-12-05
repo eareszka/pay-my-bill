@@ -1,11 +1,35 @@
 {% extends "base.html" %}
+{# A post, opened (#322): the card you tapped, grown into its own screen, with Back to where you came from. #}
 {% from "_field.html" import field %}
+{% from "_ui.html" import avatar, back_pill, byline, menu, menu_link, menu_form, photo_grid %}
 {% from "posts/_progress.html" import meter %}
+{% set chrome = "detail" %}
+{% set is_owner = current_user.is_authenticated and current_user.id == post.user_id %}
 {% block title %}{{ post.title }} · Yearnly{% endblock %}
-{% block body_class %}page stage-page post-page{% endblock %}
-{% block main_class %} container-wide{% endblock %}
+{% block body_class %}page post-page{% endblock %}
+{% block topbar_lead %}{% set back = back_link(url_for('main.index'), "Feed") %}{{ back_pill(back.href, back.label) }}{% endblock %}
+{% block topbar_tools %}
+  {% call menu("More for this post") %}
+    {% if is_owner %}
+      {% if post.can_edit %}{{ menu_link(url_for('posts.edit', post_id=post.id), "pencil", "Edit post") }}{% endif %}
+      {% if post.owes_update and not post.update_body %}{{ menu_link("#update", "update", "Post update") }}{% endif %}
+      {% if post.is_open %}{{ menu_link(url_for('posts.show', post_id=post.id, close=1) ~ "#delete", "lock", "Close post") }}{% endif %}
+      {% if post.photo_key %}{{ menu_form(url_for('posts.delete_photo', post_id=post.id), "trash", "Remove " ~ ("photos" if post.more_photo_keys else "photo")) }}{% endif %}
+      {% if post.update_photo_key %}{{ menu_form(url_for('posts.delete_update_photo', post_id=post.id), "trash", "Remove update photo") }}{% endif %}
+      {% if not post.is_deleted or post.update_body %}{{ menu_link(url_for('posts.show', post_id=post.id, delete=1) ~ "#delete", "trash", "Delete " ~ ("update" if post.is_deleted else "post")) }}{% endif %}
+    {% else %}
+      {{ menu_link(url_for('reports.post', post_id=post.id), "flag", "Report this post") }}
+      {% if current_user.is_authenticated and not post.user.is_deleted %}
+        {% with name = post.user.username, in_menu = true %}{% include "profile/_block.html" %}{% endwith %}
+      {% endif %}
+    {% endif %}
+  {% endcall %}
+{% endblock %}
 {% block content %}
-  {% set is_owner = current_user.is_authenticated and current_user.id == post.user_id %}
+  {# Back from Stripe (#327): thank the giver, and say when the gift shows if its webhook hasn't landed yet. #}
+  {% if paid %}
+    <p class="flash flash-success" role="status">{% if paid_gift %}Thanks! Your {{ paid_gift.amount_cents | cents }} gift reached {{ post.user.username }}, and it's counted.{% else %}Thanks! Stripe is confirming your gift to {{ post.user.username }}. It shows here within a minute.{% endif %}</p>
+  {% endif %}
   {% if post.status == PostStatus.PENDING_REVIEW %}
     <p class="notice">{% if is_owner %}Your post is waiting for review. Only you and moderators can see it until then.{% else %}Pending review: hidden from everyone except the poster and moderators.{% endif %}</p>
   {% elif post.status == PostStatus.REMOVED %}
@@ -13,24 +37,23 @@
   {% elif not post.is_open %}
     <p class="notice">This post is {{ "funded" if post.status == PostStatus.FUNDED else "closed" }}{% if not post.takes_gifts %} and isn't taking gifts{% endif %}.</p>
   {% endif %}
-  <article class="post post-{{ post.kind.value }}">
-    <header class="post-hero{% if post.photo_key %} has-photo{% endif %}">
-      {# The way back to the feed ticket (#252), in the hero's corner so it never covers text (#295). #}
-      <div class="sheet-top"><a class="sheet-close" href="{{ url_for('main.index') }}" aria-label="Close, back to the feed"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></a></div>
-      {% if post.photo_key %}<img class="hero-photo" src="{{ photo_url(post.photo_key) }}" alt="Photo from {{ post.user.username }}">{% endif %}
-      <h1>{{ post.title }}</h1>
-      {% include "posts/_meta.html" %}
-      {% if post.edited_at %}<p class="post-edited">Edited {{ post.edited_at | date }}</p>{% endif %}
+
+  <article class="post-card post-detail post-{{ post.kind.value }}" id="post-{{ post.id }}" data-post="{{ post.id }}">
+    <header class="post-head">
+      {% if post.user.is_deleted %}
+        <span class="who">{{ avatar(post.user) }}<span class="who-words"><span class="who-name">Deleted account</span>{{ byline(post) }}</span></span>
+      {% else %}
+        <a class="who" href="{{ url_for('profile.show', username=post.user.username) }}">{{ avatar(post.user) }}<span class="who-words"><span class="who-name">{{ post.user.username }}</span>{{ byline(post) }}</span></a>
+      {% endif %}
+    </header>
+    <h1 class="post-title">{{ post.title }}</h1>
+    {% if post.edited_at %}<p class="post-edited">Edited {{ post.edited_at | date }}</p>{% endif %}
+    <p class="post-body">{{ post.body }}</p>
+    {% if post.photo_key %}{{ photo_grid(post, [post.photo_key] + post.more_photo_keys, eager=true, lead=true) }}{% endif %}
+    <div class="post-progress post-progress-big">
       <p class="amounts"><strong>{{ post.raised_cents | cents }}</strong> raised of {{ post.goal_cents | cents }}</p>
       {{ meter(post.progress_percent, "Progress toward goal") }}
-    </header>
-    {# The whole person, Bumble-style (#282): story, facts, photo 2, poster card, photos 3-5. #}
-    {% macro photos(keys, start) %}{% if keys %}
-      <div class="post-photos">
-        {% for key in keys %}<img src="{{ photo_url(key) }}" alt="Photo {{ loop.index0 + start }} from {{ post.user.username }}" loading="lazy" decoding="async">{% endfor %}
-      </div>
-    {% endif %}{% endmacro %}
-    <p class="post-body">{{ post.body }}</p>
+    </div>
     <ul class="post-facts" aria-label="About this ask">
       <li class="post-fact-kind"><span aria-hidden="true">{{ post.category.emoji }}</span> {{ post.category.label }}</li>
       <li>{% if post.kind.value == "need" %}<span aria-hidden="true">🙏</span> Need{% else %}<span aria-hidden="true">🎁</span> Want{% endif %}</li>
@@ -38,70 +61,63 @@
       {% if post.is_open %}<li><span aria-hidden="true">⏳</span> Open until {{ post.last_open_day | date }}</li>{% endif %}
       {% if post.user.region and not post.user.is_deleted %}<li><span aria-hidden="true">📍</span> {{ post.user.region }}</li>{% endif %}
     </ul>
-    {{ photos(post.more_photo_keys[:1], 2) }}
-    {% if not post.user.is_deleted %}
-      <section class="poster-card" aria-labelledby="poster-name">
-        <h2 class="section-title" id="poster-name">{{ post.user.username }}</h2>
-        {% if post.user.bio %}<p class="poster-bio">{{ post.user.bio }}</p>{% endif %}
-        <ul class="post-facts poster-facts" aria-label="About {{ post.user.username }}">
-          <li><span aria-hidden="true">⭐</span> Level {{ poster_progress.level }}</li>
-          <li><span aria-hidden="true">🤝</span> {{ poster_progress.people_helped }} {{ "person" if poster_progress.people_helped == 1 else "people" }} helped</li>
-          <li><span aria-hidden="true">📅</span> Joined {{ "{:%b %Y}".format(post.user.created_at) }}</li>
-          {% if follow_through.due %}<li><span aria-hidden="true">{{ "✅" if follow_through.updated == follow_through.due else "📝" }}</span> {% include "profile/_follow_through.html" %}</li>{% endif %}
-        </ul>
-        {% if poster_badges %}
-          <ul class="badge-list" aria-label="Badges">
-            {% for badge in poster_badges %}<li title="{{ badge.description }}">{{ badge.name }}<span class="sr-only">: {{ badge.description }}</span></li>{% endfor %}
-          </ul>
-        {% endif %}
-      </section>
-    {% endif %}
-    {{ photos(post.more_photo_keys[1:], 3) }}
-    <div class="post-side">
-    {% if post.update_body %}
-      <section class="group" id="update">
-        <h2 class="section-title">Results update</h2>
-        <p class="hint">Posted {{ post.update_posted_at | date }}</p>
-        <p class="post-body update-body">{{ post.update_body }}</p>
-        {% if post.update_photo_key %}<img class="update-photo" src="{{ photo_url(post.update_photo_key) }}" alt="Photo from {{ post.user.username }}'s update" loading="lazy" decoding="async">{% endif %}
-        {% include "posts/_reactions.html" %}
-      </section>
-    {% elif post.owes_update and is_owner %}
-      {% set helped = post.confirmed_donors | length %}
-      <section class="group" id="update">
-        <h2 class="section-title">Results update</h2>
-        <p class="update-due">{% if post.update_overdue %}This was due {{ post.update_last_day | date }}, and you can't create new posts until it's up.{% else %}Due by {{ post.update_last_day | date }}.{% endif %}</p>
-        <p class="hint">Tell the {{ "person who" if helped == 1 else helped ~ " people who" }} helped how it went.</p>
-        <form method="post" action="{{ url_for('posts.update', post_id=post.id) }}" class="form" enctype="multipart/form-data" novalidate>
-          {{ update_form.hidden_tag() }}
-          <p class="hint">Posters who follow through get first shot at the top of the board.</p>
-          <p class="hint">Receipts are never needed. Don't share account numbers or medical details.</p>
-          {{ field(update_form.note, rows=4, maxlength=2000) }}
-          {# One photo box like the new-post grid's (#69); steps.js shows the picked photo in it. #}
-          {% set photo = update_form.photo %}
-          <div class="field update-photo-field">
-            <span aria-hidden="true">{{ photo.label.text }}</span>
-            <label class="q-photo-box"><input type="file" id="{{ photo.id }}" name="{{ photo.name }}" accept="{{ PHOTO_ACCEPT }}" aria-describedby="{{ photo.id }}-{{ 'error' if photo.errors else 'hint' }}"{% if photo.errors %} aria-invalid="true" autofocus{% endif %}><span class="q-photo-add" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span><span class="sr-only">{{ photo.label.text }}</span></label>
-            {% if photo.errors %}<small class="error" id="{{ photo.id }}-error">{{ photo.errors | join(" ") }}</small>{% else %}<small id="{{ photo.id }}-hint">{{ photo.description }}</small>{% endif %}
-          </div>
-          <button type="submit" class="btn">Post update</button>
-        </form>
-        <script src="{{ url_for('static', filename='js/steps.js') }}" defer></script>
-      </section>
-    {% elif post.owes_update and not post.user.is_deleted %}
-      <p class="hint">{% if post.update_overdue %}{{ post.user.username }} hasn't shared how it went yet. It was due {{ post.update_last_day | date }}.{% else %}{{ post.user.username }} has until {{ post.update_last_day | date }} to share how it went.{% endif %}</p>
-    {% endif %}
-    </div>
   </article>
-  {# Chip in and chat are their own pages (#295); these two discs stay bottom right, like a dating app's buttons. #}
-  {% if not is_owner and not post.user.is_deleted and (post.takes_gifts or waiting_gift) %}
-    <nav class="sheet-actions" aria-label="Reach {{ post.user.username }}">
-      <a class="sheet-chat" href="{{ url_for('posts.chat', post_id=post.id) }}" aria-label="Chat with {{ post.user.username }}"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></a>
-      <a class="chip-fab" href="{{ url_for('posts.chip_in', post_id=post.id) }}" aria-label="Chip in"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg></a>
-    </nav>
+
+  {# How it went (ADR 0008): the update and its reactions, the owner's form when one is owed, or when it's due. #}
+  {% if post.update_body %}
+    <section class="post-card post-section" id="update" aria-labelledby="update-title">
+      <h2 class="section-title" id="update-title">Results update</h2>
+      <p class="hint">Posted {{ post.update_posted_at | date }}</p>
+      <p class="post-body update-body">{{ post.update_body }}</p>
+      {% if post.update_photo_key %}<img class="update-photo" src="{{ photo_url(post.update_photo_key) }}" alt="Photo from {{ post.user.username }}'s update" loading="lazy" decoding="async">{% endif %}
+      {% include "posts/_reactions.html" %}
+    </section>
+  {% elif post.owes_update and is_owner %}
+    {% set helped = post.confirmed_donors | length %}
+    <section class="post-card post-section" id="update" aria-labelledby="update-title">
+      <h2 class="section-title" id="update-title">Results update</h2>
+      <p class="update-due">{% if post.update_overdue %}This was due {{ post.update_last_day | date }}, and you can't create new posts until it's up.{% else %}Due by {{ post.update_last_day | date }}.{% endif %}</p>
+      <p class="hint">Tell the {{ "person who" if helped == 1 else helped ~ " people who" }} helped how it went.</p>
+      <form method="post" action="{{ url_for('posts.update', post_id=post.id) }}" class="form" enctype="multipart/form-data" novalidate>
+        {{ update_form.hidden_tag() }}
+        <p class="hint">Posters who follow through get first shot at the top of the feed.</p>
+        <p class="hint">Receipts are never needed. Don't share account numbers or medical details.</p>
+        {{ field(update_form.note, rows=4, maxlength=2000) }}
+        {# One photo box like the new-post grid's (#69); steps.js shows the picked photo in it. #}
+        {% set photo = update_form.photo %}
+        <div class="field update-photo-field">
+          <span aria-hidden="true">{{ photo.label.text }}</span>
+          <label class="q-photo-box"><input type="file" id="{{ photo.id }}" name="{{ photo.name }}" accept="{{ PHOTO_ACCEPT }}" aria-describedby="{{ photo.id }}-{{ 'error' if photo.errors else 'hint' }}"{% if photo.errors %} aria-invalid="true" autofocus{% endif %}><span class="q-photo-add" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span><span class="sr-only">{{ photo.label.text }}</span></label>
+          {% if photo.errors %}<small class="error" id="{{ photo.id }}-error">{{ photo.errors | join(" ") }}</small>{% else %}<small id="{{ photo.id }}-hint">{{ photo.description }}</small>{% endif %}
+        </div>
+        <button type="submit" class="btn">Post update</button>
+      </form>
+      <script src="{{ url_for('static', filename='js/steps.js') }}" defer></script>
+    </section>
+  {% elif post.owes_update and not post.user.is_deleted %}
+    <p class="post-note">{% if post.update_overdue %}{{ post.user.username }} hasn't shared how it went yet. It was due {{ post.update_last_day | date }}.{% else %}{{ post.user.username }} has until {{ post.update_last_day | date }} to share how it went.{% endif %}</p>
   {% endif %}
-  {% if is_owner and (not post.is_deleted or post.update_body) %}
-    <section class="danger-zone" id="delete">
+
+  {% if not post.user.is_deleted %}
+    <section class="post-card post-section poster-card" aria-labelledby="poster-name">
+      <a class="who who-large" href="{{ url_for('profile.show', username=post.user.username) }}">{{ avatar(post.user, "lg") }}<span class="who-words"><span class="who-name" id="poster-name">{{ post.user.username }}</span><span class="byline">Joined {{ "{:%b %Y}".format(post.user.created_at) }}</span></span></a>
+      {% if post.user.bio %}<p class="poster-bio">{{ post.user.bio }}</p>{% endif %}
+      <ul class="post-facts poster-facts" aria-label="About {{ post.user.username }}">
+        <li><span aria-hidden="true">⭐</span> Level {{ poster_progress.level }}</li>
+        <li><span aria-hidden="true">🤝</span> {{ poster_progress.people_helped }} {{ "person" if poster_progress.people_helped == 1 else "people" }} helped</li>
+        {% if follow_through.due %}<li><span aria-hidden="true">{{ "✅" if follow_through.updated == follow_through.due else "📝" }}</span> {% include "profile/_follow_through.html" %}</li>{% endif %}
+      </ul>
+      {% if poster_badges %}
+        <ul class="badge-list" aria-label="Badges">
+          {% for badge in poster_badges %}<li title="{{ badge.description }}">{{ badge.name }}<span class="sr-only">: {{ badge.description }}</span></li>{% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {# The owner's tools live in the "…" menu; closing and deleting ask here first. #}
+  {% if is_owner and (request.args.get("close") or request.args.get("delete")) %}
+    <section class="post-card post-section danger-zone" id="delete">
       {% if post.is_open and request.args.get("close") %}
         <p class="confirm-prompt"><strong>Close this post?</strong> It leaves the feed and stops taking gifts, and you can't reopen it. You can still confirm gifts people already sent.{% if post.confirmed_gifts %} You'll have 7 days to post a results update.{% endif %}</p>
         <div class="actions">
@@ -109,42 +125,32 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="btn">Yes, close it</button>
           </form>
-          <a class="btn btn-secondary" href="{{ url_for('posts.show', post_id=post.id) }}#delete">Cancel</a>
+          <a class="btn btn-secondary" href="{{ url_for('posts.show', post_id=post.id) }}">Cancel</a>
         </div>
-      {% elif request.args.get("delete") %}
+      {% elif request.args.get("delete") and (not post.is_deleted or post.update_body) %}
         <p class="confirm-prompt">{% if post.is_deleted %}<strong>Delete your results update?</strong> It still counts as posted, and you can't post another.{% elif post.donations %}<strong>Delete this post?</strong> Its story {% if post.update_body %}and results update are{% else %}is{% endif %} removed, but people who chipped in keep credit for their gifts.{% if post.confirmed_gifts and not post.update_posted_at %} You'll still owe a results update.{% endif %}{% else %}<strong>Delete this post?</strong> It's removed for good.{% endif %}</p>
         <div class="actions">
           <form method="post" action="{{ url_for('posts.delete', post_id=post.id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="btn btn-danger">Yes, delete</button>
           </form>
-          <a class="btn btn-secondary" href="{{ url_for('posts.show', post_id=post.id) }}#delete">Cancel</a>
-        </div>
-      {% else %}
-        <div class="actions">
-          {% if post.can_edit %}<a class="btn btn-secondary" href="{{ url_for('posts.edit', post_id=post.id) }}">Edit post</a>{% endif %}
-          {% if post.is_open %}<a class="btn btn-secondary" href="{{ url_for('posts.show', post_id=post.id, close=1) }}#delete">Close post</a>{% endif %}
-          {% if post.photo_key %}
-            <form method="post" action="{{ url_for('posts.delete_photo', post_id=post.id) }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn btn-secondary">Remove {{ "photos" if post.more_photo_keys else "photo" }}</button>
-            </form>
-          {% endif %}
-          {% if post.update_photo_key %}
-            <form method="post" action="{{ url_for('posts.delete_update_photo', post_id=post.id) }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn btn-secondary">Remove update photo</button>
-            </form>
-          {% endif %}
-          <a class="btn btn-secondary" href="{{ url_for('posts.show', post_id=post.id, delete=1) }}#delete">Delete {{ "update" if post.is_deleted else "post" }}</a>
+          <a class="btn btn-secondary" href="{{ url_for('posts.show', post_id=post.id) }}">Cancel</a>
         </div>
       {% endif %}
     </section>
   {% endif %}
-  {% if not current_user.is_authenticated or current_user.id != post.user_id %}
-    <p class="report-link"><a href="{{ url_for('reports.post', post_id=post.id) }}">Report this post</a></p>
-  {% endif %}
-  {% if current_user.is_authenticated and current_user.id != post.user_id and not post.user.is_deleted %}
-    {% with name = post.user.username %}{% include "profile/_block.html" %}{% endwith %}
+  <script src="{{ url_for('static', filename='js/viewer.js') }}" defer></script>
+{% endblock %}
+{% block action_bar %}
+  {# Visitors reach the poster from the foot, in thumb reach: Chat, and Chip in as the one filled action. #}
+  {% if not is_owner and not post.user.is_deleted and (post.takes_gifts or waiting_gift) %}
+    <nav class="action-bar" aria-label="Reach {{ post.user.username }}">
+      <a class="icon-btn action-chat" href="{{ url_for('posts.chat', post_id=post.id) }}" aria-label="Chat with {{ post.user.username }}"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></a>
+      <a class="btn action-primary" href="{{ url_for('posts.chip_in', post_id=post.id) }}"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>Chip in<span class="sr-only"> to {{ post.user.username }}</span></a>
+    </nav>
+  {% elif is_owner and post.owes_update and not post.update_body %}
+    <nav class="action-bar" aria-label="Your post">
+      <a class="btn action-primary" href="#update"><svg class="icon" aria-hidden="true"><use href="#i-update"/></svg>Post update</a>
+    </nav>
   {% endif %}
 {% endblock %}

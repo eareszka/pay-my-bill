@@ -32,7 +32,6 @@ def test_lists_your_posts_under_create_new(client: FlaskClient, make_user: MakeU
     assert page.index("Create new post") < page.index("Mine in review")
     assert 'href="/posts/new"' in page
     assert "Not mine" not in page
-    assert '<a href="/posts/" aria-current="page"' in page
 
 
 def test_at_the_limit_says_why(client: FlaskClient, make_user: MakeUser) -> None:
@@ -48,4 +47,5 @@ def test_at_the_limit_says_why(client: FlaskClient, make_user: MakeUser) -> None
 def test_tab_stays_current_on_the_questions(client: FlaskClient, make_user: MakeUser) -> None:
     login_as(client, make_user(venmo_handle="@me"))
     page = client.get("/posts/new").get_data(as_text=True)
-    assert '<a href="/posts/" aria-current="page"' in page
+    # "+" opens the composer itself (#322), and stays current while you write.
+    assert '<a href="/posts/new" aria-current="page"' in page

@@ -48,12 +48,12 @@ def test_app_store_screenshots(browser: Browser, live_server: LiveServer, size: 
     page.fill("#password", SEED_PASSWORD)
     page.locator("form:has(#identifier) button[type=submit]").click()
     settle(page)
-    shot("3-feed", "/feed?n=2")
-    page.locator(".deck > .deck-ticket .ticket-more").click()
+    shot("3-feed", "/feed")
+    page.locator(".post-card .post-title a").nth(1).click()
     settle(page)
     page.screenshot(path=out / "4-post.png")
-    # Chip in is its own page behind the round gift button (#295).
-    page.locator(".chip-fab").click()
+    # Chip in is the action bar's one filled pill, a sheet over the post (#322).
+    page.locator(".action-bar .action-primary").click()
     settle(page)
     page.screenshot(path=out / "5-chip-in.png")
     shot("6-you", f"/u/{DONOR}?tab=chipped")

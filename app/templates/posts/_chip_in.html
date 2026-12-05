@@ -30,11 +30,8 @@
 {% endmacro %}
 <section class="group" id="chip-in">
   <h2 class="section-title">Chip in</h2>
-  {% if show_amount %}<p class="amounts side-amount"><strong>{{ post.raised_cents | cents }}</strong> of {{ post.goal_cents | cents }}</p>{% endif %}
   {% if post.is_open %}<p class="hint">Open until {{ post.last_open_day | date }}.</p>{% endif %}
-  {% if is_owner %}
-    <p class="hint">This is your post. Share it so people can chip in.</p>
-  {% elif waiting_gift %}
+  {% if waiting_gift %}
     <p class="update-due" data-gift-recorded="{{ post.id }}">Your {{ waiting_gift.amount_cents | cents }} gift is waiting for {{ poster }} to confirm.</p>
     <p class="hint">{% if card_ready %}You can still chip in instantly by card. {% elif post.is_open %}You can chip in again once it's confirmed or marked not received. {% endif %}<a href="{{ url_for('profile.show', username=current_user.username, tab='chipped') }}">See your gifts</a></p>
     {% if card_ready %}{{ card_form() }}{% endif %}

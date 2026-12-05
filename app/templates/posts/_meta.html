@@ -1,1 +1,0 @@
-<p class="card-head">{{ post.kind.value | capitalize }} · <a href="{{ url_for('profile.show', username=post.user.username) }}">{{ post.user.username }}</a>{% if post.user.region %} · {{ post.user.region }}{% endif %}</p>

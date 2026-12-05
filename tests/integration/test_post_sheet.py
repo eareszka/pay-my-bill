@@ -82,23 +82,24 @@ def test_sheet_shows_the_whole_person_in_order(client: FlaskClient, make_user: M
     db.session.commit()
     login_as(client, donor)
     page = client.get(f"/posts/{post.id}").get_data(as_text=True)
+    # One tall card (story, photos, progress, facts), then the person, then how to reach them.
     order = [
-        'class="hero-photo"',
+        '<h1 class="post-title">Power bill</h1>',
         post.body,
+        "Photo 1 of 5, from maria_g",
+        "Photo 5 of 5, from maria_g",
+        "raised of $80",
         '<span aria-hidden="true">💡</span> Bills and utilities',
         '<span aria-hidden="true">🙏</span> Need',
         '<span aria-hidden="true">🎯</span> Goal $80',
         '<span aria-hidden="true">📍</span> Tampa, FL',
-        "Photo 2 from maria_g",
-        'class="poster-card"',
+        'poster-card"',
+        "Joined",
         BIO,
         '<span aria-hidden="true">⭐</span> Level 1',
         '<span aria-hidden="true">🤝</span> 1 person helped',
-        '<span aria-hidden="true">📅</span> Joined',
-        "Photo 3 from maria_g",
-        "Photo 5 from maria_g",
         f'href="/posts/{post.id}/chat" aria-label="Chat with maria_g"',
-        f'href="/posts/{post.id}/chip-in" aria-label="Chip in"',
+        f'class="btn action-primary" href="/posts/{post.id}/chip-in"',
     ]
     assert 'id="chip-in"' not in page
     spots = [page.index(text) for text in order]
@@ -110,8 +111,8 @@ def test_no_chip_in_button_for_the_poster(client: FlaskClient, make_user: MakeUs
     post = make_post(poster)
     login_as(client, poster)
     page = client.get(f"/posts/{post.id}").get_data(as_text=True)
-    assert 'class="poster-card"' in page
-    assert "chip-fab" not in page
+    assert 'poster-card"' in page
+    assert f"/posts/{post.id}/chip-in" not in page
 
 
 def test_chip_in_and_chat_are_their_own_pages(client: FlaskClient, make_user: MakeUser) -> None:
@@ -121,7 +122,9 @@ def test_chip_in_and_chat_are_their_own_pages(client: FlaskClient, make_user: Ma
     chip_in = client.get(f"/posts/{post.id}/chip-in").get_data(as_text=True)
     assert 'id="chip-in"' in chip_in
     assert "Chip in to maria_g" in chip_in
-    close = f'class="sheet-close" href="/posts/{post.id}" aria-label="Close, back to the post"'
+    close = (
+        f'class="sheet-close icon-btn" href="/posts/{post.id}" aria-label="Close, back to the post"'
+    )
     assert close in chip_in
     chat = client.get(f"/posts/{post.id}/chat").get_data(as_text=True)
     assert close in chat

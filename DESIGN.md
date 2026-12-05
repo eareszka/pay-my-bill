@@ -1,6 +1,6 @@
 ---
 name: Yearnly
-description: One person's ask at a time, a white card on a black stage, one tap from a real gift.
+description: A feed of white cards on a black stage, each one tap from a real gift.
 colors:
   accent: "#3a7558"
   accent-hover: "#2f6249"
@@ -157,13 +157,13 @@ components:
 
 **Creative North Star: "The Lit Card on a Dark Stage"**
 
-Yearnly speaks Orb Social's design language with its own brand (owner, 2026-12-05, epic #320). The ground is pure black and every piece of content is a white card set on it: square-cornered rectangles with big 30px rounding, 8px from the screen edges and 6px apart, with no border, shadow or glass. The black is the stage and the card is the thing lit on it; one person's ask at a time owns the screen. Type is the phone's own sans throughout, bold and slightly tight for titles, and the one brand voice left from the old world is the League Gothic "Yearnly" wordmark.
+Yearnly speaks Orb Social's design language with its own brand (owner, 2026-12-05, epic #320). The ground is pure black and every piece of content is a white card set on it: square-cornered rectangles with big 30px rounding, 8px from the screen edges and 6px apart, with no border, shadow or glass. The black is the stage and the card is the thing lit on it; the feed is a column of them you scroll, and a card opens into its post. Type is the phone's own sans throughout, bold and slightly tight for titles, and the one brand voice left from the old world is the League Gothic "Yearnly" wordmark.
 
 Colour is almost absent by design. Grays do the structural work (dark fills on black, light fills inside cards), and Yearnly green is the single accent: the filled action, the section you are in, what you picked, and how far an ask has come. Red appears only when something is wrong or destructive. Everything you press is round, a pill or a circle, and at least 44px.
 
-This file records phase 1 of six (#321): tokens, type, shape, the shared components and the shell. Screen anatomies (feed card, post sheet, posting, profile, front door, admin and legal) land in phases 2 to 6 (#322 to #326); where those screens still carry interim styling it is named below and not specified.
+Phase 1 (#321) set the tokens, type, shape and shared components. The rebuild (owner, 2026-12-05, on #320) then rebuilds the screens around Orb's product model in slices (#322, #334, #324, #323, #325, #326): a scrolling feed, posts that open into their own page, Discover, Activity behind a bell, and a composer. Screens not yet rebuilt are named below as interim, and the documenter rewrites this file from the finished build.
 
-Confirmed departures from the Orb reference: no dotted grid, no dot-matrix type and no Orb logo (App Store guideline 4.1); no monospace numerals; the feed filter stays visible segmented pills rather than a title dropdown; no bell; flash messages stay in the page flow; emoji stay in the post fact pills and category choices because the owner asked for them (#295, #119).
+Confirmed departures from the Orb reference: no dotted grid, no dot-matrix type and no Orb logo (App Store guideline 4.1); no monospace numerals; flash messages stay in the page flow; emoji stay in the post fact pills and category choices because the owner asked for them (#295, #119).
 
 **Key Characteristics:**
 - Black ground, white cards, no third surface tone except gray fills.
@@ -229,17 +229,17 @@ A monochrome stage, black and white with an Apple-like gray ramp, broken by one 
 
 ## Layout
 
-Phone first. The shell is two black bands: a top bar (52px plus the top safe inset) with the wordmark at the left and your 44px circle fixed at the top right, and a foot nav band (64px plus the bottom safe inset) with the section circles at the left and "+" for Post at the right, in thumb reach. On phones the bars never move: `html` is locked and the page scrolls inside `body` between them, with overscroll off. The front door (logged-out home, How stories, sign-up and log-in) has no bar and no nav.
+Phone first. Section screens (Feed, Discover, Leaders, Activity, your profile) put a large title at the top left, with round buttons at the top right: the bell and your circle. The section circles float at the bottom left, and "+" for Post floats at the bottom right, in thumb reach. Detail screens (a post, someone's profile, Chip in, Chat, the composer, Settings) swap the circles for a Back pill that names where it goes, a "…" menu, and the screen's own action bar. The document scrolls, so Back returns you to your place. Sign-up and log-in have no chrome.
 
 Content sits in a single 640px column with 16px padding. Cards sit 8px from the screen edge and 6px apart. Every page works at 360px with no sideways scroll; at 380px and below, gaps tighten.
 
 At 960px and up the nav moves into the top bar (60px): one row of labeled pills, centred in a 1120px measure, the foot band gone, and page padding grows to 28px.
 
-**The Fixed Bars Rule.** Both bars hold still through every page change (named view transitions with no animation); only the page between them moves.
+**The Steady Chrome Rule.** The floating circles and the top controls hold still through every page change (named view transitions with no animation); only the content moves.
 
 ## Elevation & Depth
 
-Flat. There are no shadows, no blur or glass, and no borders on cards. Depth is tonal and binary: black ground, white card, with gray fills marking secondary controls on either. Layering is shown by placement and by motion (a post slides up over the feed as a sheet, the next card waits under the one you drag), never by a cast shadow. In forced-colours mode cards and circles gain a 1px CanvasText border so their edges survive.
+Flat. There are no shadows, no blur or glass, and no borders on cards. Depth is tonal and binary: black ground, white card, with gray fills marking secondary controls on either. Layering is shown by placement and by motion (a card grows into its post, Chip in and Chat slide up over the post as sheets), never by a cast shadow. In forced-colours mode cards and circles gain a 1px CanvasText border so their edges survive.
 
 ### Named Rules
 **The No Lift Rule.** No `box-shadow`, no `backdrop-filter`, no gradients, with one exception: a photo may fade into the surface it sits on so words stay on solid colour.
@@ -281,7 +281,7 @@ Round, filled for the one action, gray for the rest.
 - **Style:** 44px circle, gray fill, ink glyph at 20px. Hover one fill step; press scales to 92%. Defined in phase 1, first consumed in phase 2.
 
 ### Navigation
-- **Phone:** section circles (Feed, Leaders, Admin for admins) are 48px Nav Gray circles at the foot's left with the name for screen readers only; "+" for Post sits at the right. Your circle (44px) sits top right showing your initial, or Log in and Sign up pills while logged out. A pending gift count is a small white badge on your circle; there is no bell.
+- **Phone:** section circles (Feed, Discover, Leaders, and Admin for admins) are 48px Nav Gray circles floating at the bottom left, with the name for screen readers only; "+" for Post floats at the bottom right. The bell and your circle (44px) sit top right, or Log in and Sign up pills while logged out. A pending gift count is a small white badge on the bell.
 - **Current:** the current circle is Yearnly Green with a 2px white ring inset 6px and a heavier 2.5px glyph stroke, so it never rests on colour alone. The green circle is the link's own `::before`, so it slides from the section you left to the one you open.
 - **Desktop:** one row of labeled pills in the black bar, transparent at rest, gray fill on hover, the current one a green pill with the heavier glyph.
 - **Segmented pills** (feed filter, leader tabs): gray pills with muted 700-weight text, at least 44px; the current one fills Yearnly Green with white text.
@@ -316,5 +316,5 @@ In the page flow at the top of main, never toasts: 14px corners, 12px 14px paddi
 - **Don't** set anything but the "Yearnly" wordmark in League Gothic, and don't add another webfont.
 - **Don't** bring back speech-bubble tails or pastel fields; cards are 30px all round.
 - **Don't** use a dotted grid, dot-matrix type, monospace numerals or the Orb logo.
-- **Don't** replace the visible segmented filter pills with a title dropdown, or add a bell.
+- **Don't** show the section circles on a detail screen; give it a Back pill that names where it goes.
 - **Don't** use an uppercase label as a kicker above a heading; the tag is metadata only.

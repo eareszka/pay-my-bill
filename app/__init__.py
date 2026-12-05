@@ -159,9 +159,12 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
 
     from app import stripe_pay
     from app.money import format_cents
+    from app.navigation import back_link
+    from app.timefmt import format_ago
 
     app.add_template_filter(format_cents, "cents")
     app.add_template_filter(format_date, "date")
+    app.add_template_filter(format_ago, "ago")
     app.jinja_env.globals.update(
         MAX_GOAL=format_cents(models.MAX_GOAL_CENTS),
         MAX_OPEN_POSTS=models.MAX_OPEN_POSTS,
@@ -175,5 +178,6 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         LEGAL_UPDATED="November 12, 2026",
         CONTACT_EMAIL=app.config["CONTACT_EMAIL"],
         stripe_enabled=stripe_pay.enabled,
+        back_link=back_link,
     )
     return app

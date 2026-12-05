@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{# The feed (#322, ADR 0021): a scrolling list of people's asks, each a card that opens its post. #}
+{% set feed_name = {"need": "Needs", "want": "Wants"}.get(kind, "For you") %}
+{% block title %}{{ feed_name }} · Yearnly{% endblock %}
+{% block body_class %}page feed-page{% endblock %}
+{% block head %}{% set lead = page.posts[0] if page.posts and not continued else none %}{% if lead and lead.photo_key %}<link rel="preload" as="image" href="{{ photo_url(lead.photo_key) }}" fetchpriority="high">{% endif %}{% endblock %}
+{% block topbar_lead %}
+  {# Orb's title menu (owner, #320): the title is the filter. #}
+  <details class="menu title-menu">
+    <summary class="screen-title"><span>{{ feed_name }}</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg><span class="sr-only">, choose what the feed shows</span></summary>
+    <nav class="menu-panel" aria-label="Filter posts">
+      {% for value, label in [(None, "For you"), ("need", "Needs"), ("want", "Wants")] %}
+        <a class="menu-item" href="{{ url_for('main.index', kind=value) }}"{% if kind == value %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-{{ 'check' if kind == value else 'feed' if value is none else 'next' }}"/></svg>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </details>
+{% endblock %}
+{% block content %}
+  <h1 class="sr-only">{{ feed_name }}</h1>
+  {% if continued %}<p class="feed-top"><a class="btn btn-secondary" href="{{ url_for('main.index', kind=kind) }}">Back to the top</a></p>{% endif %}
+  {# Right after a Show less without JavaScript: say what happened and offer the way back. #}
+  {% if undo %}
+    <div class="show-less-note" role="status">
+      <p>You'll see {{ undo.label }} posts later in your feed. None are hidden.</p>
+      <form method="post" action="{{ url_for('main.more', category=undo.value) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ url_for('main.index', kind=kind) }}">
+        <button type="submit" class="btn btn-secondary">Undo</button>
+      </form>
+    </div>
+  {% endif %}
+  {% if page.posts %}
+    <div class="feed" data-feed>
+      {% include "feed/_page.html" %}
+    </div>
+    <p class="sr-only" role="status" data-feed-status></p>
+  {% else %}
+    <div class="feed-empty">
+      <p class="feed-empty-title">No open posts here yet.</p>
+      <p>{% if current_user.is_authenticated %}<a class="btn" href="{{ url_for('posts.new') }}">Post a want or need</a>{% else %}<a href="{{ url_for('auth.signup') }}">Sign up</a> to post one.{% endif %}</p>
+    </div>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/feed.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/viewer.js') }}" defer></script>
+{% endblock %}

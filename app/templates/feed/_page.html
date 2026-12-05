@@ -1,0 +1,12 @@
+{# One page of the feed: its cards, then the way to the next page, or the end. feed.js swaps the
+   "More posts" link for the next page as you near it; without JavaScript the link loads it. #}
+{% for post in page.posts %}
+  {% with top = loop.first and page.top_id == post.id and not continued, eager = loop.index <= 2 and not continued, lead = loop.first and not continued %}
+    {% include "posts/_card.html" %}
+  {% endwith %}
+{% endfor %}
+{% if page.next %}
+  <a class="feed-more btn btn-secondary" href="{{ url_for('main.feed_page', kind=kind, after=page.next.dump(), t=page.top_id) }}" data-feed-more>More posts</a>
+{% elif page.posts %}
+  <p class="feed-end" data-feed-end>You've seen every open post.{% if current_user.is_authenticated %} <a href="{{ url_for('posts.new') }}">Post a want or need</a>{% endif %}</p>
+{% endif %}

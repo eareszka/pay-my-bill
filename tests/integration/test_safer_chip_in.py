@@ -265,6 +265,8 @@ def test_update_and_waiting_gift_share_the_side_column(
     db.session.commit()
     login_as(client, donor)
     page = client.get(f"/posts/{post.id}").get_data(as_text=True)
-    assert page.index('class="post-side"') < page.index('id="update"') < page.index("chip-fab")
+    # The update reads in the page, and Chip in still waits in the action bar for a late gift.
+    assert page.index('id="update"') < page.index('class="action-bar"')
+    assert f'href="/posts/{post.id}/chip-in"' in page
     chip_in = client.get(f"/posts/{post.id}/chip-in").get_data(as_text=True)
     assert "is waiting for maria_g to confirm" in chip_in

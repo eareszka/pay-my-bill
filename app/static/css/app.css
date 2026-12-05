@@ -59,15 +59,16 @@
   --pill: 999px;
   /* The iOS app draws under the status bar, so the bar grows by the top inset (#193); it's 0 in a browser. */
   --bar-h: calc(52px + env(safe-area-inset-top));
-  --nav-h: 64px;
+  /* Room the page keeps at its foot for the floating circles. */
+  --nav-h: 72px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --fast: 140ms;
   color-scheme: dark;
   accent-color: var(--accent);
 }
 /* Every white surface: dark ink, light fills and strokes. Listed once, so a card anywhere reads the same. */
-:where(.deck-ticket, .post-hero, .group, .rewards, .poster-card, .post > .post-body, .post-facts > li, .join-card, .chat, .ask-strip,
-  .deck-side, .home-door, .how-other, .how-ask, .sheet-close, .sheet-chat, .how-nav .how-back, .q-photo-box, .q-photo-tag, .card) {
+:where(.post-card, .menu-panel, .group, .rewards, .join-card, .chat, .ask-strip, .home-door, .how-other, .how-ask,
+  .how-nav .how-back, .q-photo-box, .q-photo-tag, .card) {
   --bg: #f2f2f7;
   --ink: #000000;
   --muted: #6e6e73;
@@ -90,7 +91,7 @@
   color-scheme: light;
 }
 /* A ring drawn outside a white surface falls on the black ground, so it turns white there. */
-:is(.ask-strip, .home-door, .sheet-close, .card, .how-nav .how-back):focus-visible { outline-color: #ffffff; }
+:is(.ask-strip, .home-door, .card, .how-nav .how-back):focus-visible { outline-color: #ffffff; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -119,19 +120,11 @@ input, textarea { caret-color: var(--ink); }
 ::placeholder { color: var(--muted); opacity: 1; }
 /* The ground runs under the safe areas and any overscroll, so no white ever shows at the edges (#218). */
 html { background: var(--bg); scrollbar-color: var(--edge) var(--bg); }
-/* On phones the bars never move (#234): the page scrolls only between them, inside body, and nothing rubber-bands.
-   The feed, front door and stories are built to fit, and they're locked still. */
+/* The document scrolls, so Back finds your place again (#322). Only the front door and its stories, built to fit
+   one phone screen, hold still. */
 @media (max-width: 959px) {
-  html { height: 100%; overflow: hidden; overscroll-behavior: none; }
-  body { height: 100dvh; overflow-y: auto; overscroll-behavior: none; }
-  .feed-page .site-footer { display: none; }
-  /* Still pages never pan or bounce, even when a drag starts on them; a pinch still zooms. */
-  body:is(.feed-page, .home-page, .how-page) { overflow: hidden; touch-action: pinch-zoom; }
-  /* The feed's stage takes whatever height a flash leaves it, so nothing drops below the tabs. */
-  .feed-page .container-wide, .feed-page .feed, .feed-page .deck-layout { display: flex; flex-direction: column; min-height: 0; }
-  .feed-page .container-wide { height: calc(100dvh - var(--bar-h) - var(--nav-h) - env(safe-area-inset-bottom)); }
-  .feed-page .feed, .feed-page .deck-layout, .feed-page .stage { flex: 1; }
-  .feed-page .stage { height: auto; min-height: 0; }
+  html:has(> body:is(.home-page, .how-page)) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body:is(.home-page, .how-page) { height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: pinch-zoom; }
 }
 
 h1, h2, h3 { margin: 0; text-wrap: balance; }
@@ -165,36 +158,48 @@ h3.section-title { font-size: 1rem; }
 
 .icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Shell (#321): a black band on top with the wordmark and, on phones, your circle at the right. The nav is a black
-   band at the foot: the section circles at the left and "+" for Post at the right, in thumb reach. */
+/* Shell (#322), Orb's way: on a section screen the title and your tools sit in a black band at the top, and the
+   section circles float at the foot's left with "+" for Post at its right, in thumb reach, while the page scrolls
+   under them. A detail screen trades the circles for Back and its own action bar. The document itself scrolls,
+   so Back returns you to your place. */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 10;
   display: flex;
   align-items: center;
-  height: var(--bar-h);
+  gap: 12px;
+  min-height: var(--bar-h);
   /* Clear the notch when an installed app is turned sideways (#185). */
-  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
   color: var(--ink);
   background: var(--bg);
 }
 .topbar a { color: inherit; text-decoration: none; }
+.topbar-lead { display: flex; flex: 1; align-items: center; min-width: 0; }
+.topbar-tools { display: flex; flex: none; align-items: center; gap: 8px; }
+.detail .topbar { padding-left: max(12px, env(safe-area-inset-left)); }
 .brand { display: inline-flex; align-items: center; min-height: 44px; font: 400 1.625rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; }
+/* A section's name is its title, large and bold, as on the reference. */
+.screen-title { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; font: 700 1.75rem/1.1 var(--sans); letter-spacing: -0.015em; cursor: pointer; }
+.screen-title .icon { width: 22px; height: 22px; padding: 2px; color: var(--ink); background: var(--nav-fill); border-radius: 50%; stroke-width: 2.5; transition: rotate var(--fast) var(--ease-out); }
+.title-menu[open] .screen-title .icon { rotate: 180deg; }
 /* The front door (home and the How stories, logged out) has no bar and no nav (#196, #205). */
 .front-door { --nav-h: 0px; }
+.detail { --nav-h: 0px; }
 .topbar > nav {
   position: fixed;
   inset: auto 0 0;
-  z-index: 10;
+  z-index: 9;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: calc(var(--nav-h) + env(safe-area-inset-bottom));
-  padding: 0 max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left));
-  background: var(--bg);
+  padding: 0 max(12px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(12px, env(safe-area-inset-left));
+  /* Only the circles take taps; the gaps between them are the page. */
+  pointer-events: none;
 }
-.nav-main { display: flex; gap: 10px; }
+.topbar > nav a, .nav-you { pointer-events: auto; }
+.nav-main { display: flex; gap: 8px; }
 /* Each section is a gray circle; its name is for screen readers, as on the reference. */
 .nav-main a, .nav-post a {
   position: relative;
@@ -214,8 +219,12 @@ h3.section-title { font-size: 1rem; }
    ::before, so pill.js slides it over from the circle you just left (#227). */
 .topbar > nav a[aria-current="page"]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent); border-radius: 50%; outline: 2px solid var(--ink); outline-offset: -6px; }
 .topbar > nav a[aria-current="page"] .icon { stroke-width: 2.5; }
+/* The circles float over whatever scrolls under them, white cards included, so their focus ring sits inside them,
+   clear of the current circle's own ring. */
+.topbar > nav a:focus-visible, .action-bar a:focus-visible { outline: 2px solid #ffffff; outline-offset: -4px; }
+.topbar > nav a[aria-current="page"]:focus-visible { outline-offset: -3px; }
 /* Your circle sits top right, in the bar's row: your initial, or Log in and Sign up while logged out. */
-.nav-you { position: fixed; top: calc(env(safe-area-inset-top) + 4px); right: max(16px, env(safe-area-inset-right)); z-index: 11; display: flex; align-items: center; gap: 8px; }
+.nav-you { position: fixed; top: calc(env(safe-area-inset-top) + 4px); right: max(12px, env(safe-area-inset-right)); z-index: 11; display: flex; align-items: center; gap: 8px; }
 .nav-user { position: relative; isolation: isolate; display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink); background: var(--nav-fill); border-radius: 50%; }
 .nav-user .icon { display: none; }
 .nav-user .nav-label { display: block; font-size: 0; }
@@ -239,139 +248,182 @@ h3.section-title { font-size: 1rem; }
   border-radius: var(--pill);
   font-variant-numeric: tabular-nums;
 }
-/* On a post, Chip in and Chat take the foot's right side, so "+" steps aside (#295). */
-@media (max-width: 959px) { body:has(.sheet-actions) .nav-post { visibility: hidden; } }
 .container { max-width: 640px; margin: 0 auto; padding: 16px; }
 
-/* The feed stage: one person's ask owns the screen. */
-.container-wide:has(> .feed) { max-width: none; padding: 0; }
-/* On phones the tabs and rail float over the stage; on wide screens they sit around the card. */
-.deck-layout { position: relative; }
-.stage {
-  position: relative;
-  height: calc(100dvh - var(--bar-h) - var(--nav-h) - env(safe-area-inset-bottom));
-  min-height: 520px;
-  overflow: hidden;
-  color: var(--ink);
-  background: var(--bg);
-}
-.deck-layout > .tabs {
-  position: relative;
-  z-index: 3;
+/* Back names where it goes (#322): a dark pill with a chevron, top left of every detail screen. */
+.back-pill { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; min-height: 44px; padding: 0 16px 0 10px; font-weight: 700; color: var(--ink); background: var(--nav-fill); border-radius: var(--pill); transition: background-color var(--fast) ease-out, transform var(--fast) var(--ease-out); }
+.back-pill:hover { background: var(--nav-fill-hover); }
+.back-pill .icon { width: 20px; height: 20px; stroke-width: 2.5; }
+.back-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar .icon-btn, .topbar .menu-button { color: var(--ink); background: var(--nav-fill); }
+.topbar .icon-btn:hover, .topbar .menu-button:hover { background: var(--nav-fill-hover); }
+
+/* The action bar (#322): a detail screen's one thing to do, floating at the foot in thumb reach, like the
+   reference's Reply. Chip in is the one filled pill; Chat is the gray circle beside it. */
+.action-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 9;
   display: flex;
-  flex: none;
+  align-items: center;
   justify-content: center;
-  gap: 6px;
-  margin: 0;
-  padding: 4px 16px 0;
-  border: 0;
-}
-.deck-layout > .tabs a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  font-weight: 700;
-  color: var(--muted);
-  text-decoration: none;
-  border-radius: var(--pill);
-}
-.deck-layout > .tabs a:hover { color: var(--ink); }
-.deck-layout > .tabs a[aria-current="page"] { color: var(--on-accent); }
-.deck-layout > .tabs a[aria-current="page"]::before { background: var(--accent); }
-
-.deck { position: absolute; inset: 0; }
-.deck .deck-ticket { inset: 8px; overflow: hidden; border-radius: var(--r-card); }
-.ticket { --field: var(--need); }
-.ticket-want { --field: var(--want); }
-.deck-ticket {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  color: var(--on-field);
-  background: var(--field);
-  touch-action: pan-y; /* A card drags sideways while the page still scrolls under the finger. */
-}
-/* While a card is moving, the real neighbor waits underneath it. */
-.is-moving > .deck-ticket { z-index: 2; user-select: none; }
-.deck .deck-under { z-index: 1; pointer-events: none; }
-/* On a phone the card fills the screen, so swipe.js takes vertical moves too: up opens the post (#235). */
-@media (max-width: 959px) { .deck-ticket.swipe-up { touch-action: none; } }
-.card-body { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; justify-content: flex-end; min-height: 0; padding: 64px 84px 18px 18px; }
-/* A poster's photo fills the card; it fades into the field under the words, so dark ink stays readable on any photo. */
-.has-photo { background: var(--field); }
-.ticket-photo { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; }
-/* The photo itself fades out into the field, so the words always sit on solid field. */
-.ticket-photo { -webkit-mask-image: linear-gradient(to bottom, transparent 4%, #000 18%, #000 30%, transparent 58%); mask-image: linear-gradient(to bottom, transparent 4%, #000 18%, #000 30%, transparent 58%); }
-.has-photo .card-body { background: linear-gradient(to bottom, color-mix(in srgb, var(--field) 85%, transparent), transparent 22%); }
-.has-photo .card-title { margin-block: auto 0; }
-/* With no photo, the title leads from the top and the who, story and amount hold the bottom (#208). */
-.deck-ticket:not(.has-photo) .card-title { margin-block: 0 auto; }
-.card-title { margin-block: auto; font: 700 clamp(1.75rem, 7.5vw, 2.25rem) / 1.1 var(--sans); letter-spacing: -0.015em; overflow-wrap: break-word; }
-.card-title a { display: block; min-height: 44px; color: inherit; text-decoration: none; }
-.card-title a::after { content: ""; position: absolute; inset: 0; }
-.deck-ticket:hover .card-title a { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.08em; }
-.card-title a:focus-visible { outline: none; }
-.card-title a:focus-visible::after { outline: 2px solid var(--on-field); outline-offset: -6px; border-radius: calc(var(--r-card) - 6px); }
-.ticket-foot { flex: none; margin-top: 14px; }
-.ticket-foot p { margin: 0; }
-.ticket .card-head { font-size: 0.9375rem; color: var(--on-field-muted); }
-.ticket .card-head a { position: relative; z-index: 1; font-weight: 700; text-decoration: none; }
-.ticket .card-head a:hover { text-decoration: underline; }
-.ticket-story { margin-top: 6px !important; font-size: 1rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.ticket .amounts { margin-top: 14px !important; font-size: 1rem; font-variant-numeric: tabular-nums; }
-.ticket .amounts strong { font-size: 1.75rem; line-height: 1; }
-.ticket .meter { height: 3px; margin-top: 10px; }
-
-/* The rail: Back and Next as glyphs on the right edge. The one you're dragging toward lights up. */
-.rail {
-  position: absolute;
-  right: 18px;
-  bottom: 100px;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  /* It sits on the card's white, so it carries that white with it. */
-  padding: 6px 2px;
-  background: var(--surface);
-  border-radius: var(--pill);
+  gap: 10px;
+  padding: 0 16px calc(env(safe-area-inset-bottom) + 12px);
   pointer-events: none;
 }
-.rail-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; color: var(--on-field); text-decoration: none; pointer-events: auto; }
-.rail-btn .icon {
-  width: 52px;
-  height: 52px;
-  padding: 12px;
-  border-radius: 50%;
-  transition: background-color var(--fast) ease-out, color var(--fast) ease-out, transform var(--fast) var(--ease-out);
-}
-.rail-btn:hover .icon { color: var(--on-shell); background: var(--press); }
-.rail-btn:focus-visible { outline: none; }
-.rail-btn:focus-visible .icon { color: var(--on-shell); background: var(--press); outline: 2px solid var(--press); outline-offset: 2px; }
-.deck-layout[data-toward="next"] .deck-next .icon, .deck-layout[data-toward="back"] .deck-back .icon { color: var(--on-shell); background: var(--press); transform: scale(1.08); }
-.deck-back { order: 1; }
-.deck-next { order: 2; }
-.deck-hint { display: none; }
-.deck-count { order: 3; font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--on-field); }
-/* Next is the one filled glyph on the phone: the circle, its label and the count read as a single control (#208). */
-.deck-next { gap: 0; }
-.deck-next .icon { color: var(--on-shell); background: var(--press); }
-.deck-next:hover .icon, .deck-next:focus-visible .icon { background: var(--deep); }
-.deck-next + .deck-count { margin-top: -12px; font-weight: 400; color: var(--on-field-muted); }
-/* Show less (#119): a rail glyph like Back. The full "Show less <Category>" is its name; the rail shows "Less". */
-.show-less { order: 4; margin: 0; pointer-events: auto; }
-.rail-btn.show-less-btn { gap: 0; padding: 0; font-size: 0; font-family: inherit; background: none; border: 0; cursor: pointer; }
-/* The plain content first: Safari before 17.4 drops the alt-text form, and the label with it. */
-.show-less-btn::after { content: "Less"; content: "Less" / ""; margin-top: 4px; font-size: 0.75rem; }
-/* Right after a Show less, an undo line sits under the card, in thumb reach. */
-.show-less-note { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px 8px 16px; font-size: 0.9375rem; line-height: 1.35; background: var(--info-tint); }
-.show-less-note p { margin: 0; }
+.action-bar > * { pointer-events: auto; }
+.action-bar .icon-btn { width: 52px; height: 52px; color: var(--ink); background: var(--nav-fill); }
+.action-bar .icon-btn:hover { background: var(--nav-fill-hover); }
+.action-primary { min-width: 180px; min-height: 52px; padding: 0 28px; font-size: 1.0625rem; }
+.action-primary .icon, .chip-in-pill .icon { width: 20px; height: 20px; }
+body:has(.action-bar) { padding-bottom: calc(env(safe-area-inset-bottom) + 84px); }
+
+/* The feed (#322, ADR 0021): one column of white cards on the black stage, 8px from the edges and 6px apart,
+   that you scroll. A card opens its post; its name opens the person; a photo opens the viewer. */
+.feed-page .container { padding: 6px 8px 16px; }
+.feed { display: flex; flex-direction: column; gap: 6px; }
+.feed-top { margin: 4px 8px 10px; }
+.post-card { position: relative; padding: 14px 14px 12px; color: var(--ink); background: var(--surface); border-radius: var(--r-card); }
+.post-card[hidden] { display: none; }
+/* Who: a rounded-square initial, the name, and one small byline. */
+.post-head { display: flex; align-items: flex-start; gap: 8px; }
+.who { position: relative; z-index: 1; display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; min-height: 44px; color: inherit; text-decoration: none; }
+a.who:hover .who-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
+.who-words { display: flex; flex-direction: column; min-width: 0; }
+.who-name { overflow: hidden; font-weight: 700; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.byline time { white-space: nowrap; }
+.byline { font-size: 0.75rem; font-weight: 600; line-height: 1.35; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.avatar { display: grid; flex: none; place-items: center; width: 40px; height: 40px; font: 700 1.125rem/1 var(--sans); color: #ffffff; background: var(--nav-fill); border-radius: var(--radius); }
+.avatar-lg { width: 56px; height: 56px; font-size: 1.5rem; border-radius: var(--r-media); }
+/* The ask: its title opens the post, and its link covers the whole card. */
+.post-title { margin: 10px 0 4px; font: 700 1.375rem/1.2 var(--sans); letter-spacing: -0.01em; overflow-wrap: break-word; }
+/* The title's own link is 44px tall for a finger without moving a line (#208); its ::after covers the card. */
+.post-title a { display: inline-block; padding-block: 9px; margin-block: -9px; color: inherit; text-decoration: none; }
+.post-title a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-card); }
+.post-card:hover .post-title a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
+.post-title a:focus-visible { outline: none; }
+.post-title a:focus-visible::after { outline: 2px solid var(--ink); outline-offset: -4px; }
+.post-story { display: -webkit-box; margin: 0; overflow: hidden; line-height: 1.45; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+/* Photos, Orb-style: inset with smaller corners; one fills the frame, more share a grid. */
+.photo-grid { position: relative; z-index: 1; display: grid; gap: 4px; margin-top: 12px; }
+.photo-tile { position: relative; display: block; overflow: hidden; background: var(--fill); border-radius: var(--r-media); }
+.photo-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.photo-grid-1 .photo-tile { aspect-ratio: 4 / 3; }
+.photo-grid-2 { grid-template-columns: 1fr 1fr; }
+.photo-grid-2 .photo-tile { aspect-ratio: 3 / 4; }
+.photo-grid-3 { grid-template-columns: 3fr 2fr; grid-template-rows: 1fr 1fr; aspect-ratio: 5 / 4; }
+.photo-grid-3 .photo-tile:first-child { grid-row: span 2; }
+.photo-grid-many { grid-template-columns: repeat(6, 1fr); }
+.photo-grid-many .photo-tile { grid-column: span 2; aspect-ratio: 1; }
+.photo-grid-many .photo-tile:first-child { grid-column: span 6; aspect-ratio: 16 / 10; }
+.photo-grid-many:has(.photo-tile:nth-child(5)) .photo-tile:not(:first-child) { grid-column: span 3; aspect-ratio: 4 / 3; }
+/* How far along, then what you can do. */
+.post-progress { margin-top: 12px; }
+.post-progress .amounts { margin-bottom: 6px; }
+.post-progress .amounts strong { font-size: 1.375rem; }
+.post-foot { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.post-foot:empty { display: none; }
+.chip-in-pill { padding-inline: 20px 22px; }
+.post-foot .icon-btn { width: 46px; height: 46px; }
+/* The end, an empty feed, and Show less's note in place of the card it folded. */
+.feed-more { align-self: center; margin: 10px 0 4px; }
+.feed-more.is-loading { align-self: stretch; height: 220px; margin: 0; color: transparent; background: var(--fill); border-radius: var(--r-card); pointer-events: none; }
+.feed-more.is-error { color: var(--ink); }
+.feed-end { margin: 18px 16px 8px; color: var(--muted); text-align: center; }
+.feed-end a { color: var(--ink); font-weight: 700; }
+.feed-empty { padding: 56px 16px; }
+.feed-empty p { margin: 0; color: var(--muted); }
+.feed-empty-title { margin-bottom: 16px !important; font: 700 2.125rem/1.12 var(--sans); letter-spacing: -0.015em; color: var(--ink) !important; }
+.feed-empty a:not(.btn) { color: var(--ink); font-weight: 700; }
+.feed-note, .show-less-note { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 18px; font-size: 0.9375rem; line-height: 1.35; color: var(--ink); background: var(--fill); border-radius: var(--r-card); }
+.feed-note p, .show-less-note p { margin: 0; }
+.feed-note .btn, .show-less-note .btn { flex: none; min-height: 44px; padding-block: 6px; background: var(--nav-fill); }
+.show-less-note { margin: 4px 0 6px; }
 .show-less-note form { flex: none; margin: 0; }
-.show-less-note .btn { min-height: 44px; padding-block: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .feed-more.is-loading { animation: waiting 1.2s ease-in-out infinite alternate; }
+}
+@keyframes waiting { from { opacity: 1; } to { opacity: 0.55; } }
+
+/* The "…" menu (#322): a details element. In the page it opens as a small white panel; on a phone it rises from
+   the foot as a sheet over a dimmed page, in thumb reach. */
+.menu { position: relative; z-index: 2; flex: none; }
+.menu[open] { z-index: 40; }
+.menu > summary { list-style: none; }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu-button { width: 44px; height: 44px; }
+.post-card .menu-button { margin: 0 -4px 0 0; background: none; }
+.post-card .menu-button:hover, .post-card .menu[open] .menu-button { background: var(--fill); }
+.menu-panel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 41; display: flex; flex-direction: column; min-width: 260px; padding: 6px; color: var(--ink); background: var(--surface); border-radius: 22px; }
+.title-menu .menu-panel { right: auto; left: 0; }
+.menu-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 14px; font: inherit; font-weight: 600; text-align: left; color: var(--ink); text-decoration: none; background: none; border: 0; border-radius: 16px; cursor: pointer; }
+.menu-item:hover { background: var(--fill); }
+.menu-item .icon { width: 20px; height: 20px; color: var(--muted); }
+.menu-item[aria-current="page"] { font-weight: 700; }
+.menu-item[aria-current="page"] .icon { color: var(--accent); stroke-width: 2.5; }
+.menu-item-danger, .menu-item-danger .icon { color: var(--bad-text); }
+.menu-form { margin: 0; }
+.menu-panel .block-confirm { margin: 4px 8px 8px; }
+/* Block in a menu is a row like the others, in the danger red, not the quiet link it is on a page. */
+.menu-panel .block-ask { font-size: inherit; color: var(--bad-text); text-decoration: none; }
+.menu-panel .block-ask:hover { color: var(--bad-text); background: var(--fill); }
+@media (max-width: 959px) {
+  .menu[open]::before { content: ""; position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / 0.6); cursor: default; }
+  .menu-panel { position: fixed; top: auto; right: max(8px, env(safe-area-inset-right)); bottom: calc(env(safe-area-inset-bottom) + 8px); left: max(8px, env(safe-area-inset-left)); min-width: 0; max-height: calc(100dvh - 96px); overflow-y: auto; padding: 8px; border-radius: var(--r-card); }
+  .title-menu .menu-panel { right: max(8px, env(safe-area-inset-right)); left: max(8px, env(safe-area-inset-left)); }
+  .menu-item { min-height: 52px; font-size: 1.0625rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu[open] .menu-panel { animation: menu-rise 200ms var(--ease-out) both; }
+  @media (max-width: 959px) { .menu[open]::before { animation: how-fade-in 200ms ease-out both; } }
+}
+@keyframes menu-rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* A post, opened (#322): the same card grown to the screen, then its update and the person, each a card. */
+.post-page .container { padding: 6px 8px 16px; }
+.post-detail { padding: 16px 16px 18px; }
+.post-detail .post-title { margin: 14px 0 4px; font-size: clamp(1.75rem, 7vw, 2.125rem); line-height: 1.12; letter-spacing: -0.015em; }
+.post-edited { margin: 0 0 4px; font-size: 0.875rem; color: var(--muted); }
+.post-body { max-width: 68ch; margin: 10px 0 0; font-size: 1.0625rem; line-height: 1.55; white-space: pre-line; }
+.post-detail .photo-grid { margin-top: 14px; }
+.post-progress-big { margin-top: 16px; }
+.post-progress-big .amounts strong { font-size: 2rem; }
+.post-section { margin-top: 6px; }
+.post-section > .section-title { margin-bottom: 4px; }
+.post-note { margin: 14px 16px; color: var(--muted); }
+.update-body { margin: 8px 0 0; font-size: 1rem; }
+.update-due { margin: 0; font-weight: 700; }
+.post-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.post-facts > li { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; font-size: 0.9375rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--fill); border-radius: var(--pill); }
+.poster-card { display: flex; flex-direction: column; gap: 4px; }
+.who-large { gap: 14px; }
+.who-large .who-name { font-size: 1.25rem; }
+.poster-card .poster-bio { margin: 12px 0 0; font-size: 1.0625rem; line-height: 1.55; white-space: pre-line; }
+.poster-card .poster-facts { margin-top: 12px; }
+.poster-card .badge-list { margin-top: 10px; }
+.danger-zone { margin-top: 6px; }
+.danger-zone .actions { margin-top: 4px; }
+
+/* The photo viewer (#322): full black, one photo at a time, a swipe apart. */
+.viewer { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; color: #ffffff; background: #000000; border: 0; }
+.viewer::backdrop { background: #000000; }
+.viewer[open] { display: grid; grid-template-rows: auto 1fr; }
+.viewer-track { display: flex; grid-row: 1 / -1; grid-column: 1; overflow-x: auto; overscroll-behavior: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.viewer-track::-webkit-scrollbar { display: none; }
+.viewer-slide { display: grid; flex: 0 0 100%; place-items: center; margin: 0; padding: calc(env(safe-area-inset-top) + 64px) 0 calc(env(safe-area-inset-bottom) + 24px); scroll-snap-align: center; }
+.viewer-slide img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.viewer-close { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: max(12px, env(safe-area-inset-right)); z-index: 2; color: #ffffff; background: var(--nav-fill); }
+.viewer-close:hover { background: var(--nav-fill-hover); }
+.viewer-count { position: fixed; top: calc(env(safe-area-inset-top) + 18px); left: 0; right: 0; z-index: 1; margin: 0; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; pointer-events: none; }
+.viewer-step { position: fixed; top: 50%; z-index: 2; color: #ffffff; background: var(--nav-fill); translate: 0 -50%; }
+.viewer-step:hover { background: var(--nav-fill-hover); }
+.viewer-back { left: max(12px, env(safe-area-inset-left)); }
+.viewer-next { right: max(12px, env(safe-area-inset-right)); }
+.viewer-single .viewer-step, .viewer-single .viewer-count { display: none; }
+@media (hover: none) { .viewer-step { display: none; } }
+
+/* Showing you less, and the people you blocked: plain rows with a way back. */
 /* On You: the categories you see less of, each with Show again. */
 .show-less-list, .blocked-list { margin-top: 32px; }
 .show-less-list .hint, .blocked-list .hint { margin: 4px 0 0; }
@@ -386,42 +438,13 @@ h3.section-title { font-size: 1rem; }
 .block-confirm { max-width: 400px; margin: 8px auto 0; text-align: left; font-size: 1rem; }
 .block-confirm .gift-actions { margin-top: 0; }
 .report-link:has(+ .block-form) { margin-bottom: 0; }
-.stage-empty { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 64px 24px; }
-.stage-empty p { margin: 0; color: var(--muted); }
-.stage-empty-title { font: 700 2.125rem/1.12 var(--sans); letter-spacing: -0.015em; color: var(--ink) !important; margin-bottom: 12px !important; }
-.stage-empty a { color: var(--ink); font-weight: 700; }
 
-/* Ten marks toward the goal, filled once on the post page. */
+/* How far an ask has come: a thin track, filled green. */
 .meter { height: 4px; background: var(--mark-empty); border-radius: var(--pill); }
 .meter i { display: block; width: var(--p); max-width: 100%; height: 100%; background: var(--accent); border-radius: var(--pill); }
-.ticket .meter, .post-hero .meter { background: var(--field-track); }
-.ticket .meter i, .post-hero .meter i { background: var(--accent); }
 
 .amounts { margin: 0; font-variant-numeric: tabular-nums; }
 .amounts strong { font-size: 1.25rem; }
-
-/* The post page: the same color field as a header, then the story on the page. */
-.post { --field: var(--need); margin-bottom: 16px; }
-.post-want { --field: var(--want); }
-.post-hero { margin: 0; padding: 24px 18px 22px; border-radius: var(--r-card); color: var(--on-field); background: var(--field); }
-.post-hero h1 { margin: 0 0 12px; font-size: clamp(1.875rem, 8vw, 2.5rem); line-height: 1.1; }
-.post-hero .card-head { margin: 0; font-size: 0.9375rem; color: var(--on-field-muted); }
-.post-hero .amounts { margin: 18px 0 10px; font-size: 1rem; }
-.post-hero .amounts strong { font-size: 2rem; }
-.post-hero .meter { height: 4px; }
-.post-hero :focus-visible { outline-color: var(--on-field); }
-/* With a cover photo (#295, owner's Bumble ask) the photo owns the first screen, edge to edge between the bars, and
-   fades into the field just above the title, so the words still sit on solid field. */
-/* It stops 88px short of the tab bar, so the meter clears the Chat and Chip in discs and the story peeks in below. */
-.post-hero { position: relative; }
-.post-hero.has-photo { display: flex; flex-direction: column; min-height: calc(100svh - var(--bar-h) - var(--nav-h) - env(safe-area-inset-bottom) - 88px); margin: 0 -16px; padding-top: 0; border-radius: 0 0 var(--r-tail) var(--r-bubble); overflow: hidden; }
-.container-wide > .post:first-child > .post-hero.has-photo { margin-top: -16px; }
-.hero-photo { flex: 1 0 0; width: calc(100% + 36px); min-height: min(280px, 32svh); margin: 0 -18px 4px; object-fit: cover; -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent); mask-image: linear-gradient(to bottom, #000 82%, transparent); }
-.card-head a { font-weight: 700; text-decoration: none; }
-.card-head a:hover { text-decoration: underline; }
-.post-body { max-width: 68ch; margin: 20px 0; font-size: 1.0625rem; white-space: pre-line; }
-.update-body { margin: 8px 0 0; font-size: 1rem; }
-.update-due { margin: 0; font-weight: 700; }
 
 /* Panels and forms */
 .group {
@@ -490,8 +513,9 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
   .q-form[data-dir="back"] .q-step:not([hidden]) { animation: q-in-back 300ms var(--ease-out) both; }
   .q-options .choice input:checked::after { animation: q-tick 220ms var(--ease-out); }
 }
-@keyframes q-in { from { opacity: 0; translate: 32px 0; } }
-@keyframes q-in-back { from { opacity: 0; translate: -32px 0; } }
+/* A step slides in from inside the page's gutter, so it never widens a phone's viewport. */
+@keyframes q-in { from { opacity: 0; translate: 12px 0; } }
+@keyframes q-in-back { from { opacity: 0; translate: -12px 0; } }
 @keyframes q-tick { from { scale: 0.4; } }
 .field { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
 /* A set of choices laid out as a field (the report reasons): no browser frame, and each choice keeps its own small box. */
@@ -548,7 +572,6 @@ fieldset.field > legend { margin-bottom: 4px; padding: 0; font-weight: 700; }
 .flash, .notice { margin: 0 0 14px; padding: 12px 14px; color: var(--ink); background: var(--info-tint); border-radius: var(--radius); }
 .flash-success { background: var(--good-tint); }
 .flash-error, .notice-error { background: var(--bad-tint); }
-.stage-page .container-wide > .flash { margin: 0; border-radius: 0; }
 /* With no bar, a message on the front door clears the status bar and sits above the bubble (#211). */
 .front-door .container-wide > .flash { max-width: 480px; margin: calc(env(safe-area-inset-top) + 12px) auto 0; border-radius: var(--radius); }
 .front-door .container-wide > .flash ~ .join { padding-top: 12px; }
@@ -616,8 +639,6 @@ fieldset.field > legend { margin-bottom: 4px; padding: 0; font-weight: 700; }
 .sent-row { display: flex; align-items: flex-end; gap: 8px; }
 .sent-row .field { flex: 1; }
 .sent-row .btn { min-height: 48px; }
-.side-amount { font-size: 1rem; }
-.side-amount strong { font-size: 2rem; }
 
 .reactions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .reactions form { margin: 0; }
@@ -720,7 +741,6 @@ a.post-create { display: flex; width: 100%; min-height: 52px; font-size: 1.0625r
 .post-list-goal { font-weight: 400; color: var(--muted); }
 .post-list-actions { display: inline-flex; gap: 16px; margin-left: auto; }
 .post-list-actions a { display: inline-block; padding-block: 10px; margin-block: -10px; font-weight: 700; color: var(--ink); }
-.post-hero .post-edited { margin: 4px 0 0; font-size: 0.875rem; color: var(--on-field-muted); }
 .report-link { margin-top: 28px; font-size: 0.875rem; text-align: center; }
 .report-link a { color: var(--muted); }
 /* Standalone text links keep their look; padding on an inline link grows its tap area to 44px without moving a line (#208). */
@@ -731,7 +751,7 @@ a.post-create { display: flex; width: 100%; min-height: 52px; font-size: 1.0625r
 .leader-list a { padding-block: 10px; margin-block: -10px; }
 .admin-item { margin-bottom: 12px; }
 .admin-item h3 { margin: 0 0 4px; font-size: 1rem; }
-.admin-item .actions { margin-top: 10px; }
+
 /* The new-post photo step (#279), like a dating app's photo grid: five portrait boxes, three across. Each is a file
    input with its picture behind it; the first is the cover and required. Tapping a filled box swaps its photo. */
 .q-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -751,63 +771,19 @@ a.post-create { display: flex; width: 100%; min-height: 52px; font-size: 1.0625r
 .update-photo-field .q-photo-box { align-self: flex-start; width: 140px; }
 .update-photo-field:has(.has-file) .error { display: none; }
 .update-photo { display: block; width: 100%; height: auto; max-height: 560px; object-fit: cover; border-radius: var(--radius); background: var(--info-tint); }
-/* The post sheet (#282), Bumble-style: the whole person in one scroll. Big photos sit between the story bubble,
-   the fact pills and the poster's card, all speaking from the right like the ask itself. */
-.post > .post-body { max-width: none; margin: 12px 0; padding: 20px 18px; font-size: 1.125rem; line-height: 1.55; background: var(--surface); border-radius: var(--r-panel) var(--r-panel) var(--r-tail) var(--r-panel); }
-.post-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
-.post-facts > li { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; font-size: 0.9375rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--surface); border-radius: var(--pill); }
-.post-facts .post-fact-kind { background: var(--field); }
-.post-photos { display: grid; gap: 12px; margin: 0 0 12px; }
-.post-photos img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-panel); background: var(--info-tint); }
-.poster-card { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; padding: 22px 18px 20px; background: var(--surface); border-radius: var(--r-panel) var(--r-panel) var(--r-tail) var(--r-panel); }
-.poster-card p { margin: 0; }
-.poster-card .section-title { margin: 0 0 2px; font: 700 1.75rem/1.15 var(--sans); overflow-wrap: anywhere; }
-.poster-card .poster-bio { margin-top: 14px; font-size: 1.0625rem; line-height: 1.55; white-space: pre-line; }
-.poster-card .poster-facts { margin: 14px 0 0; }
-.poster-facts > li { background: var(--info-tint); }
-.poster-card .badge-list { margin-top: 10px; }
-.profile-bio { max-width: 60ch; margin: 10px 0 0; font-size: 1.0625rem; line-height: 1.55; white-space: pre-line; }
-/* Chat and Chip in (#295): two discs bottom right in thumb reach above the tab bar, like a dating app's buttons, for
-   visitors only. They never leave. Chip in is the one filled disc; a ring of ground keeps both clear of the photo. */
-.sheet-actions { position: fixed; right: 16px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px); z-index: 6; display: flex; align-items: center; gap: 12px; }
-.sheet-chat { display: grid; place-items: center; width: 52px; height: 52px; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 50%; transition: background-color var(--fast) ease-out, color var(--fast) ease-out, transform 160ms var(--ease-out); }
-.sheet-chat .icon { width: 24px; height: 24px; }
-.sheet-chat:hover { color: var(--action-fg); background: var(--press); border-color: var(--press); }
-.sheet-chat:active { transform: scale(0.92); }
-.chip-fab { display: grid; place-items: center; width: 64px; height: 64px; color: var(--action-fg); background: var(--press); border: 3px solid var(--bg); border-radius: 50%; transition: background-color var(--fast) ease-out, transform 160ms var(--ease-out); }
-.chip-fab .icon { width: 28px; height: 28px; }
-.chip-fab:hover { background: var(--deep); }
-.chip-fab:active { transform: scale(0.92); }
-.chip-fab:focus-visible { outline: 2px solid var(--action-fg); outline-offset: -7px; }
-.sheet-chat:focus-visible { outline-offset: -5px; }
-/* The page ends above the discs, so Report, Block and the footer are never under them. */
-body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 96px); }
-/* On a phone the discs sit in a band of ground above the tab bar (#305), so the story scrolls under the band, never under a disc. */
-@media (max-width: 959px) {
-  /* On a phone they sit in the foot band's right slot, where "+" steps aside (#321). */
-  .sheet-actions { right: max(16px, env(safe-area-inset-right)); bottom: env(safe-area-inset-bottom); z-index: 11; height: var(--nav-h); gap: 10px; }
-  .sheet-chat { width: 48px; height: 48px; }
-  .chip-fab { width: 56px; height: 56px; border: 0; }
-  body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px); }
-}
-@media (prefers-reduced-motion: reduce) { .chip-fab, .sheet-chat { transition: none; } }
 
-/* Chip in and chat pages (#295): the ask in brief speaks from the right in its field color, and the reply answers
-   under it, the Chip in panel or the chat, with its tail on the left. */
-/* Chip in and Chat are sheets over the post (#302): × sits top right, above the ask strip. */
-.reply-top { display: flex; justify-content: flex-end; margin: -4px 0 8px; }
-.reply-top .sheet-close { position: static; }
-.ask-strip { --field: var(--need); display: flex; gap: 14px; align-items: center; margin-left: 0; padding: 12px 16px 14px 12px; color: var(--on-field); text-decoration: none; background: var(--field); border-radius: var(--r-panel) var(--r-panel) var(--r-tail) var(--r-panel); }
-.ask-strip.post-want { --field: var(--want); }
-.ask-strip:not(:has(img)) { padding-left: 18px; }
-.ask-strip img { flex: none; width: 64px; height: 80px; object-fit: cover; border-radius: var(--radius); }
+/* Chip in and Chat (#302, #322): sheets over the post. The ask sits at the top, folded small, leading back to it. */
+.reply-page .container { padding: 6px 8px 24px; }
+.ask-strip { display: flex; gap: 14px; align-items: center; padding: 12px 18px 12px 12px; color: var(--ink); text-decoration: none; background: var(--surface); border-radius: var(--r-card); }
+.ask-strip img { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: var(--r-media); }
 .ask-strip-words { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
-.ask-strip-title { font: 700 1.25rem/1.2 var(--sans); letter-spacing: -0.01em; overflow-wrap: anywhere; }
-.ask-strip-meta { font-size: 0.875rem; color: var(--on-field-muted); overflow-wrap: anywhere; }
-.ask-strip .amounts { margin-top: 4px; font-size: 0.875rem; }
-.ask-strip .amounts strong { font-size: 1.125rem; }
-.ask-strip .meter { height: 3px; background: var(--field-track); }
+.ask-strip-title { font: 700 1.125rem/1.2 var(--sans); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.ask-strip-meta { font-size: 0.875rem; color: var(--muted); overflow-wrap: anywhere; }
+.ask-strip .amounts { margin-top: 2px; font-size: 0.875rem; }
+.ask-strip .amounts strong { font-size: 1.0625rem; }
+.ask-strip .meter { height: 3px; }
 .ask-strip:focus-visible { outline-color: #ffffff; outline-offset: 3px; }
+.reply-page .group, .reply-page .chat { margin-top: 6px; }
 .chat { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding: 18px 16px; background: var(--surface); border-radius: var(--r-panel) var(--r-panel) var(--r-panel) var(--r-tail); }
 .chat-title { margin: 0; font: 700 1.375rem/1.2 var(--sans); text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
 .chat-preview { margin: 0; font-size: 0.875rem; color: var(--muted); }
@@ -829,13 +805,12 @@ body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-ins
 .legal-note { color: var(--muted); font-size: 0.875rem; }
 .site-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; padding: 22px 16px 26px; font-size: 0.875rem; }
 .site-footer a { color: var(--muted); }
-.stage-page .site-footer { padding-top: 18px; }
 
 @media (forced-colors: active) {
   .meter { border: 1px solid CanvasText; }
   .meter i { background: CanvasText; forced-color-adjust: none; }
-  .deck-ticket, .post-hero, .group, .rewards, .flash, .notice, .rail-btn .icon, .poster-card, .post > .post-body, .join-card, .home-door,
-  .how-other, .how-ask, .chat, .ask-strip, .deck-side, .nav-main a, .nav-post a, .nav-user, .sheet-close, .sheet-chat, .chip-fab { border: 1px solid CanvasText; }
+  .post-card, .group, .rewards, .flash, .notice, .chat, .ask-strip, .join-card, .home-door, .how-other, .how-ask, .menu-panel,
+  .nav-main a, .nav-post a, .nav-user, .back-pill, .icon-btn, .avatar { border: 1px solid CanvasText; }
   .chip::before { forced-color-adjust: none; }
   /* The section you're in keeps a visible mark when the system paints its own colors. */
   .topbar > nav a[aria-current="page"]::before, .tabs a[aria-current="page"]::before { forced-color-adjust: none; background: Highlight; }
@@ -843,90 +818,34 @@ body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-ins
 }
 
 @media (max-width: 380px) {
-  .card-body { padding-right: 76px; }
   .tabs { gap: 4px; }
+  .post-card { padding-inline: 12px; }
 }
 
-/* Website: the nav moves up into the bar, and the stage stands beside the Chip in panel. */
+/* On a monitor (#322): the same column, centred, with the section circles as a dock down its left side and "+"
+   at the dock's foot; the title and your tools stay at the top of the column. */
 @media (min-width: 960px) {
-  :root { --bar-h: 60px; --nav-h: 0px; }
-  body { padding-bottom: 0; }
-  /* On a monitor the nav is one row of labeled pills in the black bar; the current one is the green pill. */
-  .topbar { justify-content: space-between; padding: 0 max(24px, calc((100% - 1120px) / 2)); }
-  .topbar > nav { position: static; height: auto; margin-left: auto; padding: 0; gap: 4px; background: none; }
-  .nav-main, .nav-post, .nav-you { display: contents; }
-  .nav-main a, .nav-post a, .nav-user, .nav-you > a:not(.btn, .nav-user) {
-    display: flex; flex: none; align-items: center; gap: 8px; width: auto; height: auto; min-height: 44px; padding: 8px 14px;
-    font-size: 0.9375rem; font-weight: 600; background: none; border-radius: var(--pill);
+  :root { --bar-h: 64px; --nav-h: 0px; --column: 616px; }
+  body { padding-bottom: 32px; }
+  body:has(.action-bar) { padding-bottom: 120px; }
+  .container { max-width: var(--column); padding: 28px 16px; }
+  .feed-page .container, .post-page .container { padding: 8px 8px 24px; }
+  .topbar { max-width: var(--column); margin: 0 auto; padding: 0 8px; }
+  .detail .topbar { padding: 0 8px; }
+  .topbar > nav {
+    inset: 0 auto 0 max(16px, calc(50% - var(--column) / 2 - 96px));
+    flex-direction: column;
+    justify-content: space-between;
+    width: 64px;
+    padding: 20px 8px 28px;
   }
-  .nav-main a:hover, .nav-post a:hover, .nav-user:hover, .nav-you > a:not(.btn, .nav-user):hover { background: var(--fill); }
-  .nav-main .nav-label, .nav-post .nav-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-  .topbar > nav a[aria-current="page"]::before { border-radius: var(--pill); outline: none; }
-  .topbar > nav .icon { width: 20px; height: 20px; }
-  .nav-user .icon, .nav-you > a:not(.btn, .nav-user) .icon { display: block; }
-  .nav-user .nav-label { max-width: 14ch; font-size: inherit; }
-  .nav-user .nav-label::first-letter { font: inherit; text-transform: none; }
-  .topbar .topbar-signup { margin-left: 8px; }
-  .badge { position: static; margin-left: -2px; }
-  .container { padding: 28px 16px; }
-  /* The feed card takes the post page's shape: the ask on the left, Chip in on the right, arrows outside. */
-  .feed { max-width: 1240px; margin: 0 auto; padding: 20px 24px 8px; }
-  .deck-layout {
-    display: grid;
-    grid-template-columns: 88px minmax(0, 660px) 400px 88px;
-    grid-template-areas: "tabs tabs tabs tabs" "back stage side next" ". count count .";
-    justify-content: center;
-    align-items: center;
-    row-gap: 16px;
-  }
-  .deck-layout > .tabs { position: static; grid-area: tabs; padding: 0; }
-  .stage { grid-area: stage; height: min(620px, calc(100dvh - var(--bar-h) - 170px)); min-height: 460px; border-radius: var(--r-bubble) 0 0 var(--r-bubble); }
-  .deck-layout:not(:has(.deck-side)) .stage { grid-column: stage / side; border-radius: var(--r-bubble) var(--r-bubble) var(--r-tail) var(--r-bubble); }
-  /* contain: size keeps a tall Chip in panel from stretching the row; it scrolls inside the card's height. */
-  .deck-side { grid-area: side; align-self: stretch; contain: size; display: flex; flex-direction: column; overflow-y: auto; padding: 28px; background: var(--surface); border-radius: 0 var(--r-bubble) var(--r-tail) 0; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
-  .deck .deck-ticket { inset: 0; border-radius: 0; }
-  .deck .card-title a:focus-visible::after { border-radius: calc(var(--r-bubble) - 6px) 0 0 calc(var(--r-bubble) - 6px); }
-  .deck-layout:not(:has(.deck-side)) .card-title a:focus-visible::after { border-radius: calc(var(--r-bubble) - 6px) calc(var(--r-bubble) - 6px) 0 calc(var(--r-bubble) - 6px); }
-  /* While more of the panel waits below, its foot fades into its own white (#306). */
-  .deck-side::after { content: ""; position: sticky; bottom: 0; flex: none; height: 48px; margin: -20px -28px -28px; background: linear-gradient(to bottom, transparent, var(--surface)); pointer-events: none; }
-  .deck-side .group, .post .post-side > .group { padding: 0; background: none; border-radius: 0; }
-  .deck-side .group { margin: 0; }
-  .card-body { padding: 32px; }
-  .card-title { margin-block: auto 0; }
-  .rail { display: contents; background: none; }
-  .deck-back { grid-area: back; justify-self: start; }
-  .deck-next { grid-area: next; justify-self: end; }
-  .rail-btn { font-size: 0.8125rem; color: var(--muted); }
-  .rail-btn:hover { color: var(--ink); }
-  .rail-btn .icon { width: 60px; height: 60px; padding: 17px; color: var(--ink); border: 1.5px solid var(--edge); }
-  .rail-btn:hover .icon { color: var(--bg); background: var(--ink); }
-  .deck-count { grid-area: count; justify-self: center; font-size: 0.8125rem; color: var(--muted); }
-  .show-less { grid-area: next; align-self: end; justify-self: end; }
-  .show-less-btn::after { font-size: 0.8125rem; }
-  /* Under the card itself: the ask and its Chip in panel, between the two 88px rail gutters. */
-  .show-less-note { width: calc(100% - 176px); max-width: 1060px; margin: 16px auto 0; border-radius: var(--radius); }
-  .deck-next { gap: 4px; }
-  .deck-next .icon { color: var(--ink); background: none; }
-  .deck-next + .deck-count { margin-top: 0; font-weight: 700; color: var(--muted); }
-  .deck-hint { display: inline; font-weight: 400; }
-  .stage-page .container-wide:not(:has(> .feed)) { max-width: 1120px; margin: 0 auto; padding: 28px 24px; }
-  .post-hero { margin: 0; padding: 36px 32px 28px; }
-  .post-hero:not(.has-photo) { padding-top: 84px; }
-  .post-hero h1 { font-size: 2.75rem; }
-  .post-hero.has-photo { min-height: min(calc(100svh - var(--bar-h) - 56px - 88px), 760px); margin: 0; border-radius: var(--r-bubble) var(--r-bubble) var(--r-tail) var(--r-bubble); }
-  .container-wide > .post:first-child > .post-hero.has-photo { margin-top: 0; }
-  .hero-photo { width: calc(100% + 64px); margin: 0 -32px 4px; }
-  .post:has(> .post-side > .group) { display: grid; grid-template-columns: minmax(0, 1fr) 400px; column-gap: 28px; align-items: start; }
-  .post:has(> .post-side > .group) > :not(.post-side) { grid-column: 1; }
-  .post > .post-side:has(> .group) { grid-column: 2; grid-row: 1 / span 6; }
-  .post-photos img { aspect-ratio: 4 / 3; }
-  .sheet-actions { right: max(24px, calc((100vw - 1120px) / 2 + 24px)); bottom: 24px; }
-  .reply-page .container-wide:not(:has(> .feed)) { max-width: 640px; }
-  .post .post-side > .group:first-child { margin-top: 0; }
-  .post-body { margin-inline: 4px; }
-}
-@media (max-width: 959px) {
-  .deck-side { display: none; }
+  .nav-main { flex-direction: column; gap: 10px; }
+  .nav-you { top: 10px; right: max(16px, calc(50% - var(--column) / 2 + 8px)); }
+  .action-bar { padding-bottom: 28px; }
+  .menu-panel { animation-duration: 160ms; }
+  .post-card { padding: 18px 20px 16px; }
+  .post-detail { padding: 22px 24px 24px; }
+  .post-detail .post-title { font-size: 2.5rem; }
 }
 
 /* Home (#120): two doors. Each opens its own story, one step per page, and the door you take becomes the screen. */
@@ -1221,45 +1140,33 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
   .join-back { position: relative; bottom: auto; }
 }
 
-/* The bars hold still through every page change; the page under them is what moves (#248). */
+/* The circles, the bar and the action bar hold still through every page change; the content is what moves (#248). */
 @media (prefers-reduced-motion: no-preference) {
   .topbar { view-transition-name: topbar; }
   .topbar > nav { view-transition-name: tabbar; }
+  .action-bar { view-transition-name: actionbar; }
   /* Your circle sits outside the foot band on a phone, so it holds still on its own. */
   @media (max-width: 959px) { .nav-you { view-transition-name: navyou; } }
-  ::view-transition-group(topbar), ::view-transition-group(tabbar), ::view-transition-group(navyou) { z-index: 3; animation: none; }
-  ::view-transition-old(topbar), ::view-transition-old(tabbar), ::view-transition-old(navyou) { display: none; }
-  ::view-transition-new(topbar), ::view-transition-new(tabbar), ::view-transition-new(navyou) { animation: none; }
-  /* A post is a sheet on the feed: it slides up over the feed, and back down off it, faster. */
+  ::view-transition-group(topbar), ::view-transition-group(tabbar), ::view-transition-group(navyou), ::view-transition-group(actionbar) { z-index: 3; animation: none; }
+  ::view-transition-old(topbar), ::view-transition-old(tabbar), ::view-transition-old(navyou), ::view-transition-old(actionbar) { display: none; }
+  ::view-transition-new(topbar), ::view-transition-new(tabbar), ::view-transition-new(navyou), ::view-transition-new(actionbar) { animation: none; }
+  /* A card grows into its post, and Back shrinks it home: nav.js names the pair for that one move. */
+  ::view-transition-group(*) { z-index: 2; animation-duration: 260ms; animation-timing-function: var(--ease-out); }
+  ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 200ms; }
+  /* Chip in and Chat are sheets over the post: they slide up over it, and back down off it, faster. */
   html:active-view-transition-type(sheet-open)::view-transition-new(root) { animation: sheet-in 320ms var(--ease-out) both; }
   html:active-view-transition-type(sheet-close)::view-transition-old(root) { z-index: 1; animation: sheet-out 240ms cubic-bezier(0.4, 0, 1, 1) both; }
 }
 @keyframes sheet-in { from { transform: translateY(100%); } }
 @keyframes sheet-out { to { transform: translateY(100%); } }
 
-/* The post sheet's controls (#252): See more on the card opens it, Close at its top puts it back. */
-.ticket-more { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; margin: 4px 0 -12px; font-size: 0.875rem; font-weight: 700; color: var(--on-field); text-decoration: none; transition: transform var(--fast) var(--ease-out); }
-.ticket-more .icon { width: 20px; height: 20px; }
-.ticket-more:hover { text-decoration: underline; }
-.ticket-more:focus-visible { outline-color: var(--on-field); }
-/* Close sits in the hero's top corner and scrolls away with it (#295, owner): it never floats over text. On a
-   photo it sits on the photo; without one the hero opens with room for it above the title. */
-.sheet-top { position: absolute; top: 0; right: 0; left: 0; z-index: 5; height: 0; }
-.post-hero:not(.has-photo) { padding-top: 76px; }
-.sheet-close { position: absolute; top: 14px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 50%; transition: background-color var(--fast) ease-out, color var(--fast) ease-out, border-color var(--fast) ease-out, transform var(--fast) var(--ease-out); }
-.sheet-close .icon { width: 20px; height: 20px; }
-.sheet-close:hover { color: var(--on-shell); background: var(--press); border-color: var(--press); }
-
-/* Every press answers at once (#314): discs and glyphs give to 92%, pills and links to 98%, on the compositor. */
-.sheet-close:active { transform: scale(0.92); }
-.ticket-more:active, .tabs a:active { transform: scale(0.98); }
-.rail-btn:active .icon { transform: scale(0.92); }
+/* Every press answers at once (#314): circles give to 92%, pills to 98%, on the compositor. */
+.back-pill:active, .menu-item:active, .tabs a:active { transform: scale(0.98); }
 .topbar > nav a .icon { transition: transform var(--fast) var(--ease-out); }
 .topbar > nav a:active .icon { transform: scale(0.92); }
 /* With reduced motion, presses still change color but nothing scales. */
 @media (prefers-reduced-motion: reduce) {
-  .btn:active, .sheet-close:active, .sheet-chat:active, .chip-fab:active, .ticket-more:active, .tabs a:active,
-  .rail-btn:active .icon, .topbar > nav a:active .icon, .q-round:active,
+  .btn:active, .back-pill:active, .menu-item:active, .icon-btn:active, .tabs a:active, .topbar > nav a:active .icon, .q-round:active,
   .q-pills .choice:active, .q-options .choice:active, .q-photo-box:active { transform: none !important; }
 }
 

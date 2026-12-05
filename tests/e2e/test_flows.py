@@ -7,7 +7,7 @@ the flow breaks or if any check finds something.
 import re
 
 import pytest
-from playwright.sync_api import Route, expect
+from playwright.sync_api import expect
 from sqlalchemy import select
 
 from app.extensions import db
@@ -161,8 +161,8 @@ def test_chip_in_with_an_app(ui: Ui, live_server: LiveServer) -> None:
     ui.goto(f"/posts/{post_id}")
     page = ui.page
     ui.check("post")
-    # Chip in is its own page behind the round gift button (#295).
-    page.click(".chip-fab")
+    # Chip in is the action bar's one filled pill, and opens as a sheet over the post (#322).
+    page.click(".action-bar .action-primary")
     page.wait_for_url(re.compile(r"/posts/\d+/chip-in$"))
     # Stripe is off in e2e, so the pay-app path is the one shown.
     expect(page.locator("form.chip-in")).to_be_visible()
@@ -187,7 +187,7 @@ def test_chip_in_logged_out(ui: Ui, live_server: LiveServer) -> None:
 def test_chat_mock(ui: Ui, live_server: LiveServer) -> None:
     ui.login(live_server.make_user("chatter"))
     ui.goto(f"/posts/{open_post_by_someone_else(live_server)}")
-    ui.page.click(".sheet-chat")
+    ui.page.click(".action-bar .action-chat")
     ui.page.wait_for_url(re.compile(r"/posts/\d+/chat$"))
     expect(ui.page.locator(".chat-compose textarea")).to_be_disabled()
     ui.check("chat")
@@ -233,48 +233,88 @@ def test_arrival_respects_reduced_motion(make_ui: UiFactory) -> None:
     assert_clean(ui)
 
 
-def drag(ui: Ui, dx: float, dy: float) -> None:
-    box = ui.page.locator(".deck > .deck-ticket").bounding_box()
-    assert box is not None
-    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
-    mouse = ui.page.mouse
-    mouse.move(x, y)
-    mouse.down()
-    mouse.move(x + dx, y + dy, steps=12)
-    mouse.up()
+def open_card(ui: Ui, index: int) -> str:
+    """Open the feed card at index (0 is the follow-through pick); returns its post path."""
+    link = ui.page.locator(".post-card .post-title a").nth(index)
+    href = link.get_attribute("href")
+    assert href
+    link.click()
+    ui.page.wait_for_url(re.compile(re.escape(href) + "$"))
+    return href
 
 
-def test_swipe_up_opens_the_post(ui: Ui, live_server: LiveServer) -> None:
-    ui.login(live_server.make_user("swiper"))
+def test_feed_scrolls_and_back_keeps_your_place(ui: Ui, live_server: LiveServer) -> None:
+    ui.login(live_server.make_user("scroller"))
     ui.goto("/feed")
-    drag(ui, 0, -200)
-    ui.page.wait_for_url(re.compile(r"/posts/\d+$"))
-    expect(ui.page.locator(".post-hero")).to_be_attached()
+    ui.check("feed")
+    ui.page.mouse.wheel(0, 1200)
+    ui.page.wait_for_function("() => scrollY > 600")
+    before = ui.page.evaluate("scrollY")
+    seen = ui.page.evaluate(
+        "() => [...document.querySelectorAll('.post-card')]"
+        ".findIndex(card => card.getBoundingClientRect().top > 80)"
+    )
+    open_card(ui, seen)
+    ui.check("post")
+    expect(ui.page.locator(".back-pill")).to_contain_text("Feed")
+    ui.page.locator(".back-pill").click()
+    ui.page.wait_for_url(re.compile(r"/feed$"))
+    ui.page.wait_for_function(f"() => Math.abs(scrollY - {before}) < 4")
+    assert_clean(ui)
 
 
-def test_swipe_down_shows_less_of_that_kind(ui: Ui, live_server: LiveServer) -> None:
+def test_show_less_folds_the_card_in_place(ui: Ui, live_server: LiveServer) -> None:
     ui.login(live_server.make_user("lesser"))
-    # The first ticket is the follow-through pick, which always stays first, so it has no
-    # Show less (#119 review); the second one does.
-    ui.goto("/feed?n=2")
-    category = ui.page.locator("form.show-less").get_attribute("data-category")
-    drag(ui, 0, 200)
-    ui.page.wait_for_url(re.compile(rf"undo={category}"))
-    expect(ui.page.locator(".show-less-note")).to_be_visible()
-    ui.check("show-less")
-
-
-def test_small_lift_and_sideways_swipe_still_work(ui: Ui, live_server: LiveServer) -> None:
-    ui.login(live_server.make_user("swiper"))
     ui.goto("/feed")
-    drag(ui, 0, -30)
+    # The first card is the follow-through pick, which always stays first, so it has no Show less.
+    card = ui.page.locator(".post-card").nth(1)
+    category = card.get_attribute("data-category")
+    card.locator(".menu-button").click()
+    expect(card.locator(".menu-panel")).to_be_visible()
+    ui.check("card-menu")
+    card.locator("form[action*='/feed/less/'] button").click()
+    note = ui.page.locator(".feed-note")
+    expect(note).to_be_visible()
+    expect(ui.page.locator(f".post-card[data-category='{category}']:visible")).to_have_count(0)
+    assert ui.path() == "/feed"  # in place, no reload
+    ui.check("show-less")
+    note.get_by_role("button", name="Undo").click()
+    expect(note).to_have_count(0)
+    expect(card).to_be_visible()
+
+
+def test_the_photo_viewer_closes_with_back(ui: Ui, live_server: LiveServer) -> None:
+    ui.login(live_server.make_user("looker"))
+    ui.goto("/feed")
+    tile = ui.page.locator(".post-card .photo-tile").first
+    tile.click()
+    viewer = ui.page.locator("dialog.viewer")
+    expect(viewer).to_be_visible()
+    ui.check("viewer", focus=False)
+    ui.page.go_back()
+    expect(viewer).to_be_hidden()
     assert ui.path() == "/feed"
-    drag(ui, -260, 0)
-    ui.page.wait_for_url(re.compile(r"/feed\?n=2"))
 
 
 @pytest.mark.parametrize("size", ["mobile"])
-def test_bars_stay_put_and_only_long_pages_scroll(ui: Ui, live_server: LiveServer) -> None:
+def test_chip_in_and_chat_are_sheets_over_the_post(ui: Ui, live_server: LiveServer) -> None:
+    ui.login(live_server.make_user("stacker"))
+    ui.goto("/feed")
+    post = open_card(ui, 1)
+    ui.page.click(".action-bar .action-primary")
+    ui.page.wait_for_url(re.compile(r"/chip-in$"))
+    ui.page.evaluate(PULL_DOWN)
+    ui.page.wait_for_url(re.compile(re.escape(post) + "$"))  # pulled down to the post, not the feed
+    ui.page.click(".action-bar .action-chat")
+    ui.page.wait_for_url(re.compile(r"/chat$"))
+    ui.page.locator(".sheet-close").click()
+    ui.page.wait_for_url(re.compile(re.escape(post) + "$"))
+    ui.page.locator(".back-pill").click()
+    ui.page.wait_for_url(re.compile(r"/feed$"))  # and the post goes back to the feed
+
+
+@pytest.mark.parametrize("size", ["mobile"])
+def test_the_front_door_holds_still_and_the_feed_scrolls(ui: Ui, live_server: LiveServer) -> None:
     overflow = "() => document.body.scrollHeight - document.body.clientHeight"
     # Still pages fit and are locked: a drag never pans or bounces them, a pinch still zooms.
     locked = "() => ['overflowY', 'touchAction'].map(k => getComputedStyle(document.body)[k])"
@@ -282,23 +322,15 @@ def test_bars_stay_put_and_only_long_pages_scroll(ui: Ui, live_server: LiveServe
         ui.goto(path)
         assert ui.page.evaluate(overflow) <= 1, path
         assert ui.page.evaluate(locked) == ["hidden", "pinch-zoom"], path
+    # The feed scrolls the document itself, so Back can find your place (#322); the bar stays put.
     ui.login(live_server.make_user("still"))
     ui.goto("/feed")
-    assert ui.page.evaluate(overflow) <= 1
-    assert ui.page.evaluate(locked) == ["hidden", "pinch-zoom"]
-    # A flash on the feed squeezes the stage instead of pushing it under the tabs.
-    ui.goto("/profile")
-    ui.submit("form[action='/logout'] button[type=submit]")
-    expect(ui.page.locator(".flash")).to_be_visible()
-    stage_bottom = "document.querySelector('.stage').getBoundingClientRect().bottom"
-    nav_top = "document.querySelector('.topbar > nav').getBoundingClientRect().top"
-    assert ui.page.evaluate(f"{stage_bottom} <= {nav_top} + 1")
-    ui.goto("/terms")
-    assert ui.page.evaluate(overflow) > 0
-    ui.page.mouse.wheel(0, 5000)
-    ui.page.wait_for_function("() => document.body.scrollTop > 0")
+    ui.page.mouse.wheel(0, 1500)
+    ui.page.wait_for_function("() => scrollY > 0")
     bar_top = "document.querySelector('.topbar').getBoundingClientRect().top"
-    assert ui.page.evaluate(f"[scrollY, {bar_top}]") == [0, 0]
+    assert ui.page.evaluate(bar_top) == 0
+    circles = "document.querySelector('.topbar > nav').getBoundingClientRect().bottom"
+    assert ui.page.evaluate(f"Math.abs({circles} - innerHeight) <= 1")
 
 
 def test_current_pill_slides_from_the_last_tab(ui: Ui, live_server: LiveServer) -> None:
@@ -306,20 +338,15 @@ def test_current_pill_slides_from_the_last_tab(ui: Ui, live_server: LiveServer) 
         "window.slides = []; const animate = Element.prototype.animate;"
         "Element.prototype.animate = function (frames, options) {"
         " if (options?.pseudoElement === '::before')"
-        "  window.slides.push([this.textContent.trim(), frames[0].left]);"
+        "  window.slides.push([this.textContent.trim(), frames[0].left, frames[0].top]);"
         " return animate.call(this, frames, options); };"
     )
     ui.login(live_server.make_user("slider"))
     ui.goto("/feed")
-    ui.page.get_by_role("link", name="Needs", exact=True).click()
-    ui.page.wait_for_url(re.compile(r"/feed\?kind=need"))
-    ui.page.wait_for_function("() => window.slides.length > 0")
-    label, start = ui.page.evaluate("window.slides[0]")
-    assert label == "Needs"
-    assert float(start.removesuffix("px")) < 0  # it starts back over All, to the left
     ui.page.get_by_role("link", name="Leaders").click()
     ui.page.wait_for_url(re.compile(r"/leaders"))
     ui.page.wait_for_function("() => window.slides.length > 0")
+    # The green circle slides over from Feed, the section you left.
     assert ui.page.evaluate("window.slides[0][0]") == "Leaders"
 
 
@@ -336,9 +363,6 @@ def test_to_confirm_badge_floats_on_the_you_tab(ui: Ui) -> None:
     you = ui.page.locator(".nav-user")
     expect(you.locator(".badge")).to_be_visible()
     assert you.locator(".badge").evaluate("el => getComputedStyle(el).position") == "absolute"
-    label = you.locator(".nav-label").bounding_box()
-    nav = ui.page.locator(".topbar > nav").bounding_box()
-    assert label and nav and label["y"] + label["height"] <= nav["y"] + nav["height"]
 
 
 PULL_DOWN = """() => {
@@ -350,71 +374,6 @@ PULL_DOWN = """() => {
   fire("touchmove", 420);
   fire("touchend", 420);
 }"""
-
-
-@pytest.mark.parametrize("size", ["mobile"])
-def test_post_is_a_sheet_on_the_feed(ui: Ui, live_server: LiveServer) -> None:
-    ui.login(live_server.make_user("sheet"))
-    ui.goto("/feed")
-    drag(ui, 0, -200)
-    ui.page.wait_for_url(re.compile(r"/posts/\d+$"))
-    post = ui.path()
-    feed_tab = ui.page.locator('.topbar > nav a[href="/feed"]')
-    expect(feed_tab).to_have_attribute("aria-current", "page")  # the post is still home
-    ui.page.get_by_role("link", name="Leaders").click()
-    ui.page.wait_for_url(re.compile(r"/leaders"))
-    feed_tab.click()
-    ui.page.wait_for_url(re.compile(re.escape(post) + "$"))  # Feed brings you back to that post
-    ui.page.evaluate(PULL_DOWN)
-    ui.page.wait_for_url(re.compile(r"/feed"))
-
-
-def test_see_more_opens_the_sheet_and_close_puts_it_back(ui: Ui, live_server: LiveServer) -> None:
-    ui.login(live_server.make_user("closer"))
-    ui.goto("/feed?n=2")
-    ui.page.locator(".deck > .deck-ticket .ticket-more").click()
-    ui.page.wait_for_url(re.compile(r"/posts/\d+$"))
-    ui.check("sheet")
-    ui.page.locator(".sheet-close").click()
-    ui.page.wait_for_url(re.compile(r"/feed\?n=2$"))  # the same ticket, not the top of the feed
-
-
-@pytest.mark.parametrize("size", ["mobile"])
-def test_chip_in_and_chat_are_sheets_over_the_post(ui: Ui, live_server: LiveServer) -> None:
-    ui.login(live_server.make_user("stacker"))
-    ui.goto("/feed?n=2")
-    ui.page.locator(".deck > .deck-ticket .ticket-more").click()
-    ui.page.wait_for_url(re.compile(r"/posts/\d+$"))
-    post = ui.path()
-    ui.page.click(".chip-fab")
-    ui.page.wait_for_url(re.compile(r"/chip-in$"))
-    ui.page.evaluate(PULL_DOWN)
-    ui.page.wait_for_url(re.compile(re.escape(post) + "$"))  # pulled down to the post, not the feed
-    ui.page.click(".sheet-chat")
-    ui.page.wait_for_url(re.compile(r"/chat$"))
-    ui.page.locator(".reply-top .sheet-close").click()
-    ui.page.wait_for_url(re.compile(re.escape(post) + "$"))
-    ui.page.locator(".sheet-close").click()
-    ui.page.wait_for_url(
-        re.compile(r"/feed\?n=2$")
-    )  # and the post still goes back to the same ticket
-
-
-def test_a_lone_ticket_still_swipes_down(make_ui: UiFactory, live_server: LiveServer) -> None:
-    # The service worker would answer the feed before the route could strip its neighbors.
-    ui = make_ui(service_workers="block")
-
-    def without_neighbors(route: Route) -> None:
-        html = route.fetch().text()
-        html = re.sub(r'<a class="rail-btn deck-(back|next)".*?</a>', "", html)
-        route.fulfill(body=html, content_type="text/html")
-
-    ui.page.route(re.compile(r"/feed(\?.*)?$"), without_neighbors)
-    ui.login(live_server.make_user("lone"))
-    ui.goto("/feed?n=2")  # not the follow-through pick, which has no Show less (#255)
-    expect(ui.page.locator(".deck-next, .deck-back")).to_have_count(0)
-    drag(ui, 0, 200)
-    ui.page.wait_for_url(re.compile(r"undo="))
 
 
 def test_block_asks_first_then_blocks(ui: Ui, live_server: LiveServer) -> None:

@@ -55,7 +55,8 @@ def test_owner_sees_inline_delete_confirm(client: FlaskClient, poster: User) -> 
     post = add_post(poster)
     login_as(client, poster)
     page = client.get(f"/posts/{post.id}").get_data(as_text=True)
-    assert f'href="/posts/{post.id}?delete=1#delete">Delete post</a>' in page
+    assert f'href="/posts/{post.id}?delete=1#delete"><svg' in page
+    assert "Delete post</a>" in page
     assert "Yes, delete" not in page
     page = client.get(f"/posts/{post.id}?delete=1").get_data(as_text=True)
     assert "Delete this post?</strong> It's removed for good." in page

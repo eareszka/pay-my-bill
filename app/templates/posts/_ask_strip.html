@@ -1,6 +1,7 @@
-{# The ask in brief at the top of Chip in and chat (#295): it speaks from the right, as on the feed. #}
-<a class="ask-strip post-{{ post.kind.value }}" href="{{ url_for('posts.show', post_id=post.id) }}">
-  {% if post.photo_key %}<img src="{{ photo_url(post.photo_key) }}" alt="" width="64" height="80">{% endif %}
+{# The ask in brief at the top of Chip in and Chat: the card you came from, folded small, leading back to it. #}
+{% from "_ui.html" import avatar %}
+<a class="ask-strip" href="{{ url_for('posts.show', post_id=post.id) }}">
+  {% if post.photo_key %}<img src="{{ photo_url(post.photo_key) }}" alt="" width="64" height="64">{% else %}{{ avatar(post.user, "lg") }}{% endif %}
   <span class="ask-strip-words">
     <strong class="ask-strip-title">{{ post.title }}</strong>
     <span class="ask-strip-meta">{{ post.user.username }}{% if post.user.region %} · {{ post.user.region }}{% endif %}</span>

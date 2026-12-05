@@ -1,0 +1,47 @@
+{# One post as a card (#322): who and where, the ask, its photos, how far along, and what you can do.
+   The whole card opens the post; the name opens the person, a photo opens the viewer. Needs: post,
+   and optionally top (the earned first card, ADR 0013), eager (load its photo first) and less. #}
+{% from "_ui.html" import avatar, byline, menu, menu_link, menu_form, photo_grid %}
+{% from "posts/_progress.html" import meter %}
+{% set mine = current_user.is_authenticated and current_user.id == post.user_id %}
+{% set post_url = url_for('posts.show', post_id=post.id) %}
+<article class="post-card" id="post-{{ post.id }}" data-post="{{ post.id }}" data-category="{{ post.category.value }}"{% if cursor %} data-cursor="{{ cursor(post) }}"{% endif %} aria-labelledby="post-{{ post.id }}-title">
+  <header class="post-head">
+    {% if post.user.is_deleted %}
+      <span class="who">{{ avatar(post.user) }}<span class="who-words"><span class="who-name">Deleted account</span>{{ byline(post) }}</span></span>
+    {% else %}
+      <a class="who" href="{{ url_for('profile.show', username=post.user.username) }}">{{ avatar(post.user) }}<span class="who-words"><span class="who-name">{{ post.user.username }}</span>{{ byline(post) }}</span></a>
+    {% endif %}
+    {% call menu("More for " ~ post.title) %}
+      {% if mine %}
+        {% if post.can_edit %}{{ menu_link(url_for('posts.edit', post_id=post.id), "pencil", "Edit post") }}{% endif %}
+        {% if post.owes_update %}{{ menu_link(post_url ~ "#update", "update", "Post update") }}{% endif %}
+        {% if post.is_open %}{{ menu_link(url_for('posts.show', post_id=post.id, close=1) ~ "#delete", "lock", "Close post") }}{% endif %}
+        {{ menu_link(url_for('posts.show', post_id=post.id, delete=1) ~ "#delete", "trash", "Delete post") }}
+      {% else %}
+        {% if less is defined and not top and post.category not in less %}
+          {{ menu_form(url_for('main.less', category=post.category.value), "less", "Show less " ~ post.category.label, {"next": url_for('main.index', kind=kind, undo=post.category.value)}) }}
+        {% endif %}
+        {{ menu_link(url_for('reports.post', post_id=post.id), "flag", "Report this post") }}
+        {% if current_user.is_authenticated and not post.user.is_deleted %}
+          {% with name = post.user.username, in_menu = true %}{% include "profile/_block.html" %}{% endwith %}
+        {% endif %}
+      {% endif %}
+    {% endcall %}
+  </header>
+  <h2 class="post-title" id="post-{{ post.id }}-title"><a href="{{ post_url }}" data-open><span class="sr-only">{{ post.kind.value | capitalize }}: </span>{{ post.title }}</a></h2>
+  <p class="post-story">{{ post.body | truncate(320) }}</p>
+  {% if post.photo_key %}{{ photo_grid(post, [post.photo_key] + post.more_photo_keys, eager=eager, lead=lead) }}{% endif %}
+  <div class="post-progress">
+    <p class="amounts"><strong>{{ post.raised_cents | cents }}</strong> of {{ post.goal_cents | cents }}</p>
+    {{ meter(post.progress_percent) }}
+  </div>
+  <footer class="post-foot">
+    {% if mine %}
+      <a class="btn btn-secondary" href="{{ post_url }}">Your post</a>
+    {% elif not post.user.is_deleted %}
+      <a class="btn chip-in-pill" href="{{ url_for('posts.chip_in', post_id=post.id) }}"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>Chip in<span class="sr-only"> to {{ post.user.username }}</span></a>
+      <a class="icon-btn" href="{{ url_for('posts.chat', post_id=post.id) }}" aria-label="Chat with {{ post.user.username }}"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></a>
+    {% endif %}
+  </footer>
+</article>
