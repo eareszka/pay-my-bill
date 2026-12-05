@@ -1,13 +1,11 @@
 // Offline fallback only (#185). Pages and data always come from the network, so
 // nobody sees a stale ask or gift; the cache just covers having no connection.
-const CACHE = "pmb-offline-v1";
+const CACHE = "pmb-offline-v2";
 const OFFLINE = "/offline";
 const PRECACHE = [
   OFFLINE,
   "/static/css/app.css",
   "/static/fonts/league-gothic-400.woff2",
-  "/static/fonts/public-sans-400.woff2",
-  "/static/fonts/public-sans-700.woff2",
 ];
 
 self.addEventListener("install", (event) => {

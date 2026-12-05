@@ -1,57 +1,96 @@
-/* The display face waits for itself (#297): a headline painted in the fallback, then swapped, reads as a flicker. It is preloaded, so the wait is short. */
+/* The wordmark waits for its face (#297): a brand painted in the fallback, then swapped, reads as a flicker. */
 @font-face { font-family: "League Gothic"; src: url("../fonts/league-gothic-400.woff2") format("woff2"); font-weight: 400; font-display: block; }
-@font-face { font-family: "Public Sans"; src: url("../fonts/public-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Public Sans"; src: url("../fonts/public-sans-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
-/* The Tip Jar (#200): a pale jar-glass ground, a soft dollar-green shell, and two light green fields with dark ink.
-   Always light, whatever the system setting (owner, 2026-11-14). */
+/* Orb system, Yearnly brand (owner, 2026-12-05, #320): a black stage, content in white cards, the platform's own
+   sans, round buttons, and Yearnly green as the one accent. The ground is dark; white surfaces take the light
+   values below, so the same names read correctly on either. */
 :root {
-  --display: "League Gothic", "Arial Narrow", sans-serif;
-  --sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --shell: #3a7558;
-  --shell-deep: #2f6249;
-  --on-shell: #ffffff;
-  --on-shell-muted: #e8f2eb;
-  --on-shell-hover: #e2eee6;
-  --need: #8fcfc0;
-  --want: #b9dcc3;
-  --deep: #16261d;
-  /* Chip in and other filled marks on a field: a deep green, never black (#200 finish review). */
-  --press: #2f6249;
-  --on-field: #16261d;
-  --on-field-muted: #2f4a3a;
-  --field-track: rgb(22 38 29 / 0.2);
-  --bg: #f4f6f0;
+  --display: "League Gothic", "Arial Narrow", sans-serif; /* The wordmark only. */
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --accent: #3a7558;
+  --accent-hover: #2f6249;
+  --on-accent: #ffffff;
+  /* Small green words on black need a lighter green to read (9.3:1); on a card the brand green itself does. */
+  --accent-ink: #5fbf8c;
+  --bg: #000000;
   --surface: #ffffff;
-  --ink: #16261d;
-  --muted: #4d5c52;
-  --line: #dbe2d8;
-  --edge: #7e8e82;
-  --action-bg: #3a7558;
-  --action-fg: #ffffff;
-  --action-hover: #2f6249;
-  --good: #12784a;
-  --good-tint: #dcf1e6;
-  --bad: #c4302b;
-  --bad-text: #b0261f;
-  --bad-tint: #fbe3e1;
-  --info-tint: #e5ece4;
-  --mark-empty: #dbe2d8;
-  /* Two Speech Bubbles (#205): big soft bubbles with one tight "tail" corner. Asks speak from the right
-     (tail bottom-right); helpers answer from the left (tail bottom-left). Every button is a pill. */
+  --ink: #ffffff;
+  --muted: #a1a1a6;
+  --line: #2c2c2e;
+  --edge: #6e6e73;
+  --fill: #1c1c1e;
+  --fill-hover: #2c2c2e;
+  --nav-fill: #3a3a3c;
+  --nav-fill-hover: #48484a;
+  /* Selected and "you" rows take a tint of the accent, never the confirmed-gift green. */
+  --accent-tint: #13261c;
+  --input-bg: #000000;
+  --info-tint: #1c1c1e;
+  --mark-empty: #3a3a3c;
+  --good: #30d158;
+  --good-tint: #0f2a1b;
+  --bad: #ff453a;
+  --bad-text: #ff6961;
+  --bad-tint: #3b1411;
+  /* Older names, now spoken in the new palette until each screen's phase replaces them. */
+  --shell: var(--accent);
+  --shell-deep: var(--accent-hover);
+  --on-shell: #ffffff;
+  --on-shell-muted: #ebebf0;
+  --on-shell-hover: #e5e5ea;
+  --press: var(--accent);
+  --deep: var(--accent-hover);
+  --action-bg: var(--accent);
+  --action-fg: var(--on-accent);
+  --action-hover: var(--accent-hover);
+  --need: #ffffff;
+  --want: #ffffff;
+  --on-field: #000000;
+  --on-field-muted: #6e6e73;
+  --field-track: rgb(255 255 255 / 0.2);
+  /* Cards have big soft corners all round; media inside them, smaller ones. Everything you press is a pill or a circle. */
   --radius: 14px;
-  --r-bubble: 28px;
-  --r-panel: 22px;
-  --r-tail: 6px;
+  --r-card: 30px;
+  --r-media: 16px;
+  --r-tag: 8px;
+  --r-bubble: var(--r-card);
+  --r-panel: var(--r-card);
+  --r-tail: var(--r-card);
   --pill: 999px;
   /* The iOS app draws under the status bar, so the bar grows by the top inset (#193); it's 0 in a browser. */
   --bar-h: calc(52px + env(safe-area-inset-top));
   --nav-h: 64px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --fast: 140ms;
-  color-scheme: light;
-  accent-color: var(--shell);
+  color-scheme: dark;
+  accent-color: var(--accent);
 }
+/* Every white surface: dark ink, light fills and strokes. Listed once, so a card anywhere reads the same. */
+:where(.deck-ticket, .post-hero, .group, .rewards, .poster-card, .post > .post-body, .post-facts > li, .join-card, .chat, .ask-strip,
+  .deck-side, .home-door, .how-other, .how-ask, .sheet-close, .sheet-chat, .how-nav .how-back, .q-photo-box, .q-photo-tag, .card) {
+  --bg: #f2f2f7;
+  --ink: #000000;
+  --muted: #6e6e73;
+  --line: #e5e5ea;
+  --edge: #86868b;
+  --fill: #f2f2f7;
+  --fill-hover: #e5e5ea;
+  --input-bg: #ffffff;
+  --info-tint: #f2f2f7;
+  --mark-empty: #e5e5ea;
+  --accent-ink: var(--accent);
+  --accent-tint: #e3efe8;
+  --good: #12784a;
+  --good-tint: #dcf1e6;
+  --bad: #c4302b;
+  --bad-text: #b0261f;
+  --bad-tint: #fbe3e1;
+  --field-track: rgb(0 0 0 / 0.12);
+  color: var(--ink);
+  color-scheme: light;
+}
+/* A ring drawn outside a white surface falls on the black ground, so it turns white there. */
+:is(.ask-strip, .home-door, .sheet-close, .card, .how-nav .how-back):focus-visible { outline-color: #ffffff; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -96,7 +135,8 @@ html { background: var(--bg); scrollbar-color: var(--edge) var(--bg); }
 }
 
 h1, h2, h3 { margin: 0; text-wrap: balance; }
-h1 { margin: 12px 0 20px; font: 400 clamp(2.5rem, 11vw, 3.25rem) / 0.95 var(--display); text-transform: uppercase; letter-spacing: 0.01em; }
+/* Large titles, the platform's own way: bold sans, sentence case, a touch tight. */
+h1 { margin: 8px 0 20px; font: 700 2.125rem/1.12 var(--sans); letter-spacing: -0.015em; }
 .section-title { font: 700 1.125rem/1.3 var(--sans); }
 h3.section-title { font-size: 1rem; }
 
@@ -125,7 +165,8 @@ h3.section-title { font-size: 1rem; }
 
 .icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Shell: a green bar on top, and on phones the nav sits at the bottom within thumb reach. */
+/* Shell (#321): a black band on top with the wordmark and, on phones, your circle at the right. The nav is a black
+   band at the foot: the section circles at the left and "+" for Post at the right, in thumb reach. */
 .topbar {
   position: sticky;
   top: 0;
@@ -135,15 +176,11 @@ h3.section-title { font-size: 1rem; }
   height: var(--bar-h);
   /* Clear the notch when an installed app is turned sideways (#185). */
   padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
-  color: var(--on-shell);
-  background: var(--shell);
+  color: var(--ink);
+  background: var(--bg);
 }
 .topbar a { color: inherit; text-decoration: none; }
-.topbar :focus-visible { outline-color: var(--on-shell); }
-.brand { padding-block: 8px; font: 400 1.75rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; }
-/* Logged out, the one filled action in the bar. */
-.topbar .topbar-signup { min-height: 44px; margin-left: auto; padding: 6px 14px; color: var(--deep); background: var(--on-shell); }
-.topbar .topbar-signup:hover { background: var(--on-shell-hover); }
+.brand { display: inline-flex; align-items: center; min-height: 44px; font: 400 1.625rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; }
 /* The front door (home and the How stories, logged out) has no bar and no nav (#196, #205). */
 .front-door { --nav-h: 0px; }
 .topbar > nav {
@@ -151,47 +188,59 @@ h3.section-title { font-size: 1rem; }
   inset: auto 0 0;
   z-index: 10;
   display: flex;
-  height: calc(var(--nav-h) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  background: var(--shell);
-  border-top: 1px solid var(--shell-deep);
-  isolation: isolate;
-}
-.topbar > nav a {
-  position: relative;
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  min-width: 0;
-  color: var(--on-shell-muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-  transition: color var(--fast) ease-out;
+  justify-content: space-between;
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding: 0 max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left));
+  background: var(--bg);
 }
-.topbar > nav a:hover, .topbar > nav a[aria-current="page"] { color: var(--on-shell); }
+.nav-main { display: flex; gap: 10px; }
+/* Each section is a gray circle; its name is for screen readers, as on the reference. */
+.nav-main a, .nav-post a {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--ink);
+  background: var(--nav-fill);
+  border-radius: 50%;
+  transition: background-color var(--fast) ease-out;
+}
+.nav-main a:hover, .nav-post a:hover { background: var(--nav-fill-hover); }
+.nav-main .nav-label, .nav-post .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The section you're in is the green circle, ringed so it never rests on color alone. It is the link's own
+   ::before, so pill.js slides it over from the circle you just left (#227). */
+.topbar > nav a[aria-current="page"]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent); border-radius: 50%; outline: 2px solid var(--ink); outline-offset: -6px; }
 .topbar > nav a[aria-current="page"] .icon { stroke-width: 2.5; }
-/* On phones the current tab sits in a deeper green cell with a white rule along its top. */
-.topbar > nav a > :not(.badge) { position: relative; }
-/* Every row's current pill is a ::before under the labels, so pill.js can slide it from the last tab (#227). */
-.topbar > nav a[aria-current="page"]::before { content: ""; position: absolute; z-index: -1; top: 7px; right: calc(50% - 29px); left: calc(50% - 29px); height: 32px; background: var(--shell-deep); border-radius: var(--pill); }
-.nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline: 4px; }
+/* Your circle sits top right, in the bar's row: your initial, or Log in and Sign up while logged out. */
+.nav-you { position: fixed; top: calc(env(safe-area-inset-top) + 4px); right: max(16px, env(safe-area-inset-right)); z-index: 11; display: flex; align-items: center; gap: 8px; }
+.nav-user { position: relative; isolation: isolate; display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink); background: var(--nav-fill); border-radius: 50%; }
+.nav-user .icon { display: none; }
+.nav-user .nav-label { display: block; font-size: 0; }
+.nav-user .nav-label::first-letter { font: 700 1.125rem/1 var(--sans); text-transform: uppercase; }
+.nav-you > a:not(.btn, .nav-user) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-weight: 600; background: var(--fill); border-radius: var(--pill); }
+.nav-you > a:not(.btn, .nav-user) .icon { display: none; }
+.topbar .topbar-signup { min-height: 44px; padding: 6px 16px; }
+.nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .badge {
   position: absolute;
-  top: 6px;
-  left: calc(50% + 6px);
-  min-width: 18px;
-  padding: 0 5px;
+  top: -4px;
+  right: -6px;
+  min-width: 20px;
+  padding: 0 6px;
   font-size: 0.75rem;
-  line-height: 18px;
+  font-weight: 700;
+  line-height: 20px;
   text-align: center;
-  color: var(--deep);
-  background: var(--on-shell);
+  color: #000000;
+  background: #ffffff;
   border-radius: var(--pill);
   font-variant-numeric: tabular-nums;
 }
+/* On a post, Chip in and Chat take the foot's right side, so "+" steps aside (#295). */
+@media (max-width: 959px) { body:has(.sheet-actions) .nav-post { visibility: hidden; } }
 .container { max-width: 640px; margin: 0 auto; padding: 16px; }
 
 /* The feed stage: one person's ask owns the screen. */
@@ -207,16 +256,15 @@ h3.section-title { font-size: 1rem; }
   background: var(--bg);
 }
 .deck-layout > .tabs {
-  position: absolute;
-  inset: 0 0 auto;
+  position: relative;
   z-index: 3;
   display: flex;
+  flex: none;
   justify-content: center;
   gap: 6px;
   margin: 0;
-  padding: 8px 16px;
+  padding: 4px 16px 0;
   border: 0;
-  pointer-events: none;
 }
 .deck-layout > .tabs a {
   display: inline-flex;
@@ -224,18 +272,16 @@ h3.section-title { font-size: 1rem; }
   min-height: 44px;
   padding: 0 16px;
   font-weight: 700;
-  color: var(--on-field-muted);
+  color: var(--muted);
   text-decoration: none;
   border-radius: var(--pill);
-  pointer-events: auto;
 }
-.deck-layout > .tabs a:hover, .deck-layout > .tabs a[aria-current="page"] { color: var(--on-field); }
-.deck-layout > .tabs a[aria-current="page"] { color: var(--on-shell); }
-.deck-layout > .tabs a[aria-current="page"]::before { background: var(--press); }
-.deck-layout > .tabs :focus-visible { outline-color: var(--on-field); }
+.deck-layout > .tabs a:hover { color: var(--ink); }
+.deck-layout > .tabs a[aria-current="page"] { color: var(--on-accent); }
+.deck-layout > .tabs a[aria-current="page"]::before { background: var(--accent); }
 
 .deck { position: absolute; inset: 0; }
-.deck .deck-ticket { inset: 8px 10px 12px; overflow: hidden; border-radius: var(--r-bubble) var(--r-bubble) var(--r-tail) var(--r-bubble); }
+.deck .deck-ticket { inset: 8px; overflow: hidden; border-radius: var(--r-card); }
 .ticket { --field: var(--need); }
 .ticket-want { --field: var(--want); }
 .deck-ticket {
@@ -263,12 +309,12 @@ h3.section-title { font-size: 1rem; }
 .has-photo .card-title { margin-block: auto 0; }
 /* With no photo, the title leads from the top and the who, story and amount hold the bottom (#208). */
 .deck-ticket:not(.has-photo) .card-title { margin-block: 0 auto; }
-.card-title { margin-block: auto; font: 400 clamp(3.25rem, 15vw, 4.75rem) / 0.92 var(--display); text-transform: uppercase; letter-spacing: 0.005em; overflow-wrap: break-word; }
-.card-title a { color: inherit; text-decoration: none; }
+.card-title { margin-block: auto; font: 700 clamp(1.75rem, 7.5vw, 2.25rem) / 1.1 var(--sans); letter-spacing: -0.015em; overflow-wrap: break-word; }
+.card-title a { display: block; min-height: 44px; color: inherit; text-decoration: none; }
 .card-title a::after { content: ""; position: absolute; inset: 0; }
 .deck-ticket:hover .card-title a { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.08em; }
 .card-title a:focus-visible { outline: none; }
-.card-title a:focus-visible::after { outline: 2px solid var(--on-field); outline-offset: -6px; border-radius: calc(var(--r-bubble) - 6px) calc(var(--r-bubble) - 6px) 0 calc(var(--r-bubble) - 6px); }
+.card-title a:focus-visible::after { outline: 2px solid var(--on-field); outline-offset: -6px; border-radius: calc(var(--r-card) - 6px); }
 .ticket-foot { flex: none; margin-top: 14px; }
 .ticket-foot p { margin: 0; }
 .ticket .card-head { font-size: 0.9375rem; color: var(--on-field-muted); }
@@ -289,6 +335,10 @@ h3.section-title { font-size: 1rem; }
   flex-direction: column;
   align-items: center;
   gap: 14px;
+  /* It sits on the card's white, so it carries that white with it. */
+  padding: 6px 2px;
+  background: var(--surface);
+  border-radius: var(--pill);
   pointer-events: none;
 }
 .rail-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; color: var(--on-field); text-decoration: none; pointer-events: auto; }
@@ -338,14 +388,14 @@ h3.section-title { font-size: 1rem; }
 .report-link:has(+ .block-form) { margin-bottom: 0; }
 .stage-empty { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 64px 24px; }
 .stage-empty p { margin: 0; color: var(--muted); }
-.stage-empty-title { font: 400 3rem/0.95 var(--display); text-transform: uppercase; color: var(--ink) !important; margin-bottom: 12px !important; }
+.stage-empty-title { font: 700 2.125rem/1.12 var(--sans); letter-spacing: -0.015em; color: var(--ink) !important; margin-bottom: 12px !important; }
 .stage-empty a { color: var(--ink); font-weight: 700; }
 
 /* Ten marks toward the goal, filled once on the post page. */
 .meter { height: 4px; background: var(--mark-empty); border-radius: var(--pill); }
-.meter i { display: block; width: var(--p); max-width: 100%; height: 100%; background: var(--ink); border-radius: var(--pill); }
+.meter i { display: block; width: var(--p); max-width: 100%; height: 100%; background: var(--accent); border-radius: var(--pill); }
 .ticket .meter, .post-hero .meter { background: var(--field-track); }
-.ticket .meter i, .post-hero .meter i { background: var(--deep); }
+.ticket .meter i, .post-hero .meter i { background: var(--accent); }
 
 .amounts { margin: 0; font-variant-numeric: tabular-nums; }
 .amounts strong { font-size: 1.25rem; }
@@ -353,8 +403,8 @@ h3.section-title { font-size: 1rem; }
 /* The post page: the same color field as a header, then the story on the page. */
 .post { --field: var(--need); margin-bottom: 16px; }
 .post-want { --field: var(--want); }
-.post-hero { margin: -6px -6px 0; padding: 28px 18px 22px; border-radius: var(--r-bubble) var(--r-bubble) var(--r-tail) var(--r-bubble); color: var(--on-field); background: var(--field); }
-.post-hero h1 { margin: 0 0 14px; font-size: clamp(3rem, 14vw, 4.5rem); line-height: 0.92; }
+.post-hero { margin: 0; padding: 24px 18px 22px; border-radius: var(--r-card); color: var(--on-field); background: var(--field); }
+.post-hero h1 { margin: 0 0 12px; font-size: clamp(1.875rem, 8vw, 2.5rem); line-height: 1.1; }
 .post-hero .card-head { margin: 0; font-size: 0.9375rem; color: var(--on-field-muted); }
 .post-hero .amounts { margin: 18px 0 10px; font-size: 1rem; }
 .post-hero .amounts strong { font-size: 2rem; }
@@ -395,7 +445,7 @@ h3.section-title { font-size: 1rem; }
    pills to tap, and a round → at the foot. steps.js sets data-steps=on; without it the page is one plain form. */
 .q-progress { height: 4px; background: var(--mark-empty); border-radius: var(--pill); overflow: hidden; }
 .q-progress-bar { height: 100%; background: var(--shell); border-radius: var(--pill); transform: scaleX(var(--done, 0)); transform-origin: left; transition: transform 320ms var(--ease-out); }
-.q-question { margin: 0; font: 400 clamp(2.5rem, 11vw, 3.25rem) / 0.95 var(--display); text-transform: uppercase; letter-spacing: 0.01em; }
+.q-question { margin: 0; font: 700 clamp(1.75rem, 7.5vw, 2.125rem) / 1.15 var(--sans); letter-spacing: -0.015em; }
 .q-step { display: flex; flex-direction: column; gap: 12px; }
 .q-step > .hint { margin-top: -2px; font-size: 1rem; }
 .q-nav { display: flex; align-items: center; gap: 10px; }
@@ -444,6 +494,10 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
 @keyframes q-in-back { from { opacity: 0; translate: -32px 0; } }
 @keyframes q-tick { from { scale: 0.4; } }
 .field { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+/* A set of choices laid out as a field (the report reasons): no browser frame, and each choice keeps its own small box. */
+fieldset.field { min-width: 0; margin: 0; padding: 0; border: 0; }
+fieldset.field > legend { margin-bottom: 4px; padding: 0; font-weight: 700; }
+.field .choice input { width: 22px; min-height: 0; height: 22px; padding: 0; }
 .field small { font-size: 0.875rem; font-weight: 400; }
 .field input, .field select, .field textarea {
   width: 100%;
@@ -451,7 +505,7 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
   font: inherit;
   font-weight: 400;
   color: var(--ink);
-  background: var(--surface);
+  background: var(--input-bg);
   border: 1.5px solid var(--edge);
   border-radius: var(--radius);
   transition: border-color var(--fast) ease-out;
@@ -470,7 +524,7 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
 .hint { margin: 0; font-size: 0.9375rem; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .choice { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; }
-/* Checkboxes and radios in the bubble grammar: a rounded box or a round dot, filled shell green when chosen. */
+/* Checkboxes and radios: a rounded box or a round dot, filled green when chosen. */
 .choice input {
   display: grid;
   place-content: center;
@@ -479,7 +533,7 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
   height: 22px;
   margin: 0;
   appearance: none;
-  background: var(--surface);
+  background: var(--input-bg);
   border: 1.5px solid var(--edge);
   border-radius: 7px;
   cursor: pointer;
@@ -524,10 +578,20 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
 .btn:hover:not(:disabled) { background: var(--action-hover); }
 .btn:active:not(:disabled) { transform: scale(0.98); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-secondary { color: var(--ink); background: transparent; border-color: var(--edge); }
-.btn-secondary:hover:not(:disabled) { background: transparent; border-color: var(--ink); }
-.btn-danger { color: var(--action-fg); background: var(--bad); }
-.btn-danger:hover:not(:disabled) { background: var(--bad-text); }
+.btn-secondary { color: var(--ink); background: var(--fill); border-color: transparent; }
+.btn-secondary:hover:not(:disabled) { background: var(--fill-hover); border-color: transparent; }
+.btn-danger { color: var(--action-fg); background: #c4302b; }
+.btn-danger:hover:not(:disabled) { background: #a5241e; }
+
+/* The redesign's shared pieces (#321): a white card, a round icon button, and a small tag. */
+.card { margin: 0 0 6px; padding: 14px; background: var(--surface); border-radius: var(--r-card); }
+.icon-btn { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--ink); background: var(--fill); border: 0; border-radius: 50%; cursor: pointer; transition: background-color var(--fast) ease-out, transform var(--fast) var(--ease-out); }
+.icon-btn:hover { background: var(--fill-hover); }
+.icon-btn:active { transform: scale(0.92); }
+.icon-btn .icon { width: 20px; height: 20px; }
+.tag { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 2px 8px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); background: var(--fill); border-radius: var(--r-tag); }
+.tag strong { font-weight: 600; color: var(--accent-ink); }
+@media (prefers-reduced-motion: reduce) { .icon-btn:active { transform: none; } }
 
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions form { margin: 0; }
@@ -558,7 +622,7 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
 .reactions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .reactions form { margin: 0; }
 .react { min-height: 44px; padding: 6px 14px; font-variant-numeric: tabular-nums; }
-.react[aria-pressed="true"] { background: var(--good-tint); border-color: var(--good); }
+.react[aria-pressed="true"] { background: var(--accent-tint); border-color: var(--accent); }
 .reaction-count { color: var(--muted); font-variant-numeric: tabular-nums; }
 .reactions-hint { margin-top: 8px; }
 
@@ -591,7 +655,7 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
 .leader-list li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; padding: 12px 4px; }
 .gift-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding: 12px 0; }
 .gift-list li + li, .leader-list li + li { border-top: 1px solid var(--line); }
-.gift-list a.gift-list-title { font-weight: 700; text-decoration: none; }
+.gift-list a.gift-list-title { padding-block: 10px; margin-block: -10px; font-weight: 700; text-decoration: none; }
 .gift-list-title:hover { text-decoration: underline; }
 .gift-list-amount { justify-self: end; font-weight: 700; font-variant-numeric: tabular-nums; }
 .gift-list-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 0.9375rem; color: var(--muted); }
@@ -601,11 +665,12 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; isolation: isolate; }
 .tabs + .tabs { margin-top: -4px; }
 .tabs a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; font-weight: 700; color: var(--muted); text-decoration: none; border-radius: var(--pill); transition: background-color var(--fast) ease-out, color var(--fast) ease-out, transform var(--fast) var(--ease-out); }
-.tabs a:hover { color: var(--ink); background: var(--info-tint); }
+.tabs a { background: var(--fill); }
+.tabs a:hover { color: var(--ink); background: var(--fill-hover); }
 .tabs a[aria-current="page"] { color: var(--on-shell); background: none; }
 .tabs a[aria-current="page"]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--shell); border-radius: var(--pill); }
 .leaders-hint { margin: -6px 0 16px; }
-.leader-list .is-you { font-weight: 700; background: var(--good-tint); border-radius: var(--radius); }
+.leader-list .is-you { font-weight: 700; background: var(--accent-tint); border-radius: var(--radius); }
 .leader-rank { justify-self: end; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 .leader-people { justify-self: end; font-variant-numeric: tabular-nums; }
 .leader-you { margin: 12px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -617,11 +682,11 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
 /* Profile */
 .rewards { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; padding: 18px 16px; background: var(--surface); border-radius: var(--r-panel) var(--r-panel) var(--r-panel) var(--r-tail); }
 .rewards p { margin: 0; }
-.rewards-level { font: 400 2.25rem/1 var(--display); text-transform: uppercase; }
+.rewards-level { font: 700 1.75rem/1.1 var(--sans); letter-spacing: -0.01em; }
 .rewards-stats { font-variant-numeric: tabular-nums; }
 .rewards-streak { font-weight: 700; }
 .badge-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
-.badge-list li { padding: 3px 10px; font-size: 0.875rem; font-weight: 700; background: var(--good-tint); border-radius: var(--pill); }
+.badge-list li { padding: 3px 10px; font-size: 0.875rem; font-weight: 700; background: var(--accent-tint); border-radius: var(--pill); }
 .follow-through { margin: 16px 0 0; font-weight: 700; }
 .follow-through-hint { margin-top: 2px; }
 .handles { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0; }
@@ -654,7 +719,7 @@ a.post-create { display: flex; width: 100%; min-height: 52px; font-size: 1.0625r
 .settings-back .icon { width: 18px; height: 18px; }
 .post-list-goal { font-weight: 400; color: var(--muted); }
 .post-list-actions { display: inline-flex; gap: 16px; margin-left: auto; }
-.post-list-actions a { display: inline-block; padding-block: 8px; margin-block: -8px; font-weight: 700; color: var(--ink); }
+.post-list-actions a { display: inline-block; padding-block: 10px; margin-block: -10px; font-weight: 700; color: var(--ink); }
 .post-hero .post-edited { margin: 4px 0 0; font-size: 0.875rem; color: var(--on-field-muted); }
 .report-link { margin-top: 28px; font-size: 0.875rem; text-align: center; }
 .report-link a { color: var(--muted); }
@@ -662,7 +727,7 @@ a.post-create { display: flex; width: 100%; min-height: 52px; font-size: 1.0625r
 .report-link a, .join-login a, .form ~ p > a:only-child, .card-head a { padding-block: 14px; }
 /* Where a link is laid out as a box, a matching negative margin keeps the row its old height. */
 .site-footer a { padding-block: 14px; margin-block: -14px; }
-.site-footer a { padding-inline: 4px; margin-inline: -4px; }
+.site-footer a { display: inline-block; min-width: 44px; padding-inline: 4px; margin-inline: -4px; text-align: center; }
 .leader-list a { padding-block: 10px; margin-block: -10px; }
 .admin-item { margin-bottom: 12px; }
 .admin-item h3 { margin: 0 0 4px; font-size: 1rem; }
@@ -673,7 +738,7 @@ a.post-create { display: flex; width: 100%; min-height: 52px; font-size: 1.0625r
 .q-photo-box { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden; border: 1.5px dashed var(--edge); border-radius: var(--radius); background: var(--surface) center / cover no-repeat; cursor: pointer; transition: border-color var(--fast) ease-out, transform var(--fast) var(--ease-out); }
 .q-photo-box:hover { border-color: var(--ink); }
 .q-photo-box:active { transform: scale(0.97); }
-.q-photo-box:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.q-photo-box:has(input:focus-visible) { outline: 2px solid #ffffff; outline-offset: 2px; }
 .q-photo-box:has(input[aria-invalid="true"]):not(.has-file) { border: 2px solid var(--bad); }
 .q-photo-box input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .q-photo-add { display: grid; place-items: center; width: 36px; height: 36px; color: var(--on-shell); background: var(--press); border-radius: 50%; pointer-events: none; }
@@ -718,7 +783,13 @@ a.post-create { display: flex; width: 100%; min-height: 52px; font-size: 1.0625r
 /* The page ends above the discs, so Report, Block and the footer are never under them. */
 body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 96px); }
 /* On a phone the discs sit in a band of ground above the tab bar (#305), so the story scrolls under the band, never under a disc. */
-@media (max-width: 959px) { .sheet-actions { right: 0; left: 0; justify-content: flex-end; padding: 12px 16px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); background: var(--bg); } }
+@media (max-width: 959px) {
+  /* On a phone they sit in the foot band's right slot, where "+" steps aside (#321). */
+  .sheet-actions { right: max(16px, env(safe-area-inset-right)); bottom: env(safe-area-inset-bottom); z-index: 11; height: var(--nav-h); gap: 10px; }
+  .sheet-chat { width: 48px; height: 48px; }
+  .chip-fab { width: 56px; height: 56px; border: 0; }
+  body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px); }
+}
 @media (prefers-reduced-motion: reduce) { .chip-fab, .sheet-chat { transition: none; } }
 
 /* Chip in and chat pages (#295): the ask in brief speaks from the right in its field color, and the reply answers
@@ -726,25 +797,25 @@ body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-ins
 /* Chip in and Chat are sheets over the post (#302): × sits top right, above the ask strip. */
 .reply-top { display: flex; justify-content: flex-end; margin: -4px 0 8px; }
 .reply-top .sheet-close { position: static; }
-.ask-strip { --field: var(--need); display: flex; gap: 14px; align-items: center; margin-left: 28px; padding: 12px 16px 14px 12px; color: var(--on-field); text-decoration: none; background: var(--field); border-radius: var(--r-panel) var(--r-panel) var(--r-tail) var(--r-panel); }
+.ask-strip { --field: var(--need); display: flex; gap: 14px; align-items: center; margin-left: 0; padding: 12px 16px 14px 12px; color: var(--on-field); text-decoration: none; background: var(--field); border-radius: var(--r-panel) var(--r-panel) var(--r-tail) var(--r-panel); }
 .ask-strip.post-want { --field: var(--want); }
 .ask-strip:not(:has(img)) { padding-left: 18px; }
 .ask-strip img { flex: none; width: 64px; height: 80px; object-fit: cover; border-radius: var(--radius); }
 .ask-strip-words { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
-.ask-strip-title { font: 400 1.75rem/0.95 var(--display); text-transform: uppercase; letter-spacing: 0.01em; overflow-wrap: anywhere; }
+.ask-strip-title { font: 700 1.25rem/1.2 var(--sans); letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .ask-strip-meta { font-size: 0.875rem; color: var(--on-field-muted); overflow-wrap: anywhere; }
 .ask-strip .amounts { margin-top: 4px; font-size: 0.875rem; }
 .ask-strip .amounts strong { font-size: 1.125rem; }
 .ask-strip .meter { height: 3px; background: var(--field-track); }
-.ask-strip:focus-visible { outline-color: var(--deep); outline-offset: 3px; }
+.ask-strip:focus-visible { outline-color: #ffffff; outline-offset: 3px; }
 .chat { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding: 18px 16px; background: var(--surface); border-radius: var(--r-panel) var(--r-panel) var(--r-panel) var(--r-tail); }
 .chat-title { margin: 0; font: 700 1.375rem/1.2 var(--sans); text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
 .chat-preview { margin: 0; font-size: 0.875rem; color: var(--muted); }
 .chat-preview .how-example { margin: 0 6px 0 0; color: var(--ink); border-color: var(--ink); }
 .chat-thread { display: flex; flex-direction: column; gap: 8px; margin: 4px 0; padding: 0; list-style: none; }
 .chat-msg { max-width: 82%; padding: 10px 14px; font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
-.chat-theirs { align-self: flex-start; background: var(--info-tint); border-radius: 18px 18px 18px var(--r-tail); }
-.chat-mine { align-self: flex-end; color: var(--action-fg); background: var(--press); border-radius: 18px 18px var(--r-tail) 18px; }
+.chat-theirs { align-self: flex-start; background: var(--info-tint); border-radius: 18px; }
+.chat-mine { align-self: flex-end; color: var(--action-fg); background: var(--press); border-radius: 18px; }
 .chat-compose { display: flex; gap: 8px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); }
 .chat-compose textarea { flex: 1; min-width: 0; min-height: 48px; padding: 12px 16px; font: inherit; color: var(--muted); resize: none; background: var(--bg); border: 1.5px solid var(--line); border-radius: var(--pill); cursor: not-allowed; }
 .chat-compose textarea::placeholder { color: var(--muted); }
@@ -763,8 +834,12 @@ body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-ins
 @media (forced-colors: active) {
   .meter { border: 1px solid CanvasText; }
   .meter i { background: CanvasText; forced-color-adjust: none; }
-  .deck-ticket, .post-hero, .group, .rewards, .flash, .notice, .rail-btn .icon { border: 1px solid CanvasText; }
+  .deck-ticket, .post-hero, .group, .rewards, .flash, .notice, .rail-btn .icon, .poster-card, .post > .post-body, .join-card, .home-door,
+  .how-other, .how-ask, .chat, .ask-strip, .deck-side, .nav-main a, .nav-post a, .nav-user, .sheet-close, .sheet-chat, .chip-fab { border: 1px solid CanvasText; }
   .chip::before { forced-color-adjust: none; }
+  /* The section you're in keeps a visible mark when the system paints its own colors. */
+  .topbar > nav a[aria-current="page"]::before, .tabs a[aria-current="page"]::before { forced-color-adjust: none; background: Highlight; }
+  .topbar > nav a[aria-current="page"], .tabs a[aria-current="page"] { forced-color-adjust: none; color: HighlightText; }
 }
 
 @media (max-width: 380px) {
@@ -776,15 +851,22 @@ body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-ins
 @media (min-width: 960px) {
   :root { --bar-h: 60px; --nav-h: 0px; }
   body { padding-bottom: 0; }
+  /* On a monitor the nav is one row of labeled pills in the black bar; the current one is the green pill. */
   .topbar { justify-content: space-between; padding: 0 max(24px, calc((100% - 1120px) / 2)); }
-  .topbar > nav { position: static; height: auto; padding: 0; gap: 4px; background: none; border: 0; }
-  .topbar > nav a { flex: none; flex-direction: row; gap: 8px; min-height: 44px; padding: 8px 14px; font-size: 0.9375rem; border-radius: var(--pill); }
-  .topbar > nav a[aria-current="page"]::before { inset: 0; height: auto; }
-  .topbar > nav a > * { position: static; }
+  .topbar > nav { position: static; height: auto; margin-left: auto; padding: 0; gap: 4px; background: none; }
+  .nav-main, .nav-post, .nav-you { display: contents; }
+  .nav-main a, .nav-post a, .nav-user, .nav-you > a:not(.btn, .nav-user) {
+    display: flex; flex: none; align-items: center; gap: 8px; width: auto; height: auto; min-height: 44px; padding: 8px 14px;
+    font-size: 0.9375rem; font-weight: 600; background: none; border-radius: var(--pill);
+  }
+  .nav-main a:hover, .nav-post a:hover, .nav-user:hover, .nav-you > a:not(.btn, .nav-user):hover { background: var(--fill); }
+  .nav-main .nav-label, .nav-post .nav-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .topbar > nav a[aria-current="page"]::before { border-radius: var(--pill); outline: none; }
   .topbar > nav .icon { width: 20px; height: 20px; }
-  .topbar > nav { margin-left: auto; }
-  .topbar .topbar-signup { margin-left: 12px; }
-  .nav-user .nav-label { max-width: 14ch; }
+  .nav-user .icon, .nav-you > a:not(.btn, .nav-user) .icon { display: block; }
+  .nav-user .nav-label { max-width: 14ch; font-size: inherit; }
+  .nav-user .nav-label::first-letter { font: inherit; text-transform: none; }
+  .topbar .topbar-signup { margin-left: 8px; }
   .badge { position: static; margin-left: -2px; }
   .container { padding: 28px 16px; }
   /* The feed card takes the post page's shape: the ask on the left, Chip in on the right, arrows outside. */
@@ -801,7 +883,7 @@ body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-ins
   .stage { grid-area: stage; height: min(620px, calc(100dvh - var(--bar-h) - 170px)); min-height: 460px; border-radius: var(--r-bubble) 0 0 var(--r-bubble); }
   .deck-layout:not(:has(.deck-side)) .stage { grid-column: stage / side; border-radius: var(--r-bubble) var(--r-bubble) var(--r-tail) var(--r-bubble); }
   /* contain: size keeps a tall Chip in panel from stretching the row; it scrolls inside the card's height. */
-  .deck-side { grid-area: side; align-self: stretch; contain: size; display: flex; flex-direction: column; overflow-y: auto; padding: 28px; background: var(--surface); border-radius: 0 var(--r-bubble) var(--r-tail) 0; }
+  .deck-side { grid-area: side; align-self: stretch; contain: size; display: flex; flex-direction: column; overflow-y: auto; padding: 28px; background: var(--surface); border-radius: 0 var(--r-bubble) var(--r-tail) 0; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
   .deck .deck-ticket { inset: 0; border-radius: 0; }
   .deck .card-title a:focus-visible::after { border-radius: calc(var(--r-bubble) - 6px) 0 0 calc(var(--r-bubble) - 6px); }
   .deck-layout:not(:has(.deck-side)) .card-title a:focus-visible::after { border-radius: calc(var(--r-bubble) - 6px) calc(var(--r-bubble) - 6px) 0 calc(var(--r-bubble) - 6px); }
@@ -811,7 +893,7 @@ body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-ins
   .deck-side .group { margin: 0; }
   .card-body { padding: 32px; }
   .card-title { margin-block: auto 0; }
-  .rail { display: contents; }
+  .rail { display: contents; background: none; }
   .deck-back { grid-area: back; justify-self: start; }
   .deck-next { grid-area: next; justify-self: end; }
   .rail-btn { font-size: 0.8125rem; color: var(--muted); }
@@ -830,7 +912,7 @@ body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-ins
   .stage-page .container-wide:not(:has(> .feed)) { max-width: 1120px; margin: 0 auto; padding: 28px 24px; }
   .post-hero { margin: 0; padding: 36px 32px 28px; }
   .post-hero:not(.has-photo) { padding-top: 84px; }
-  .post-hero h1 { font-size: 5rem; }
+  .post-hero h1 { font-size: 2.75rem; }
   .post-hero.has-photo { min-height: min(calc(100svh - var(--bar-h) - 56px - 88px), 760px); margin: 0; border-radius: var(--r-bubble) var(--r-bubble) var(--r-tail) var(--r-bubble); }
   .container-wide > .post:first-child > .post-hero.has-photo { margin-top: 0; }
   .hero-photo { width: calc(100% + 64px); margin: 0 -32px 4px; }
@@ -850,7 +932,8 @@ body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-ins
 /* Home (#120): two doors. Each opens its own story, one step per page, and the door you take becomes the screen. */
 body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none; padding: 0; }
 /* The front door, both stories and sign-up speak in one green, Sage (owner, #205; stories too, 2026-11-16). The tails still say which side. */
-.home-door, .how-field, .how-other { --field: var(--want); }
+.home-door, .how-other { --field: var(--want); }
+.how-field { --field: transparent; }
 .front-door { --bar-h: env(safe-area-inset-top); }
 .home {
   --door-h: clamp(220px, calc((100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 250px) / 2), 360px);
@@ -861,10 +944,14 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
   padding: calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 20px);
   color: var(--ink);
 }
-.home-mark { margin: 0; font: 400 1.875rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--shell); }
+.home-mark { margin: 0; font: 400 1.875rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); }
 /* The two bubbles share the height down to the way in, so the ground is only ever a gutter (#218). */
 .home-doors { display: grid; flex: 1; grid-auto-rows: minmax(var(--door-h), 1fr); gap: 24px; }
 .home-doors:not(:has(.home-mosaic)) { grid-auto-rows: 1fr; }
+@media (max-width: 959px) {
+  .home-doors:has(.home-door-help .home-mosaic):not(:has(.home-door-ask .home-mosaic)) { grid-template-rows: minmax(var(--door-h), 1fr) auto; }
+  .home-doors:has(.home-door-ask .home-mosaic):not(:has(.home-door-help .home-mosaic)) { grid-template-rows: auto minmax(var(--door-h), 1fr); }
+}
 .home-door {
   display: flex;
   flex-direction: column;
@@ -878,13 +965,9 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
   border-radius: var(--r-bubble);
 }
 /* Helping speaks from the left, asking from the right, each with a small pointed tail. */
-.home-door-help { margin-right: 34px; border-bottom-left-radius: var(--r-tail); }
-.home-door-ask { margin-left: 34px; border-bottom-right-radius: var(--r-tail); }
+.home-door-help, .home-door-ask { margin: 0; }
 .home-door:not(:has(.home-mosaic)) { min-height: 0; padding-top: 26px; }
 /* Each tail reaches 6px up into its bubble, so the rounded tail corner never leaves a seam beside it. */
-.home-door::before, .how-field::before, .how-other::before { content: ""; position: absolute; bottom: -12px; width: 22px; height: 20px; background: var(--field); }
-.home-door-help::before, .how-story-help .how-field::before, .how-other-help::before { left: 0; clip-path: polygon(0 0, 100% 0, 100% 6px, 0 100%); }
-.home-door-ask::before, .how-story-ask .how-field::before, .how-other-ask::before { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 6px); }
 /* Real photos from posts tile the top of a door, turned to the door's own color, and the field takes over under the words. */
 .home-door { position: relative; isolation: isolate; }
 .home-door > span:not(.home-mosaic) { position: relative; z-index: 2; }
@@ -894,7 +977,7 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
 .home-mosaic img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(0.7) brightness(1.25); }
 .home-mosaic::after { content: ""; position: absolute; inset: 0; background: var(--field); mix-blend-mode: multiply; }
 .home-door:has(.home-mosaic)::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: linear-gradient(to bottom, transparent 18%, var(--field) 50%); pointer-events: none; }
-.home-door-line { font: 400 clamp(2.75rem, 13vw, 4.25rem) / 0.92 var(--display); text-transform: uppercase; letter-spacing: 0.005em; }
+.home-door-line { font: 700 clamp(1.75rem, 8vw, 2.5rem) / 1.08 var(--sans); letter-spacing: -0.02em; }
 .home-door-text { max-width: 34ch; font-size: 1rem; }
 /* Everything you press is a pill (#218): a white reply pill on the bubble, the green one for going on. */
 .home-door-go, .how-other-go, .how-nav .how-back {
@@ -906,18 +989,20 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
   padding: 8px 16px;
   font-weight: 700;
   color: var(--ink);
-  background: var(--surface);
+  background: var(--fill);
   border-radius: var(--pill);
   transition: background-color var(--fast) ease-out, transform var(--fast) var(--ease-out);
 }
 .home-door-go { margin-top: 6px; }
 .home-door-go .icon, .how-other-go .icon { width: 20px; height: 20px; transition: transform var(--fast) var(--ease-out); }
-.home-door:hover .home-door-go, .how-other:hover .how-other-go, .how-nav .how-back:hover { background: var(--info-tint); }
+.home-door:hover .home-door-go, .how-other:hover .how-other-go { background: var(--fill-hover); }
+.how-nav .how-back { background: var(--surface); }
+.how-nav .how-back:hover { background: var(--fill-hover); }
 .home-door:active .home-door-go, .how-other:active .how-other-go, .how-nav a:active { transform: scale(0.98); }
 .home-door:hover .home-door-go .icon, .how-other:hover .how-other-go .icon { transform: translateX(4px); }
 .how-other:focus-visible { outline: 2px solid var(--on-field); outline-offset: -6px; }
 /* A door's photos and their fade paint over anything inside its edge, so its ring sits just outside (#312). */
-.home-door:focus-visible { outline: 2px solid var(--on-field); outline-offset: 3px; }
+.home-door:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
 .home-way-in { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 8px; }
 .home-signup { width: 100%; min-height: 52px; font-size: 1.0625rem; }
 .home-login { margin: 0; text-align: center; color: var(--muted); }
@@ -931,8 +1016,8 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
   flex-direction: column;
   gap: 20px;
   position: relative;
-  padding: 18px 18px 8px;
-  color: var(--on-field);
+  padding: 18px 4px 8px;
+  color: var(--ink);
   background: var(--field);
   border-radius: var(--r-bubble);
   touch-action: pan-y;
@@ -947,11 +1032,11 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
   /* The other story's whole bubble is its link; on a short screen it drops the pill to make room (#236). */
   .how-other-go { display: none; }
   .how .how-other { min-height: 64px; }
-  .how .how-line { font-size: 2.5rem; }
+  .how .how-line { font-size: 1.875rem; }
   .how .how-field { padding-top: 14px; }
   .how-hint { margin-top: 6px; font-size: 0.875rem; line-height: 1.35; }
   .how-ask { padding: 16px 16px 12px; }
-  .how-ask .how-ask-title { font-size: 1.875rem; }
+  .how-ask .how-ask-title { font-size: 1.375rem; }
   .how-ask .amounts strong { font-size: 1.375rem; }
   .how-piece .group { padding-block: 14px; }
   .how-piece .gift-amount { font-size: 1.375rem; }
@@ -963,14 +1048,16 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
 .how-story-ask .how-field, .how-other.how-other-ask { border-bottom-right-radius: var(--r-tail); }
 .how-field > :not(.home-mosaic, .sr-only) { position: relative; z-index: 2; }
 .how-field .home-mosaic { height: 44%; grid-template-rows: 1fr; }
-.how-field:has(.home-mosaic)::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: linear-gradient(to bottom, transparent 6%, var(--field) 30%); pointer-events: none; }
+.how-field:has(.home-mosaic)::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: linear-gradient(to bottom, transparent 6%, var(--bg) 30%); pointer-events: none; }
+/* On the black stage the story's photos go dark, so white words read over them. */
+.how-field .home-mosaic img { filter: grayscale(1) contrast(0.9) brightness(0.45); }
 .how-progress { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .how-progress li { flex: 1; height: 3px; background: var(--field-track); border-radius: var(--pill); }
-.how-progress li.on { background: var(--deep); }
+.how-progress li.on { background: var(--accent); }
 .how-step { display: flex; flex: 1; flex-direction: column; gap: 20px; }
-.how-line { margin: 0; font: 400 clamp(2.75rem, 12.5vw, 4.25rem) / 0.92 var(--display); text-transform: uppercase; letter-spacing: 0.005em; text-wrap: balance; }
+.how-line { margin: 0; font: 700 clamp(2rem, 9vw, 2.75rem) / 1.08 var(--sans); letter-spacing: -0.02em; text-wrap: balance; }
 .how-piece { margin: 0; }
-.how-example { display: inline-block; margin-bottom: 10px; padding: 3px 8px; font-size: 0.75rem; font-weight: 700; border: 1.5px solid var(--on-field); border-radius: var(--pill); }
+.how-example { display: inline-block; margin-bottom: 10px; padding: 3px 8px; font-size: 0.75rem; font-weight: 700; border: 1.5px solid currentColor; border-radius: var(--pill); }
 .how-piece .group { max-width: 400px; margin: 0; }
 .how-piece .btn { cursor: default; }
 .how-piece .btn:active { transform: none; }
@@ -978,9 +1065,9 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
 /* The example ask card is a plain panel like every other example, never the other door's color. */
 .how-ask { max-width: 360px; padding: 20px 18px 16px; color: var(--ink); background: var(--surface); border-radius: var(--r-bubble) var(--r-bubble) var(--r-tail) var(--r-bubble); }
 .how-ask p { margin: 0; }
-.how-ask .how-ask-title { margin-bottom: 8px; font: 400 2.5rem/0.92 var(--display); text-transform: uppercase; }
+.how-ask .how-ask-title { margin-bottom: 8px; font: 700 1.625rem/1.12 var(--sans); letter-spacing: -0.015em; }
 /* The feed's gestures in one quiet line under the example card (#236). */
-.how-hint { margin: 10px 0 0; font-size: 0.9375rem; color: var(--on-field-muted); }
+.how-hint { margin: 10px 0 0; font-size: 0.9375rem; color: var(--muted); }
 .how-thanks { display: flex; flex-direction: column; gap: 6px; }
 /* Back and Next sit together at the bubble's bottom right, the count at the left (#312). */
 .how-nav { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 52px; }
@@ -1005,7 +1092,7 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
   background: var(--field);
   border-radius: var(--r-bubble);
 }
-.how-other-line { font: 400 1.75rem/1 var(--display); text-transform: uppercase; }
+.how-other-line { font: 700 1.25rem/1.2 var(--sans); letter-spacing: -0.01em; }
 /* Sign up and Log in stay on screen through every step (owner, 2026-11-16): pinned to the foot when a step runs taller than the screen. */
 .how:has(> .how-way-in) { padding-bottom: 0; }
 .how-way-in { position: sticky; bottom: 0; z-index: 3; margin-top: 0; padding: 8px 0 calc(env(safe-area-inset-bottom) + 20px); background: var(--bg); }
@@ -1013,18 +1100,15 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
 /* Sign up (#120): the story's white Sign up grows into this card, and the story's field sinks into the strip at the foot. */
 .join { display: flex; flex-direction: column; gap: 22px; min-height: calc(100svh - var(--bar-h) - var(--nav-h) - env(safe-area-inset-bottom)); padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 20px); color: var(--ink); }
 /* Sign-up is the story's last step (#208): the form waits inside a speech bubble in that story's color, with its tail. Plain /signup speaks in the front door's sage. */
-.join-step { --field: var(--want); position: relative; width: 100%; max-width: 480px; margin: 0 auto; padding: 18px 18px 22px; color: var(--on-field); background: var(--field); border-radius: var(--r-bubble) var(--r-bubble) var(--r-bubble) var(--r-tail); }
-.join-step-ask { border-radius: var(--r-bubble) var(--r-bubble) var(--r-tail) var(--r-bubble); }
-.join-step::before { content: ""; position: absolute; bottom: -12px; left: 0; width: 22px; height: 20px; background: var(--field); clip-path: polygon(0 0, 100% 0, 100% 6px, 0 100%); }
-.join-step-ask::before { right: 0; left: auto; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 6px); }
-.join-line { margin: 0 0 8px; font: 400 clamp(3.25rem, 15vw, 4.75rem) / 0.92 var(--display); text-transform: uppercase; letter-spacing: 0.005em; }
+.join-step { --field: transparent; position: relative; width: 100%; max-width: 480px; margin: 0 auto; padding: 18px 4px 22px; color: var(--ink); background: var(--field); border-radius: var(--r-card); }
+.join-line { margin: 0 0 8px; font: 700 clamp(2rem, 9vw, 2.75rem) / 1.08 var(--sans); letter-spacing: -0.02em; }
 .join-line + .join-card { margin-top: 14px; }
 .join-login + .join-login { margin-top: 4px; }
-.join-lede { margin: 0 0 14px; max-width: 40ch; color: var(--on-field-muted); }
-.join-card { padding: 16px 18px; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-panel) var(--r-panel) var(--r-panel) var(--r-tail); }
+.join-lede { margin: 0 0 14px; max-width: 40ch; color: var(--muted); }
+.join-card { padding: 18px 18px 20px; background: var(--surface); border-radius: var(--r-card); }
 .join-card .form { color: var(--ink); }
-.join-login { margin: 20px 0 0; color: var(--on-field-muted); }
-.join-login a { color: var(--on-field); font-weight: 700; }
+.join-login { margin: 20px 0 0; color: var(--muted); }
+.join-login a { color: var(--ink); font-weight: 700; }
 .join-back { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px); z-index: 3; width: 100%; max-width: 480px; margin: auto auto 0; justify-content: flex-start; gap: 8px; min-height: 56px; font-weight: 700; }
 .join-back .icon { width: 20px; height: 20px; }
 /* On a phone the Log in bubble fills the screen like the home bubbles (#237, after #218).
@@ -1106,7 +1190,6 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
   .home { --door-h: clamp(380px, calc(100svh - 300px), 580px); width: 100%; max-width: 1240px; margin: 0 auto; padding: 36px 24px 36px; gap: 24px; }
   .home-doors { grid-template-columns: 1fr 1fr; column-gap: 28px; }
   .home-door-help, .home-door-ask { margin: 0; }
-  .home-door::before, .how-field::before, .how-other::before { bottom: -22px; width: 40px; height: 32px; }
   .home-way-in { width: 100%; max-width: 420px; margin: auto auto 0; }
   /* The two doors share rows, so their headlines sit on one line whatever the sentences below them do. */
   .home-doors { grid-template-rows: minmax(0, 1fr) auto auto auto; min-height: calc(var(--door-h) + 20px); }
@@ -1114,21 +1197,27 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
   .home-door-line { grid-area: 2 / 1; align-self: end; }
   .home-door-text { grid-area: 3 / 1; }
   .home-door-go { grid-area: 4 / 1; justify-self: start; }
+  /* A door without photos starts below the photo row, so its card is only as tall as its words (#321). */
+  .home-door-help { grid-column: 1; }
+  .home-door-ask { grid-column: 2; }
+  .home-door:not(:has(.home-mosaic)) { grid-row: 2 / span 3; }
+  .home-door:not(:has(.home-mosaic)) .home-door-line { grid-area: 1 / 1; }
+  .home-door:not(:has(.home-mosaic)) .home-door-text { grid-area: 2 / 1; }
+  .home-door:not(:has(.home-mosaic)) .home-door-go { grid-area: 3 / 1; }
   .home-door { padding: 32px; }
   .home-mosaic { grid-template-rows: repeat(2, 1fr); height: 62%; }
   .home-mosaic img:nth-child(n + 4) { display: block; }
   /* The last seam falls in the gap left of the example column, never through the Example tag. */
   .how-field .home-mosaic { height: 52%; grid-template-rows: 1fr; grid-template-columns: 1fr 1fr calc(400px + 40px + 28px); }
-  .how-field:has(.home-mosaic)::after { background: linear-gradient(to bottom, transparent 22%, var(--field) 50%); }
+  .how-field:has(.home-mosaic)::after { background: linear-gradient(to bottom, transparent 22%, var(--bg) 50%); }
   .home-door:has(.home-mosaic)::after { background: linear-gradient(to bottom, transparent 22%, var(--field) 62%); }
   .how { gap: 26px; max-width: 1240px; min-height: calc(100svh - var(--bar-h)); margin: 0 auto; padding: 24px 24px 32px; }
   .how-field { gap: 28px; padding: 28px 40px 20px; }
   .how-step { display: grid; grid-template-columns: minmax(0, 1fr) 400px; align-items: center; gap: 56px; }
-  .how-line { font-size: 5.5rem; }
+  .how-line { font-size: 3.5rem; }
   .how-other { padding: 16px 40px; }
   .join { gap: 26px; max-width: 1240px; min-height: calc(100svh - var(--bar-h)); margin: 0 auto; padding: 24px 24px 32px; }
   .join-step { padding: 28px 32px 32px; }
-  .join-step::before { bottom: -22px; width: 40px; height: 32px; }
   .join-back { position: relative; bottom: auto; }
 }
 
@@ -1136,9 +1225,11 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
 @media (prefers-reduced-motion: no-preference) {
   .topbar { view-transition-name: topbar; }
   .topbar > nav { view-transition-name: tabbar; }
-  ::view-transition-group(topbar), ::view-transition-group(tabbar) { z-index: 3; animation: none; }
-  ::view-transition-old(topbar), ::view-transition-old(tabbar) { display: none; }
-  ::view-transition-new(topbar), ::view-transition-new(tabbar) { animation: none; }
+  /* Your circle sits outside the foot band on a phone, so it holds still on its own. */
+  @media (max-width: 959px) { .nav-you { view-transition-name: navyou; } }
+  ::view-transition-group(topbar), ::view-transition-group(tabbar), ::view-transition-group(navyou) { z-index: 3; animation: none; }
+  ::view-transition-old(topbar), ::view-transition-old(tabbar), ::view-transition-old(navyou) { display: none; }
+  ::view-transition-new(topbar), ::view-transition-new(tabbar), ::view-transition-new(navyou) { animation: none; }
   /* A post is a sheet on the feed: it slides up over the feed, and back down off it, faster. */
   html:active-view-transition-type(sheet-open)::view-transition-new(root) { animation: sheet-in 320ms var(--ease-out) both; }
   html:active-view-transition-type(sheet-close)::view-transition-old(root) { z-index: 1; animation: sheet-out 240ms cubic-bezier(0.4, 0, 1, 1) both; }

@@ -11,7 +11,7 @@
   const edges = (row, link) => {
     const r = row.getBoundingClientRect();
     const l = link.getBoundingClientRect();
-    return { left: l.left - r.left, right: r.right - l.right };
+    return { left: l.left - r.left, right: r.right - l.right, top: l.top - r.top };
   };
 
   document.addEventListener("click", (event) => {
@@ -36,6 +36,8 @@
     try { sessionStorage.removeItem(KEY); } catch {}
     const to = edges(row, link);
     if (!link.animate || (from.left === to.left && from.right === to.right)) return true;
+    // A circle on another line (your circle at the top right) just lands (#321).
+    if (Math.abs((from.top ?? to.top) - to.top) > 4) return true;
     const pill = getComputedStyle(link, "::before");
     const left = parseFloat(pill.left);
     const right = parseFloat(pill.right);
