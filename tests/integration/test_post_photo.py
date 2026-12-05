@@ -83,7 +83,7 @@ def test_new_post_with_a_photo_shows_it(app: Flask, client: FlaskClient, poster:
     assert post.photo_key and post.photo_key.endswith(".webp")
     assert stored(app, post).read_bytes()[8:12] == b"WEBP"
     page = client.get(f"/posts/{post.id}").get_data(as_text=True)
-    assert f'src="/media/{post.photo_key}" alt="Photo from maria_g"' in page
+    assert f'src="/media/{post.photo_key}" alt="Photo 1 from maria_g"' in page
     assert "Remove photo" in page
     feed = client.get("/feed").get_data(as_text=True)
     assert f'<img class="ticket-photo" src="/media/{post.photo_key}"' in feed
@@ -118,9 +118,9 @@ def test_up_to_five_photos_the_first_is_the_cover(
     assert len(post.photo_keys) == 5 and len(set(post.photo_keys)) == 5
     assert all((photo_dir(app) / key).exists() for key in post.photo_keys)
     page = client.get(f"/posts/{post.id}").get_data(as_text=True)
-    assert f'src="/media/{post.photo_key}" alt="Photo from maria_g"' in page
+    assert f'src="/media/{post.photo_key}" alt="Photo 1 of 5 from maria_g"' in page
     for n, key in enumerate(post.more_photo_keys, start=2):
-        assert f'src="/media/{key}" alt="Photo {n} from maria_g"' in page
+        assert f'src="/media/{key}" alt="Photo {n} of 5 from maria_g"' in page
     feed = client.get("/feed").get_data(as_text=True)
     assert f'<img class="ticket-photo" src="/media/{post.photo_key}"' in feed
     files = [photo_dir(app) / key for key in post.photo_keys]
