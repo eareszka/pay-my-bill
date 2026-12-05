@@ -617,17 +617,18 @@ def test_bad_tips_are_refused(
     fake_client.v1.checkout.sessions.create.assert_not_called()
 
 
-def test_no_tip_inside_the_ios_app(
+def test_no_card_gifts_inside_the_app(
     client: FlaskClient, post: Post, donor: User, fake_client: MagicMock
 ) -> None:
     login_as(client, donor)
     app_ua = {"User-Agent": "Mozilla/5.0 (iPhone) YearnlyApp"}
-    page = client.get(f"/posts/{post.id}", headers=app_ua).get_data(as_text=True)
+    page = client.get(f"/posts/{post.id}/chip-in", headers=app_ua).get_data(as_text=True)
+    assert "Chip in instantly" not in page
     assert "Tip to support Yearnly" not in page
-    client.post(f"/posts/{post.id}/card", data={"amount": "20", "tip": "200"}, headers=app_ua)
-    params = fake_client.v1.checkout.sessions.create.call_args.kwargs["params"]
-    assert len(params["line_items"]) == 1
-    assert "tip_cents" not in params["metadata"]
+    resp = client.post(f"/posts/{post.id}/card", data={"amount": "20"}, headers=app_ua)
+    assert resp.status_code == 404
+    fake_client.v1.checkout.sessions.create.assert_not_called()
+    assert "Chip in instantly" in client.get(f"/posts/{post.id}/chip-in").get_data(as_text=True)
 
 
 def test_a_tip_is_never_part_of_the_gift(

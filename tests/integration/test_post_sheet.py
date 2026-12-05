@@ -148,3 +148,13 @@ def test_hidden_post_has_no_chip_in_or_chat_page(client: FlaskClient, make_user:
     login_as(client, make_user("dev_tom"))
     assert client.get(f"/posts/{post.id}/chip-in").status_code == 404
     assert client.get(f"/posts/{post.id}/chat").status_code == 404
+
+
+def test_the_app_hides_the_chat_preview(client: FlaskClient, make_user: MakeUser) -> None:
+    post = make_post(make_user("maria_g"))
+    login_as(client, make_user("dev_tom"))
+    assert "sheet-chat" in client.get(f"/posts/{post.id}").get_data(as_text=True)
+    app_ua = {"User-Agent": "Mozilla/5.0 (iPhone) YearnlyApp"}
+    page = client.get(f"/posts/{post.id}", headers=app_ua).get_data(as_text=True)
+    assert "sheet-chat" not in page
+    assert "chip-fab" in page

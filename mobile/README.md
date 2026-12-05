@@ -3,8 +3,11 @@
 A Capacitor wrapper that opens https://yearnly.app full-screen as a native iOS app (#193). The site is the app; this folder only holds the shell.
 
 - **App ID:** `app.yearnly.ios` (permanent). **Name:** Yearnly.
-- **Config:** `capacitor.config.json` points `server.url` at the live site. `www/` is only a fallback page.
+- **Config:** `capacitor.config.json` points `server.url` at the live site. `www/index.html` is the page shown when the site can't be reached (`server.errorPath`).
 - **Links** to other sites (Cash App, Venmo, PayPal, Stripe) open outside the app, in Safari or the pay app.
+- **Back:** a swipe from the left edge goes back a page (`MainViewController` in `SceneDelegate.swift`).
+- **Photos:** `Info.plist` holds the camera and photo library reasons. Without them iOS closes the app when someone takes a photo.
+- **Inside the app the site hides** card gifts, the tip, and the chat preview, and it keeps people logged in for 90 days (ADR 0022). It knows the app by `YearnlyApp` in the user agent.
 - **Icon:** `ios/App/App/Assets.xcassets/AppIcon.appiconset` holds the 1024 deck icon (DESIGN.md → App Icon). The launch screen is plain void.
 
 ## Ship a TestFlight build

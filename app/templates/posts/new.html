@@ -60,7 +60,7 @@
       {% endcall %}
       {% if form.require_rules %}
         {% call step("One last thing") %}
-          {% call choice(form.accept_rules) %}I agree to the <a href="{{ url_for('main.rules') }}" target="_blank">Community Rules</a>{% endcall %}
+          {% call choice(form.accept_rules) %}I agree to the <a href="{{ url_for('main.rules') }}"{% if not in_app_shell() %} target="_blank"{% endif %}>Community Rules</a>{% endcall %}
         {% endcall %}
       {% endif %}
       <div class="q-nav">

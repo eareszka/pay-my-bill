@@ -153,6 +153,12 @@ def in_app_shell() -> bool:
     return APP_SHELL_MARKER in (request.user_agent.string or "")
 
 
+def card_gifts_on() -> bool:
+    """Card gifts are offered on the web only: Stripe's fee comes out of the gift, and
+    inside the app the receiver has to get all of it (App Store guideline 3.2.1)."""
+    return enabled() and not in_app_shell()
+
+
 def tip_kept(tip_cents: int) -> int:
     """What Yearnly keeps of a tip: it absorbs Stripe's percentage on the tip, so the
     recipient's share of the charge is the same as with no tip (ADR 0019)."""
