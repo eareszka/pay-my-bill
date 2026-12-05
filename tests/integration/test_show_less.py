@@ -172,6 +172,21 @@ def test_logged_out_choice_lives_in_a_cookie(client: FlaskClient, stack: tuple[P
     assert shown(client) == "Rent"
 
 
+def test_the_feed_script_gets_the_cookie_and_no_page(
+    client: FlaskClient, stack: tuple[Post, Post]
+) -> None:
+    # The card folds in place (#322), so a redirect would only fetch a page nobody reads.
+    inline = {"X-Requested-With": "fetch"}
+    resp = client.post("/feed/less/rent", data={"next": "/feed"}, headers=inline)
+    assert (resp.status_code, resp.location, resp.get_data()) == (204, None, b"")
+    assert f"{COOKIE}=rent" in resp.headers["Set-Cookie"]
+    assert shown(client) == "Bills"
+    resp = client.post("/feed/more/rent", data={"next": "/feed"}, headers=inline)
+    assert resp.status_code == 204
+    assert shown(client) == "Rent"
+    assert client.post("/feed/less/loans", headers=inline).status_code == 404
+
+
 def test_a_tampered_cookie_is_ignored(client: FlaskClient, stack: tuple[Post, Post]) -> None:
     client.set_cookie(COOKIE, "loans,,<script>")
     assert shown(client) == "Rent"

@@ -5,6 +5,8 @@
   const feed = document.querySelector("[data-feed]");
   const status = document.querySelector("[data-feed-status]");
   const LOAD_AHEAD = "900px 0px";
+  // Show less and Undo tell the server they're kept in place, so it answers 204, not a redirect.
+  const INLINE = { "X-Requested-With": "fetch" };
   let loading = false;
 
   const say = (words) => { if (status) status.textContent = words; };
@@ -93,8 +95,8 @@
       body.set("csrf_token", form.querySelector('input[name="csrf_token"]')?.value ?? "");
       undo.disabled = true;
       try {
-        const response = await fetch(`/feed/more/${encodeURIComponent(category)}`, { method: "POST", body, credentials: "same-origin", redirect: "manual" });
-        if (!response.ok && response.type !== "opaqueredirect") throw new Error(String(response.status));
+        const response = await fetch(`/feed/more/${encodeURIComponent(category)}`, { method: "POST", body, credentials: "same-origin", headers: INLINE });
+        if (!response.ok) throw new Error(String(response.status));
         hidden.forEach((each) => { each.hidden = false; });
         note.remove();
         card.querySelector(".post-title a")?.focus();
@@ -120,8 +122,8 @@
       event.preventDefault();
       form.closest("details")?.removeAttribute("open");
       try {
-        const response = await fetch(form.action, { method: "POST", body: new FormData(form), credentials: "same-origin", redirect: "manual" });
-        if (!response.ok && response.type !== "opaqueredirect") throw new Error(String(response.status));
+        const response = await fetch(form.action, { method: "POST", body: new FormData(form), credentials: "same-origin", headers: INLINE });
+        if (!response.ok) throw new Error(String(response.status));
         fold(form);
       } catch {
         form.submit();

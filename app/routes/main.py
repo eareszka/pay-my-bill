@@ -129,16 +129,24 @@ def category_or_404(value: str) -> PostCategory:
     return PostCategory(value)
 
 
+def kept_or_back() -> Response:
+    """The feed script folds the card where it is, so it needs only the cookie; a plain form
+    post goes back to the page it came from (#322)."""
+    if request.headers.get("X-Requested-With") == "fetch":
+        return Response(status=204)
+    return redirect(safe_next(request.form.get("next")))
+
+
 @bp.post("/feed/less/<category>")
 def less(category: str) -> Response:
-    response = redirect(safe_next(request.form.get("next")))
+    response = kept_or_back()
     show_less.save(show_less.chosen() | {category_or_404(category)}, response)
     return response
 
 
 @bp.post("/feed/more/<category>")
 def more(category: str) -> Response:
-    response = redirect(safe_next(request.form.get("next")))
+    response = kept_or_back()
     show_less.save(show_less.chosen() - {category_or_404(category)}, response)
     return response
 
