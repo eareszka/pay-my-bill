@@ -86,7 +86,7 @@
   color-scheme: light;
 }
 /* A ring drawn outside a white surface falls on the black ground, so it turns white there. */
-:where(.ask-strip, .home-door, .sheet-close, .q-photo-box, .card):focus-visible, .q-photo-box:has(input:focus-visible) { outline-color: #ffffff; }
+:is(.ask-strip, .home-door, .sheet-close, .card, .how-nav .how-back):focus-visible { outline-color: #ffffff; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -176,7 +176,7 @@ h3.section-title { font-size: 1rem; }
   background: var(--bg);
 }
 .topbar a { color: inherit; text-decoration: none; }
-.brand { padding-block: 8px; font: 400 1.625rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; font: 400 1.625rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; }
 /* The front door (home and the How stories, logged out) has no bar and no nav (#196, #205). */
 .front-door { --nav-h: 0px; }
 .topbar > nav {
@@ -252,16 +252,15 @@ h3.section-title { font-size: 1rem; }
   background: var(--bg);
 }
 .deck-layout > .tabs {
-  position: absolute;
-  inset: 0 0 auto;
+  position: relative;
   z-index: 3;
   display: flex;
+  flex: none;
   justify-content: center;
   gap: 6px;
   margin: 0;
-  padding: 8px 16px;
+  padding: 4px 16px 0;
   border: 0;
-  pointer-events: none;
 }
 .deck-layout > .tabs a {
   display: inline-flex;
@@ -269,15 +268,13 @@ h3.section-title { font-size: 1rem; }
   min-height: 44px;
   padding: 0 16px;
   font-weight: 700;
-  color: var(--on-field-muted);
+  color: var(--muted);
   text-decoration: none;
   border-radius: var(--pill);
-  pointer-events: auto;
 }
-.deck-layout > .tabs a:hover, .deck-layout > .tabs a[aria-current="page"] { color: var(--on-field); }
-.deck-layout > .tabs a[aria-current="page"] { color: var(--on-shell); }
-.deck-layout > .tabs a[aria-current="page"]::before { background: var(--press); }
-.deck-layout > .tabs :focus-visible { outline-color: var(--on-field); }
+.deck-layout > .tabs a:hover { color: var(--ink); }
+.deck-layout > .tabs a[aria-current="page"] { color: var(--on-accent); }
+.deck-layout > .tabs a[aria-current="page"]::before { background: var(--accent); }
 
 .deck { position: absolute; inset: 0; }
 .deck .deck-ticket { inset: 8px; overflow: hidden; border-radius: var(--r-card); }
@@ -309,7 +306,7 @@ h3.section-title { font-size: 1rem; }
 /* With no photo, the title leads from the top and the who, story and amount hold the bottom (#208). */
 .deck-ticket:not(.has-photo) .card-title { margin-block: 0 auto; }
 .card-title { margin-block: auto; font: 700 clamp(1.75rem, 7.5vw, 2.25rem) / 1.1 var(--sans); letter-spacing: -0.015em; overflow-wrap: break-word; }
-.card-title a { color: inherit; text-decoration: none; }
+.card-title a { display: block; min-height: 44px; color: inherit; text-decoration: none; }
 .card-title a::after { content: ""; position: absolute; inset: 0; }
 .deck-ticket:hover .card-title a { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.08em; }
 .card-title a:focus-visible { outline: none; }
@@ -334,6 +331,10 @@ h3.section-title { font-size: 1rem; }
   flex-direction: column;
   align-items: center;
   gap: 14px;
+  /* It sits on the card's white, so it carries that white with it. */
+  padding: 6px 2px;
+  background: var(--surface);
+  border-radius: var(--pill);
   pointer-events: none;
 }
 .rail-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; color: var(--on-field); text-decoration: none; pointer-events: auto; }
@@ -571,8 +572,8 @@ h1:has(+ .q-form[data-steps="on"]), .q-form[data-steps="on"] .q-step .field > la
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-secondary { color: var(--ink); background: var(--fill); border-color: transparent; }
 .btn-secondary:hover:not(:disabled) { background: var(--fill-hover); border-color: transparent; }
-.btn-danger { color: var(--action-fg); background: var(--bad); }
-.btn-danger:hover:not(:disabled) { background: var(--bad-text); }
+.btn-danger { color: var(--action-fg); background: #c4302b; }
+.btn-danger:hover:not(:disabled) { background: #a5241e; }
 
 /* The redesign's shared pieces (#321): a white card, a round icon button, and a small tag. */
 .card { margin: 0 0 6px; padding: 14px; background: var(--surface); border-radius: var(--r-card); }
@@ -717,7 +718,7 @@ a.post-create { display: flex; width: 100%; min-height: 52px; font-size: 1.0625r
 .report-link a, .join-login a, .form ~ p > a:only-child, .card-head a { padding-block: 14px; }
 /* Where a link is laid out as a box, a matching negative margin keeps the row its old height. */
 .site-footer a { padding-block: 14px; margin-block: -14px; }
-.site-footer a { padding-inline: 4px; margin-inline: -4px; }
+.site-footer a { display: inline-block; min-width: 44px; padding-inline: 4px; margin-inline: -4px; text-align: center; }
 .leader-list a { padding-block: 10px; margin-block: -10px; }
 .admin-item { margin-bottom: 12px; }
 .admin-item h3 { margin: 0 0 4px; font-size: 1rem; }
@@ -728,7 +729,7 @@ a.post-create { display: flex; width: 100%; min-height: 52px; font-size: 1.0625r
 .q-photo-box { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden; border: 1.5px dashed var(--edge); border-radius: var(--radius); background: var(--surface) center / cover no-repeat; cursor: pointer; transition: border-color var(--fast) ease-out, transform var(--fast) var(--ease-out); }
 .q-photo-box:hover { border-color: var(--ink); }
 .q-photo-box:active { transform: scale(0.97); }
-.q-photo-box:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.q-photo-box:has(input:focus-visible) { outline: 2px solid #ffffff; outline-offset: 2px; }
 .q-photo-box:has(input[aria-invalid="true"]):not(.has-file) { border: 2px solid var(--bad); }
 .q-photo-box input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .q-photo-add { display: grid; place-items: center; width: 36px; height: 36px; color: var(--on-shell); background: var(--press); border-radius: 50%; pointer-events: none; }
@@ -877,7 +878,7 @@ body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-ins
   .deck-side .group { margin: 0; }
   .card-body { padding: 32px; }
   .card-title { margin-block: auto 0; }
-  .rail { display: contents; }
+  .rail { display: contents; background: none; }
   .deck-back { grid-area: back; justify-self: start; }
   .deck-next { grid-area: next; justify-self: end; }
   .rail-btn { font-size: 0.8125rem; color: var(--muted); }
