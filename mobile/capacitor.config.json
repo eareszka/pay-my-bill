@@ -6,11 +6,11 @@
     "url": "https://yearnly.app",
     "cleartext": false
   },
-  "backgroundColor": "#3a7558",
+  "backgroundColor": "#000000",
   "appendUserAgent": "YearnlyApp",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#3a7558",
+    "backgroundColor": "#000000",
     "scheme": "Yearnly"
   }
 }

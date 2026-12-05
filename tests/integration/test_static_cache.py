@@ -17,7 +17,7 @@ def test_static_urls_carry_the_file_hash(app: Flask, client: FlaskClient) -> Non
     href = css_href(client.get("/how/help").get_data(as_text=True))
     assert href.endswith(str(version_of(app, "css/app.css")))
     page = client.get("/how/help").get_data(as_text=True)
-    assert 'href="/static/fonts/public-sans-400.woff2"' in page
+    assert 'href="/static/fonts/league-gothic-400.woff2"' in page
 
 
 def test_current_version_is_kept_for_a_year(client: FlaskClient) -> None:
