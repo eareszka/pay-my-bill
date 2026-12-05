@@ -5,6 +5,11 @@
   <span class="avatar avatar-{{ size }}" aria-hidden="true">{{ user.username[:1] | upper }}</span>
 {%- endmacro %}
 
+{# A person as one row (#334): their circle, name and one fact, leading to their profile. #}
+{% macro person_row(user, detail="") -%}
+  <li><a class="person-row" href="{{ url_for('profile.show', username=user.username) }}">{{ avatar(user) }}<span class="who-words"><span class="who-name">{{ user.username }}</span>{% if detail %}<span class="byline">{{ detail }}</span>{% endif %}</span></a></li>
+{%- endmacro %}
+
 {# Back names where it goes; nav.js steps back through history when that's where you came from, so the
    page you return to keeps its place. Without JavaScript it's a plain link. #}
 {% macro back_pill(href, label) -%}

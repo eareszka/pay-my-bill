@@ -1,0 +1,12 @@
+{# A post folded to one row (#334): its cover, title, byline and how far along, leading to the post. #}
+{% from "_ui.html" import avatar, byline %}
+<li>
+  <a class="post-row" href="{{ url_for('posts.show', post_id=post.id) }}">
+    {% if post.photo_key %}<img class="post-row-photo" src="{{ photo_url(post.photo_key) }}" alt="" width="56" height="56" loading="lazy" decoding="async">{% else %}{{ avatar(post.user) }}{% endif %}
+    <span class="post-row-words">
+      <strong class="post-row-title">{{ post.title }}</strong>
+      {{ byline(post) }}
+      <span class="post-row-amounts"><strong>{{ post.raised_cents | cents }}</strong> of {{ post.goal_cents | cents }}</span>
+    </span>
+  </a>
+</li>

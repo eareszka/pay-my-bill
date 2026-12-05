@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{# Activity (#334): what needs you, behind the bell. What lived on your profile before the rebuild. #}
+{% block title %}Activity · Yearnly{% endblock %}
+{% block body_class %}page activity-page{% endblock %}
+{% block topbar_lead %}<h1 class="screen-title">Activity</h1>{% endblock %}
+{% block content %}
+  {% if news %}
+    <section class="card gift-news" role="status" aria-label="Gift news">
+      {% for gift in news %}<p>{{ gift.post.user.username }} confirmed your {{ gift.amount_cents | cents }}.</p>{% endfor %}
+      {% if helped %}<p class="gift-news-total">You've helped {{ helped }} {{ "person" if helped == 1 else "people" }}.</p>{% endif %}
+    </section>
+  {% endif %}
+  {% if to_confirm %}
+    <div class="card activity-card">{% include "gifts/_to_confirm.html" %}</div>
+  {% endif %}
+  {% if owed %}
+    <section class="card activity-card" aria-labelledby="owed-title">
+      <h2 class="section-title" id="owed-title">Updates owed <span class="count">{{ owed | length }}</span></h2>
+      <p class="hint">Tell the people who helped how it went. Posters who follow through get first shot at the top of the feed.</p>
+      <ul class="owed-list">
+        {% for post in owed %}
+          <li>
+            <a class="owed-title" href="{{ url_for('posts.show', post_id=post.id) }}">{{ post.title }}</a>
+            <span class="chip{% if post.update_overdue %} chip-disputed{% endif %}">{% if post.update_overdue %}Overdue since {{ post.update_last_day | date }}{% else %}Due by {{ post.update_last_day | date }}{% endif %}</span>
+            <a class="btn" href="{{ url_for('posts.show', post_id=post.id, _anchor='update') }}">Post update</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+  {% if not news and not to_confirm and not owed %}
+    <div class="activity-clear">
+      <p class="activity-clear-title">Nothing needs you right now.</p>
+      <p>Gifts to confirm and updates you owe show up here.</p>
+    </div>
+  {% endif %}
+  <section class="card activity-card" id="your-gifts" aria-labelledby="your-gifts-title">
+    <h2 class="section-title" id="your-gifts-title">Your gifts</h2>
+    {% include "gifts/_sent.html" %}
+  </section>
+{% endblock %}

@@ -133,9 +133,11 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
     demo.register(app)
     errors.register(app)
 
+    from app.routes.activity import bp as activity_bp
     from app.routes.admin import bp as admin_bp
     from app.routes.auth import bp as auth_bp
     from app.routes.card_gifts import bp as card_bp
+    from app.routes.discover import bp as discover_bp
     from app.routes.gifts import bp as gifts_bp
     from app.routes.health import bp as health_bp
     from app.routes.leaders import bp as leaders_bp
@@ -152,6 +154,8 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
     app.register_blueprint(posts_bp)
     app.register_blueprint(gifts_bp)
     app.register_blueprint(leaders_bp)
+    app.register_blueprint(discover_bp)
+    app.register_blueprint(activity_bp)
     app.register_blueprint(reports_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(stripe_bp)

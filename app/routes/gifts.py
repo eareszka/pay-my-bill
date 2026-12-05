@@ -1,7 +1,6 @@
 import smtplib
 from collections import defaultdict
 from datetime import timedelta
-from typing import Any
 
 import click
 from flask import (
@@ -102,7 +101,7 @@ def send_gift_notice(donation: Donation) -> None:
         f"{format_cents(donation.amount_cents)} via {donation.method.label}{as_name(donation)} "
         f'for "{post.title}".\n\nCheck {donation.method.label}, then answer in one tap:\n'
         f"{answer_link(donation)}\n\n"
-        f"Or see them on your profile: {site_url('gifts.index')}"
+        f"Or see them in Activity: {site_url('gifts.index')}"
     )
     send_later(post.user.email, f"{donation.donor.username} sent you a gift", body)
 
@@ -207,9 +206,10 @@ def sent_by(user: User) -> list[Donation]:
 @bp.get("/gifts")
 @login_required
 def index() -> Response:
-    # Gifts live on your profile now (#132); old links and emails land there.
-    args: dict[str, Any] = {k: v for k, v in request.args.items() if k in ("dispute", "tab")}
-    return redirect(url_for("profile.show", username=current_user.username, **args))
+    # Gifts live under the bell now (#334); old links and emails land there.
+    anchor = "your-gifts" if request.args.get("tab") == "chipped" else None
+    dispute = request.args.get("dispute", type=int)
+    return redirect(url_for("activity.index", dispute=dispute, _anchor=anchor))
 
 
 def locked_gift(donation_id: int, owner_id: int) -> Donation:
@@ -285,7 +285,7 @@ def count_confirmed(donation: Donation, already_heard: bool) -> tuple[Post, bool
 @login_required
 def resolve(donation_id: int, action: str) -> Response:
     flash(*settle(locked_gift(donation_id, current_user.id), action))
-    return redirect(url_for("profile.show", username=current_user.username))
+    return redirect(url_for("activity.index"))
 
 
 def answer_link(donation: Donation) -> str:

@@ -67,7 +67,7 @@
   accent-color: var(--accent);
 }
 /* Every white surface: dark ink, light fills and strokes. Listed once, so a card anywhere reads the same. */
-:where(.post-card, .menu-panel, .group, .rewards, .join-card, .chat, .ask-strip, .home-door, .how-other, .how-ask,
+:where(.post-card, .menu-panel, .rows, .group, .rewards, .join-card, .chat, .ask-strip, .home-door, .how-other, .how-ask,
   .how-nav .how-back, .q-photo-box, .q-photo-tag, .card) {
   --bg: #f2f2f7;
   --ink: #000000;
@@ -249,6 +249,64 @@ h3.section-title { font-size: 1rem; }
   font-variant-numeric: tabular-nums;
 }
 .container { max-width: 640px; margin: 0 auto; padding: 16px; }
+
+/* The bell (#334): Activity, with the gifts waiting for you counted on it. */
+.nav-bell { position: relative; isolation: isolate; display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink); background: var(--nav-fill); border-radius: 50%; transition: background-color var(--fast) ease-out; }
+.nav-bell:hover { background: var(--nav-fill-hover); }
+.nav-bell .icon { width: 22px; height: 22px; }
+.nav-bell[aria-current="page"] { color: var(--on-accent); background: var(--accent); }
+.nav-bell[aria-current="page"] .icon { stroke-width: 2.5; }
+
+/* Discover (#334): a search field, the kinds of asks as chips, then short lists that each lead somewhere. */
+.discover-page .container, .activity-page .container { padding: 6px 8px 16px; }
+.search { position: relative; display: flex; align-items: center; margin: 4px 0 10px; }
+.search > .icon { position: absolute; left: 16px; width: 20px; height: 20px; color: var(--muted); pointer-events: none; }
+.search input { width: 100%; min-height: 48px; padding: 12px 52px 12px 46px; font: inherit; color: var(--ink); background: var(--fill); border: 1.5px solid transparent; border-radius: var(--pill); appearance: none; transition: border-color var(--fast) ease-out; }
+.search input:hover { border-color: var(--edge); }
+.search input:focus-visible { border-color: var(--ink); outline-offset: 1px; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search-clear { position: absolute; right: 2px; background: none; }
+.chips { display: flex; gap: 8px; margin: 0 -8px 4px; padding: 0 8px 8px; overflow-x: auto; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip-link { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; background: var(--fill); border-radius: var(--pill); transition: background-color var(--fast) ease-out; }
+.chip-link:hover { background: var(--fill-hover); }
+.chip-link[aria-current="page"] { color: var(--on-accent); background: var(--accent); }
+.discover-section { margin-top: 16px; }
+.discover-section > .section-title, .section-head { margin: 0 8px 8px; }
+.discover-section > .hint { margin: -4px 8px 10px; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.section-head .section-title { margin: 0; }
+.section-more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--accent-ink); text-decoration: none; }
+.section-more:hover { text-decoration: underline; }
+/* A list of rows in one white card: posts folded to a line, or people. */
+.rows { margin: 0; padding: 6px; list-style: none; color: var(--ink); background: var(--surface); border-radius: var(--r-card); }
+.post-row, .person-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 10px; color: inherit; text-decoration: none; border-radius: 22px; transition: background-color var(--fast) ease-out; }
+.post-row:hover, .person-row:hover { background: var(--fill); }
+.post-row:focus-visible, .person-row:focus-visible { outline-offset: -2px; }
+.post-row-photo { flex: none; width: 56px; height: 56px; object-fit: cover; background: var(--fill); border-radius: var(--radius); }
+.post-row-words { display: flex; flex-direction: column; min-width: 0; }
+.post-row-title { overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.post-row-amounts { font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.post-row-amounts strong { color: var(--ink); }
+.discover-note { margin: 8px; color: var(--muted); }
+.discover-note a, .discover-empty a { color: var(--ink); font-weight: 700; }
+.discover-empty { padding: 28px 8px 8px; color: var(--muted); }
+.discover-empty p { margin: 0; }
+.discover-empty-title { margin-bottom: 6px !important; font: 700 1.375rem/1.2 var(--sans); color: var(--ink); overflow-wrap: anywhere; }
+
+/* Activity (#334): what needs you first, each in its own card, and your gifts last. */
+.activity-card { margin: 0 0 6px; padding: 18px 16px; }
+.activity-card .gift-section { margin: 0; }
+.activity-card > .section-title + .gift-section { margin-top: 4px; }
+.card.gift-news { padding: 16px 18px; background: var(--good-tint); }
+.owed-list { margin: 10px 0 0; padding: 0; list-style: none; }
+.owed-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.owed-title { flex: 1 1 100%; font-weight: 700; text-decoration: none; }
+.owed-title:hover { text-decoration: underline; }
+.owed-list .btn { margin-left: auto; }
+.activity-clear { padding: 24px 12px 20px; }
+.activity-clear p { margin: 0; color: var(--muted); }
+.activity-clear-title { margin-bottom: 6px !important; font: 700 1.375rem/1.2 var(--sans); color: var(--ink) !important; }
 
 /* Back names where it goes (#322): a dark pill with a chevron, top left of every detail screen. */
 .back-pill { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; min-height: 44px; padding: 0 16px 0 10px; font-weight: 700; color: var(--ink); background: var(--nav-fill); border-radius: var(--pill); transition: background-color var(--fast) ease-out, transform var(--fast) var(--ease-out); }

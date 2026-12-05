@@ -42,11 +42,12 @@ def test_requires_login(client: FlaskClient) -> None:
     assert client.get("/gifts").location.startswith("/login")
 
 
-def test_gifts_page_moved_to_profile(client: FlaskClient, poster: User) -> None:
+def test_gifts_page_moved_to_activity(client: FlaskClient, poster: User) -> None:
+    # Gifts live under the bell (#334).
     login_as(client, poster)
-    assert client.get("/gifts").location == "/u/maria_g"
+    assert client.get("/gifts").location == "/activity"
     assert client.get("/gifts?dispute=4&tab=chipped&x=1").location == (
-        "/u/maria_g?dispute=4&tab=chipped"
+        "/activity?dispute=4#your-gifts"
     )
 
 
@@ -71,7 +72,7 @@ def test_lists_gifts_to_confirm_and_my_gifts(
     assert '<p class="gift-amount">$9</p>' not in to_confirm
     gift_id = waiting.id
     assert f'action="/gifts/{gift_id}/confirm"' in to_confirm
-    assert f'href="/u/maria_g?dispute={gift_id}#gift-{gift_id}">Didn\'t get it</a>' in to_confirm
+    assert f'href="/activity?dispute={gift_id}#gift-{gift_id}">Didn\'t get it</a>' in to_confirm
     assert "as not received?" not in to_confirm
     assert '<span class="gift-list-amount">$15</span>' in sent
     assert 'chip-disputed">Not received' in sent
@@ -85,7 +86,7 @@ def test_dispute_asks_before_acting(client: FlaskClient, poster: User, donor: Us
     assert "Mark $20 from dev_tom as not received? They won't get credit for it." in page
     assert f'action="/gifts/{first.id}/dispute"' in page
     assert f'action="/gifts/{first.id}/confirm"' not in page
-    assert f'href="/u/maria_g#gift-{first.id}">Cancel</a>' in page
+    assert f'href="/activity#gift-{first.id}">Cancel</a>' in page
     assert f'action="/gifts/{second.id}/confirm"' in page
     assert first.status is DonationStatus.PENDING
 
@@ -94,8 +95,9 @@ def test_empty_states(client: FlaskClient, poster: User) -> None:
     login_as(client, poster)
     page = client.get("/gifts", follow_redirects=True).get_data(as_text=True)
     assert "To confirm" not in page
-    assert "You haven't posted yet." in page
-    assert "No gifts yet." in client.get("/u/maria_g?tab=chipped").get_data(as_text=True)
+    assert "Nothing needs you right now." in page
+    assert "No gifts yet." in page
+    assert "You haven't posted yet." in client.get("/u/maria_g").get_data(as_text=True)
 
 
 def test_confirm_counts_toward_progress(client: FlaskClient, poster: User, donor: User) -> None:
@@ -103,7 +105,7 @@ def test_confirm_counts_toward_progress(client: FlaskClient, poster: User, donor
     gift = add_gift(post, donor, 2_000)
     login_as(client, poster)
     resp = resolve(client, gift)
-    assert resp.location == "/u/maria_g"
+    assert resp.location == "/activity"
     assert gift.status is DonationStatus.CONFIRMED
     assert gift.resolved_at is not None
     assert (post.raised_cents, post.status) == (2_000, PostStatus.OPEN)
@@ -116,7 +118,7 @@ def test_dispute_does_not_count(client: FlaskClient, poster: User, donor: User) 
     post = add_post(poster)
     gift = add_gift(post, donor)
     login_as(client, poster)
-    assert resolve(client, gift, "dispute").location == "/u/maria_g"
+    assert resolve(client, gift, "dispute").location == "/activity"
     assert gift.status is DonationStatus.DISPUTED
     assert gift.resolved_at is not None
     assert post.raised_cents == 0
@@ -173,7 +175,7 @@ def test_unknown_gift_or_action(client: FlaskClient, poster: User, donor: User, 
 def test_already_handled(client: FlaskClient, poster: User, donor: User) -> None:
     gift = add_gift(add_post(poster), donor, status=DonationStatus.CONFIRMED)
     login_as(client, poster)
-    assert resolve(client, gift, "dispute").location == "/u/maria_g"
+    assert resolve(client, gift, "dispute").location == "/activity"
     assert gift.status is DonationStatus.CONFIRMED
     assert "That gift was already handled." in client.get("/gifts", follow_redirects=True).get_data(
         as_text=True

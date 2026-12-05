@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{# Discover (#334): search open asks and people, browse by kind of ask, or start from what's close to done. #}
+{% from "_ui.html" import avatar, person_row %}
+{% block title %}{% if q %}{{ q }} · {% endif %}Discover · Yearnly{% endblock %}
+{% block body_class %}page discover-page{% endblock %}
+{% block topbar_lead %}<h1 class="screen-title">Discover</h1>{% endblock %}
+{% block content %}
+  <form class="search" role="search" method="get" action="{{ url_for('discover.index') }}">
+    <label class="sr-only" for="q">Search asks and people</label>
+    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="Search asks and people" maxlength="80" autocomplete="off" enterkeyhint="search">
+    {% if q or category %}<a class="icon-btn search-clear" href="{{ url_for('discover.index') }}" aria-label="Clear"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></a>{% endif %}
+  </form>
+  <nav class="chips" aria-label="Kinds of asks">
+    {% for each in categories %}
+      <a class="chip-link" href="{{ url_for('discover.index', category=each.value) }}"{% if category == each %} aria-current="page"{% endif %}><span aria-hidden="true">{{ each.emoji }}</span> {{ each.label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if too_short %}
+    <p class="discover-note">Type at least two letters to search.</p>
+  {% elif q %}
+    {% if people %}
+      <section class="discover-section" aria-labelledby="people-title">
+        <h2 class="section-title" id="people-title">People</h2>
+        <ul class="rows">{% for person in people %}{{ person_row(person, person.region or "") }}{% endfor %}</ul>
+      </section>
+    {% endif %}
+    {% if posts %}
+      <section class="discover-section" aria-labelledby="asks-title">
+        <h2 class="section-title" id="asks-title">Asks</h2>
+        <div class="feed">{% for post in posts %}{% include "posts/_card.html" %}{% endfor %}</div>
+      </section>
+    {% endif %}
+    {% if not people and not posts %}
+      <div class="discover-empty">
+        <p class="discover-empty-title">Nothing matches “{{ q }}”.</p>
+        <p>Only open asks and people show up here. Try fewer words, or pick a kind of ask above.</p>
+      </div>
+    {% endif %}
+  {% elif category %}
+    <section class="discover-section" aria-labelledby="kind-title">
+      <h2 class="section-title" id="kind-title"><span aria-hidden="true">{{ category.emoji }}</span> {{ category.label }}</h2>
+      {% if posts %}
+        <div class="feed">{% for post in posts %}{% include "posts/_card.html" %}{% endfor %}</div>
+      {% else %}
+        <p class="discover-note">No open asks in {{ category.label }} right now.</p>
+      {% endif %}
+    </section>
+  {% else %}
+    {% if almost %}
+      <section class="discover-section" aria-labelledby="almost-title">
+        <h2 class="section-title" id="almost-title">Almost there</h2>
+        <p class="hint">Asks closest to their goal, by gifts their posters confirmed.</p>
+        <ul class="rows">{% for post in almost %}{% include "posts/_row.html" %}{% endfor %}</ul>
+      </section>
+    {% endif %}
+    {% if current_user.is_authenticated %}
+      <section class="discover-section" aria-labelledby="near-title">
+        <h2 class="section-title" id="near-title">Near you</h2>
+        {% if nearby %}
+          <ul class="rows">{% for post in nearby %}{% include "posts/_row.html" %}{% endfor %}</ul>
+        {% elif region %}
+          <p class="discover-note">No other open asks in {{ region }} right now.</p>
+        {% else %}
+          <p class="discover-note"><a href="{{ url_for('profile.edit') }}">Add your city and state</a> to see asks near you.</p>
+        {% endif %}
+      </section>
+    {% endif %}
+    {% if newcomers %}
+      <section class="discover-section" aria-labelledby="new-title">
+        <h2 class="section-title" id="new-title">New here</h2>
+        <p class="hint">First asks from people new to Yearnly.</p>
+        <ul class="rows">{% for post in newcomers %}{% include "posts/_row.html" %}{% endfor %}</ul>
+      </section>
+    {% endif %}
+    <section class="discover-section" aria-labelledby="helpers-title">
+      <div class="section-head">
+        <h2 class="section-title" id="helpers-title">Top helpers this week</h2>
+        <a class="section-more" href="{{ url_for('leaders.index') }}">All leaders</a>
+      </div>
+      {% if helpers %}
+        <ul class="rows">{% for row in helpers %}{{ person_row(row.user, row.people ~ (" person" if row.people == 1 else " people") ~ " helped") }}{% endfor %}</ul>
+      {% else %}
+        <p class="discover-note">No one has a confirmed gift this week yet. <a href="{{ url_for('main.index') }}">Find someone to help</a>.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/viewer.js') }}" defer></script>
+{% endblock %}

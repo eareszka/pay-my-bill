@@ -44,13 +44,18 @@
     <nav aria-label="Main">
       <div class="nav-main">
         {{ nav_link("main.index", "feed", "Feed") }}
+        {{ nav_link("discover.index", "discover", "Discover") }}
         {{ nav_link("leaders.index", "leaders", "Leaders") }}
         {% if current_user.is_authenticated and current_user.is_admin %}{{ nav_link("admin.queue", "admin", "Admin") }}{% endif %}
       </div>
       {% if current_user.is_authenticated %}
         <div class="nav-post">{{ nav_link("posts.new", "plus", "Post") }}</div>
+        {# The bell opens Activity and counts the gifts waiting for you (#334, owner's pick on #320). #}
         {% set gift_badge %}{% if pending_gift_count %}<span class="badge" aria-hidden="true">{{ pending_gift_count }}</span><span class="sr-only">, {{ pending_gift_count }} to confirm</span>{% endif %}{% endset %}
-        <div class="nav-you"><a class="nav-user" href="{{ url_for('profile.show', username=current_user.username) }}"{% if request.endpoint == 'profile.edit' or (request.view_args and request.view_args.get('username') == current_user.username) %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-you"/></svg><span class="nav-label">{{ current_user.username }}</span>{{ gift_badge }}</a></div>
+        <div class="nav-you">
+          <a class="nav-bell" href="{{ url_for('activity.index') }}"{% if request.endpoint == 'activity.index' %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="sr-only">Activity</span>{{ gift_badge }}</a>
+          <a class="nav-user" href="{{ url_for('profile.show', username=current_user.username) }}"{% if request.endpoint == 'profile.edit' or (request.view_args and request.view_args.get('username') == current_user.username) %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-you"/></svg><span class="nav-label">{{ current_user.username }}</span></a>
+        </div>
       {% else %}
         <div class="nav-you">{{ nav_link("auth.login", "login", "Log in") }}<a class="btn topbar-signup" href="{{ url_for('auth.signup') }}">Sign up</a></div>
       {% endif %}

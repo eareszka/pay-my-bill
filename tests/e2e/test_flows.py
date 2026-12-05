@@ -11,7 +11,7 @@ from playwright.sync_api import expect
 from sqlalchemy import select
 
 from app.extensions import db
-from app.models import Post, PostStatus, User
+from app.models import Donation, PaymentMethod, Post, PostKind, PostStatus, User
 from tests.conftest import jpeg
 from tests.e2e.checks import assert_clean, long_motion
 from tests.e2e.conftest import LiveServer, Ui, UiFactory
@@ -358,11 +358,60 @@ def test_log_in_bubble_fills_the_phone(ui: Ui) -> None:
 
 
 @pytest.mark.parametrize("size", ["mobile"])
-def test_to_confirm_badge_floats_on_the_you_tab(ui: Ui) -> None:
+def test_to_confirm_badge_floats_on_the_bell(ui: Ui) -> None:
     ui.login("dev_tom")  # the seed leaves dev_tom a gift to confirm
-    you = ui.page.locator(".nav-user")
-    expect(you.locator(".badge")).to_be_visible()
-    assert you.locator(".badge").evaluate("el => getComputedStyle(el).position") == "absolute"
+    bell = ui.page.locator(".nav-bell")
+    expect(bell.locator(".badge")).to_be_visible()
+    assert bell.locator(".badge").evaluate("el => getComputedStyle(el).position") == "absolute"
+
+
+def waiting_gift(live_server: LiveServer) -> str:
+    """A new poster with one gift waiting for them to confirm; returns the poster's username."""
+    poster, donor = live_server.make_user("bell"), live_server.make_user("giver")
+    with live_server.app.app_context():
+        owner = db.session.scalars(select(User).where(User.username == poster)).one()
+        giver = db.session.scalars(select(User).where(User.username == donor)).one()
+        post = Post(
+            user=owner, kind=PostKind.NEED, title="Power bill", body="Short.", goal_cents=8_000
+        )
+        gift = Donation(post=post, donor=giver, amount_cents=1_500, method=PaymentMethod.VENMO)
+        db.session.add_all([post, gift])
+        db.session.commit()
+    return poster
+
+
+def test_the_bell_opens_activity_and_confirming_clears_it(ui: Ui, live_server: LiveServer) -> None:
+    ui.login(waiting_gift(live_server))
+    expect(ui.page.locator(".nav-bell .badge")).to_have_text("1")
+    ui.page.locator(".nav-bell").click()
+    ui.page.wait_for_url(re.compile(r"/activity$"))
+    ui.check("activity")
+    ui.submit(".gift form[action$='/confirm'] button")
+    expect(ui.page.locator(".flash-success")).to_be_visible()
+    expect(ui.page.locator(".nav-bell .badge")).to_have_count(0)
+    ui.check("activity-confirmed")
+    assert_clean(ui)
+
+
+def test_discover_finds_a_person_then_their_ask(ui: Ui, live_server: LiveServer) -> None:
+    ui.login(live_server.make_user("finder"))
+    ui.page.locator(".topbar > nav a[href='/discover']").click()
+    ui.page.wait_for_url(re.compile(r"/discover$"))
+    ui.check("discover")
+    ui.page.fill("#q", "maria")
+    with ui.page.expect_navigation():
+        ui.page.press("#q", "Enter")
+    ui.settle()
+    ui.page.wait_for_url(re.compile(r"/discover\?q=maria"))
+    ui.check("discover-results")
+    ui.page.locator(".person-row[href='/u/maria_g']").click()
+    ui.page.wait_for_url(re.compile(r"/u/maria_g$"))
+    ui.page.locator(".profile-posts a.gift-list-title").first.click()
+    ui.page.wait_for_url(re.compile(r"/posts/\d+$"))
+    expect(ui.page.locator(".back-pill")).to_contain_text("maria_g")
+    ui.page.locator(".back-pill").click()
+    ui.page.wait_for_url(re.compile(r"/u/maria_g$"))
+    assert_clean(ui)
 
 
 PULL_DOWN = """() => {
