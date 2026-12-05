@@ -366,31 +366,7 @@ h3.section-title { font-size: 1rem; }
 .post-hero { position: relative; }
 .post-hero.has-photo { display: flex; flex-direction: column; min-height: calc(100svh - var(--bar-h) - var(--nav-h) - env(safe-area-inset-bottom) - 88px); margin: 0 -16px; padding-top: 0; border-radius: 0 0 var(--r-tail) var(--r-bubble); overflow: hidden; }
 .container-wide > .post:first-child > .post-hero.has-photo { margin-top: -16px; }
-/* The photos (#314): one strip of equal frames that snaps a photo at a time, sized by the hero before any photo
-   arrives, so nothing moves when they load. Each crops to fill its frame; the strip fades into the field as one. */
-.hero-gallery { position: relative; display: grid; flex: 1 0 0; width: calc(100% + 36px); min-height: min(280px, 32svh); margin: 0 -18px 4px; }
-.hero-photos { display: grid; grid-auto-columns: 100%; grid-auto-flow: column; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent); mask-image: linear-gradient(to bottom, #000 82%, transparent); }
-.hero-photos::-webkit-scrollbar { display: none; }
-.hero-photos:focus-visible { outline: 3px solid var(--on-field); outline-offset: -5px; }
-.hero-photo { width: 100%; height: 100%; min-height: 0; object-fit: cover; scroll-snap-align: start; scroll-snap-stop: always; user-select: none; -webkit-user-drag: none; }
-/* Which photo: a white pill of short bars in the top-left corner, opposite Close and the same 44px tall. Each bar
-   is its own 44px tap (the 44 Rule); the current one is Press Green. */
-.hero-dots { position: absolute; top: 14px; left: 12px; z-index: 2; display: flex; height: 44px; padding: 0 4px; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--pill); }
-.hero-dots button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin-block: -1.5px; padding: 0; background: none; border: 0; border-radius: var(--pill); cursor: pointer; }
-.hero-dots button::before { content: ""; width: 28px; height: 4px; background: var(--edge); border-radius: var(--pill); transition: background-color var(--fast) ease-out, transform var(--fast) var(--ease-out); }
-.hero-dots button[aria-current]::before { background: var(--press); transform: scaleY(1.5); }
-.hero-dots button:hover:not([aria-current])::before { background: var(--ink); }
-.hero-dots button:active::before { transform: scaleX(0.85); }
-.hero-dots button:focus-visible { outline: 2px solid var(--ink); outline-offset: -6px; }
-/* Side arrows for a mouse; a finger swipes. Each is the Close disc's twin, and fades out at the strip's end. */
-.hero-step { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 50%; cursor: pointer; transition: background-color var(--fast) ease-out, color var(--fast) ease-out, border-color var(--fast) ease-out, opacity var(--fast) ease-out, transform var(--fast) var(--ease-out); }
-.hero-step .icon { width: 20px; height: 20px; }
-.hero-prev { left: 12px; }
-.hero-next { right: 12px; }
-.hero-step:hover { color: var(--on-shell); background: var(--press); border-color: var(--press); }
-.hero-step:active { transform: scale(0.92); }
-.hero-step:disabled { opacity: 0; pointer-events: none; }
-@media (hover: none), (pointer: coarse) { .hero-step { display: none; } }
+.hero-photo { flex: 1 0 0; width: calc(100% + 36px); min-height: min(280px, 32svh); margin: 0 -18px 4px; object-fit: cover; -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent); mask-image: linear-gradient(to bottom, #000 82%, transparent); }
 .card-head a { font-weight: 700; text-decoration: none; }
 .card-head a:hover { text-decoration: underline; }
 .post-body { max-width: 68ch; margin: 20px 0; font-size: 1.0625rem; white-space: pre-line; }
@@ -710,12 +686,14 @@ a.post-create { display: flex; width: 100%; min-height: 52px; font-size: 1.0625r
 .update-photo-field .q-photo-box { align-self: flex-start; width: 140px; }
 .update-photo-field:has(.has-file) .error { display: none; }
 .update-photo { display: block; width: 100%; height: auto; max-height: 560px; object-fit: cover; border-radius: var(--radius); background: var(--info-tint); }
-/* The post sheet (#282), Bumble-style: the whole person in one scroll. Under the photos (#314) come the story bubble,
+/* The post sheet (#282), Bumble-style: the whole person in one scroll. Big photos sit between the story bubble,
    the fact pills and the poster's card, all speaking from the right like the ask itself. */
 .post > .post-body { max-width: none; margin: 12px 0; padding: 20px 18px; font-size: 1.125rem; line-height: 1.55; background: var(--surface); border-radius: var(--r-panel) var(--r-panel) var(--r-tail) var(--r-panel); }
 .post-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
 .post-facts > li { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; font-size: 0.9375rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--surface); border-radius: var(--pill); }
 .post-facts .post-fact-kind { background: var(--field); }
+.post-photos { display: grid; gap: 12px; margin: 0 0 12px; }
+.post-photos img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-panel); background: var(--info-tint); }
 .poster-card { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; padding: 22px 18px 20px; background: var(--surface); border-radius: var(--r-panel) var(--r-panel) var(--r-tail) var(--r-panel); }
 .poster-card p { margin: 0; }
 .poster-card .section-title { margin: 0 0 2px; font: 700 1.75rem/1.15 var(--sans); overflow-wrap: anywhere; }
@@ -855,10 +833,11 @@ body:has(.sheet-actions) { padding-bottom: calc(var(--nav-h) + env(safe-area-ins
   .post-hero h1 { font-size: 5rem; }
   .post-hero.has-photo { min-height: min(calc(100svh - var(--bar-h) - 56px - 88px), 760px); margin: 0; border-radius: var(--r-bubble) var(--r-bubble) var(--r-tail) var(--r-bubble); }
   .container-wide > .post:first-child > .post-hero.has-photo { margin-top: 0; }
-  .hero-gallery { width: calc(100% + 64px); margin: 0 -32px 4px; }
+  .hero-photo { width: calc(100% + 64px); margin: 0 -32px 4px; }
   .post:has(> .post-side > .group) { display: grid; grid-template-columns: minmax(0, 1fr) 400px; column-gap: 28px; align-items: start; }
   .post:has(> .post-side > .group) > :not(.post-side) { grid-column: 1; }
   .post > .post-side:has(> .group) { grid-column: 2; grid-row: 1 / span 6; }
+  .post-photos img { aspect-ratio: 4 / 3; }
   .sheet-actions { right: max(24px, calc((100vw - 1120px) / 2 + 24px)); bottom: 24px; }
   .reply-page .container-wide:not(:has(> .feed)) { max-width: 640px; }
   .post .post-side > .group:first-child { margin-top: 0; }
@@ -1186,12 +1165,11 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
 .rail-btn:active .icon { transform: scale(0.92); }
 .topbar > nav a .icon { transition: transform var(--fast) var(--ease-out); }
 .topbar > nav a:active .icon { transform: scale(0.92); }
-/* With reduced motion, presses still change color but nothing scales, and the photo strip jumps. */
+/* With reduced motion, presses still change color but nothing scales. */
 @media (prefers-reduced-motion: reduce) {
-  .btn:active, .sheet-close:active, .sheet-chat:active, .chip-fab:active, .hero-step:active, .ticket-more:active, .tabs a:active,
-  .rail-btn:active .icon, .topbar > nav a:active .icon, .hero-dots button:active::before, .q-round:active,
+  .btn:active, .sheet-close:active, .sheet-chat:active, .chip-fab:active, .ticket-more:active, .tabs a:active,
+  .rail-btn:active .icon, .topbar > nav a:active .icon, .q-round:active,
   .q-pills .choice:active, .q-options .choice:active, .q-photo-box:active { transform: none !important; }
-  .hero-dots button::before { transition: background-color var(--fast) ease-out; }
 }
 
 /* The optional web tip (#265): No tip, $1, $2, or Other as one row of pills. The radios stay real but hidden.

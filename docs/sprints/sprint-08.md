@@ -16,7 +16,8 @@
 | Impeccable audit fixes (owner's ask) | #304–#310 | ui | — | Done |
 | Log in gap, story nav, test photos (owner's ask) | #312 | ui | — | In review |
 | Post photo strip and press feedback (owner's ask) | #314 | ui | — | Done (#315) |
-| Reseed live test posts from Actions (owner's ask) | #316 | ui | — | In review |
+| Reseed live test posts from Actions (owner's ask) | #316 | ui | — | Done (#317) |
+| Post photos back down the page (owner's ask) | #318 | ui | — | In review |
 
 **Total:** 5 points, plus 8 carried (Sprint 7: 21 of 16).
 
@@ -43,3 +44,4 @@
 - 2026-11-22 (ui): #312: Log in form under its title, story Back/Next bottom right, up to 5 CC0 photos per test post. Next: owner reseeds demo on Render. Blocked: none.
 - 2026-12-05 (ui): #314: post photos in one swipeable strip (dots, arrows, ← →), press feedback, reduced motion. Show less kept (ADR 0018). Next: owner's phone check. Blocked: none.
 - 2026-12-05 (ui): #316: Demo data workflow reseeds live test posts with photos (no Render shell). Repo secrets added; Daily jobs had been skipping without them. Blocked: none.
+- 2026-12-05 (ui): #318: owner wants the Bumble-style photos back; strip removed, cover on top, photos 2–5 down the page. Press feedback stays. Blocked: none.
