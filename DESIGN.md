@@ -247,6 +247,8 @@ components:
     padding: "3px 8px"
 ---
 
+**Superseded by the Orb-system redesign (epic #320, owner, 2026-12-05).** This file still describes the Tip Jar world that shipped before the redesign. Until the redesign's finish rewrites it, the direction contracts in `.impeccable/surfaces/` are the authority for new work, and new screens are not graded against the rules below.
+
 # Design System: Yearnly
 
 ## Overview
