@@ -1,0 +1,59 @@
+name: Demo data
+
+# The labeled test wants on the live site (#214, #316): Run workflow → reseed swaps them for a fresh set with their
+# free photos (app/seed_photos), and clear removes every demo account and its wants. There is no Render shell on the
+# free plan, so this runs the same `flask demo` commands from here with the repository secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "reseed replaces the test wants; clear removes them"
+        type: choice
+        options: [reseed, clear]
+        default: reseed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-data
+  cancel-in-progress: false
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      FLASK_ENV: production
+      APP_URL: https://yearnly.app
+      # Photos must land in R2: without it they'd be written to this runner's disk and lost.
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+    steps:
+      - name: Check secrets
+        run: |
+          for name in DATABASE_URL R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET R2_PUBLIC_URL; do
+            if [ -z "${!name}" ]; then echo "::error::Set the $name repository secret."; exit 1; fi
+          done
+      # Actions are pinned to a commit, not a movable tag (#177).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          pip install --require-hashes -r requirements.lock
+          pip install --no-deps .
+      - name: ${{ inputs.action == 'clear' && 'Clear the test wants' || 'Reseed the test wants' }}
+        env:
+          ACTION: ${{ inputs.action }}
+        run: |
+          # Nothing here signs a link the site has to check, so a one-off key is enough.
+          export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+          flask --app app demo clear
+          if [ "$ACTION" = "reseed" ]; then flask --app app demo seed; fi

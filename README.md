@@ -14,6 +14,7 @@ cp .env.example .env
 flask --app app db upgrade      # create or upgrade the local SQLite DB
 flask --app app seed            # optional: 10 fake users + 20 posts (password: password123)
 flask --app app demo seed       # live site only for phone testing: 16 labeled test wants (demo clear removes them)
+# On the live site: Actions → Demo data → Run workflow (reseed or clear), since Render's free plan has no shell
 flask --app app run
 pytest
 ```
