@@ -158,8 +158,8 @@ def create(post_id: int) -> Response | tuple[str, int]:
     if claims_since(donor.id, utcnow() - CLAIM_WINDOW) >= MAX_CLAIMS_PER_DAY:
         db.session.rollback()
         flash(
-            f"You can record up to {MAX_CLAIMS_PER_DAY} gifts in 24 hours. "
-            "Try this one again later.",
+            f"You can record up to {MAX_CLAIMS_PER_DAY} Cash App, Venmo, or PayPal gifts "
+            "in 24 hours. Try this one again later.",
             "info",
         )
         return redirect(url_for("posts.chip_in", post_id=post.id))

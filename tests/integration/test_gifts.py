@@ -124,7 +124,7 @@ def test_the_21st_gift_of_the_day_is_refused(
     assert len(gifts()) == MAX_CLAIMS_PER_DAY
     assert "sent you a gift" not in caplog.text
     page = client.get(f"/posts/{post.id}/chip-in").get_data(as_text=True)
-    assert "You can record up to 20 gifts in 24 hours. Try this one again later." in page
+    assert "up to 20 Cash App, Venmo, or PayPal gifts in 24 hours. Try this one again" in page
 
 
 def test_older_gifts_and_card_gifts_do_not_count_toward_the_day(
