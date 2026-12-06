@@ -62,3 +62,4 @@
 - 2026-12-06 (release): #343: amount inputs capped at 9 digits before parsing; odd tip choices get the tip message, not a 500. Next: signed-in page caching. Blocked: none.
 - 2026-12-06 (release): #344: signed-in responses send Cache-Control: no-store unless they set their own. Next: reset email cap. Blocked: none.
 - 2026-12-06 (release): #345: reset emails capped at 3 per account an hour from any network; same reply past the cap. Next: gift-claim cap. Blocked: none.
+- 2026-12-06 (release): #346: 20 app-gift claims per giver per 24 hours (owner's pick); card gifts exempt. Next: word filter + reserved names. Blocked: none.
