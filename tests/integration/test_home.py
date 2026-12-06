@@ -113,7 +113,7 @@ def test_logged_out_top_bar_has_a_filled_sign_up(client: FlaskClient) -> None:
         assert '<a class="btn topbar-signup" href="/signup">Sign up</a>' in page_at(client, url)
 
 
-@pytest.mark.parametrize("url", ["/", "/how/help", "/how/ask/3", "/signup", "/login"])
+@pytest.mark.parametrize("url", ["/", "/how/help", "/how/ask/3", "/signup", "/login", "/reset"])
 def test_front_door_shows_only_the_way_in(client: FlaskClient, url: str) -> None:
     page = page_at(client, url)
     assert '<body class="page stage-page' in page and "front-door" in page

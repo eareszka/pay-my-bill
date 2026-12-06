@@ -1,14 +1,23 @@
 {% extends "base.html" %}
 {% block title %}Verify your email · Yearnly{% endblock %}
+{% block body_class %}page stage-page join-page{% endblock %}
+{% block main_class %} container-wide{% endblock %}
 {% block content %}
-  <h1>Verify your email</h1>
-  <p>You need to verify your email before you can post or chip in. We sent a link to
-    <strong>{{ current_user.email }}</strong>.</p>
-  <p class="muted">Not there after a minute? Check your spam or junk folder for an
-    email from Yearnly. If it's there, mark it "Not spam" so our next emails reach your
-    inbox.</p>
-  <form method="post" action="{{ url_for('auth.verify_resend') }}">
-    {{ form.hidden_tag() }}
-    <button type="submit" class="btn btn-secondary">Resend the link</button>
-  </form>
+<div class="join">
+  {# The step after Sign up speaks like it: the title on the stage and one white card. #}
+  <div class="join-step">
+    <h1 class="join-line">Verify your email</h1>
+    <div class="join-card join-note">
+      <p>You need to verify your email before you can post or chip in. We sent a link to
+        <strong>{{ current_user.email }}</strong>.</p>
+      <p class="muted">Not there after a minute? Check your spam or junk folder for an
+        email from Yearnly. If it's there, mark it "Not spam" so our next emails reach your
+        inbox.</p>
+      <form method="post" action="{{ url_for('auth.verify_resend') }}">
+        {{ form.hidden_tag() }}
+        <button type="submit" class="btn btn-secondary">Resend the link</button>
+      </form>
+    </div>
+  </div>
+</div>
 {% endblock %}

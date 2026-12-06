@@ -1,13 +1,22 @@
 {% extends "base.html" %}
 {% from "_field.html" import field %}
 {% block title %}Reset password · Yearnly{% endblock %}
+{% block body_class %}page stage-page join-page{% endblock %}
+{% block main_class %} container-wide{% endblock %}
 {% block content %}
-  <h1>Reset your password</h1>
-  <form method="post" class="form page-form" novalidate>
-    {{ form.hidden_tag() }}
-    <p>Enter your account's email, and we'll send a link to set a new password.</p>
-    {{ field(form.email, autocomplete="email") }}
-    <button type="submit" class="btn">Send reset link</button>
-  </form>
-  <p><a class="btn btn-secondary" href="{{ url_for('auth.login') }}">Back to log in</a></p>
+<div class="join">
+  {# Part of logging in, so it speaks like Log in: the title on the stage and the form in one white card. #}
+  <div class="join-step">
+    <h1 class="join-line">Reset your password</h1>
+    <p class="join-lede">Enter your account's email, and we'll send a link to set a new password.</p>
+    <div class="join-card">
+      <form method="post" class="form" novalidate>
+        {{ form.hidden_tag() }}
+        {{ field(form.email, autocomplete="email") }}
+        <button type="submit" class="btn">Send reset link</button>
+      </form>
+    </div>
+    <p class="join-login"><a class="btn btn-secondary" href="{{ url_for('auth.login') }}">Back to log in</a></p>
+  </div>
+</div>
 {% endblock %}

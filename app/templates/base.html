@@ -1,6 +1,6 @@
 <!doctype html>
-{# Sign-up (the story's last step, #208) and Log in (#211) join the front door: no bar, no nav, no footer. #}
-{% set front_door = not current_user.is_authenticated and request.endpoint in ("main.home", "main.how", "auth.signup", "auth.login") %}
+{# Sign-up (the story's last step, #208), Log in (#211) and its password reset join the front door: no bar, no nav, no footer. #}
+{% set front_door = not current_user.is_authenticated and request.endpoint in ("main.home", "main.how", "auth.signup", "auth.login", "auth.reset_request", "auth.reset_password") %}
 {# Section screens carry the circles. A detail screen sets chrome = "detail": a Back pill and its own action bar instead (#322). #}
 {% set detail = chrome is defined and chrome == "detail" %}
 <html lang="en">
