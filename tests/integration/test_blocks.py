@@ -120,6 +120,20 @@ def test_cannot_open_chip_in_or_react_across_a_block(
     assert post.donations == [] and post.reactions == []
 
 
+@pytest.mark.parametrize("direction", ["i_blocked", "they_blocked"])
+def test_cannot_report_a_post_across_a_block(
+    client: FlaskClient, poster: User, viewer: User, direction: str
+) -> None:
+    # The report page names the post, so it follows the post page's rules (#362).
+    post = add_post(poster, title="Rent for March")
+    block(viewer, poster) if direction == "i_blocked" else block(poster, viewer)
+    login_as(client, viewer)
+    page = client.get(f"/report/post/{post.id}")
+    assert page.status_code == 404
+    assert "Rent for March" not in page.get_data(as_text=True)
+    assert client.post(f"/report/post/{post.id}", data={"reason": "spam"}).status_code == 404
+
+
 def test_settings_lists_and_unblocks(client: FlaskClient, poster: User, viewer: User) -> None:
     post = add_post(poster)
     block(viewer, poster)

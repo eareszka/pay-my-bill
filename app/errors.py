@@ -32,6 +32,9 @@ def back_url() -> str:
     adapter = current_app.create_url_adapter(request)
     if not adapter or referrer.netloc != request.host:
         return home
+    # One leading slash only: a browser reads "//name/..." as another site (#362).
+    if not referrer.path.startswith("/") or referrer.path.startswith("//"):
+        return home
     try:
         adapter.match(referrer.path, method="GET")
     except RequestRedirect:

@@ -97,6 +97,8 @@ def test_no_session_explains_and_links_back() -> None:
         "http://[bad",  # unparseable
         "http://localhost/posts/1/gifts",  # POST-only, so a redirect would be a 405
         "http://localhost/no-such-page",
+        "http://localhost//rules",  # "//rules" would leave the site (#362)
+        "http://localhost",  # no path
     ],
 )
 def test_stale_form_only_goes_back_to_a_real_page(referrer: str) -> None:

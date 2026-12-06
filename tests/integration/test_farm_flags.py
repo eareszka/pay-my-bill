@@ -129,6 +129,7 @@ def test_ban_cluster_skips_accounts_the_admin_did_not_see(
     for puppet in ring:
         give(farmer, puppet, cents=1)
     seen = ",".join(str(p.id) for p in ring[:3])
-    client.post(f"/admin/users/{farmer.id}/ban-cluster?ids={seen},junk")
+    # "%C2%B2" is "²", which passes isdigit() but not int() (#362).
+    client.post(f"/admin/users/{farmer.id}/ban-cluster?ids={seen},junk,%C2%B2")
     assert farmer.is_banned
     assert [p.is_banned for p in ring] == [True, True, True, False]

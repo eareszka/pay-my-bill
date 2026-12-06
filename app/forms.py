@@ -82,7 +82,9 @@ class SignupForm(FlaskForm):
         validators=[
             DataRequired(message="Enter your email."),
             Email(check_deliverability=False, message="Enter a valid email address."),
-            Length(max=254, message="Emails are up to 254 characters."),
+            # Reset's limit, which keeps "reset:" and the email inside its 254-character
+            # throttle column, so every account can ask for a reset (#362).
+            Length(max=240, message="Emails here are up to 240 characters."),
         ],
     )
     password = PasswordField(
