@@ -158,3 +158,17 @@ def test_the_app_hides_the_chat_preview(client: FlaskClient, make_user: MakeUser
     page = client.get(f"/posts/{post.id}", headers=app_ua).get_data(as_text=True)
     assert "action-chat" not in page
     assert "action-primary" in page
+
+
+def test_the_app_links_to_chat_nowhere(client: FlaskClient, make_user: MakeUser) -> None:
+    # The feed card (also on Discover and profiles) and the profile's action bar, as well as
+    # the post page: the app's review answers say it has no chat (#377).
+    post = make_post(make_user("maria_g"))
+    login_as(client, make_user("dev_tom"))
+    chat = f"/posts/{post.id}/chat"
+    app_ua = {"User-Agent": "Mozilla/5.0 (iPhone) YearnlyApp"}
+    for page in ("/feed", "/u/maria_g"):
+        assert chat in client.get(page).get_data(as_text=True)
+        assert chat not in client.get(page, headers=app_ua).get_data(as_text=True)
+    assert client.get(chat).status_code == 200
+    assert client.get(chat, headers=app_ua).status_code == 404

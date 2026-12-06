@@ -233,6 +233,9 @@ def chip_in(post_id: int) -> str:
 @bp.get("/<int:post_id>/chat")
 def chat(post_id: int) -> str:
     # A mock until messaging has its guardrails (#124 to #127): nothing is sent or stored.
+    # The apps have no chat at all, as their App Store answers say (ADR 0022, #377).
+    if stripe_pay.in_app_shell():
+        abort(404)
     return render_template("posts/chat.html", post=visitor_post(post_id))
 
 
