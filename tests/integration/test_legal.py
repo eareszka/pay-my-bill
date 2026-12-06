@@ -30,6 +30,7 @@ def test_privacy_names_who_handles_data_and_for_how_long(client: FlaskClient) ->
         assert f"<strong>{company}</strong>" in page
     for words in ("90 days", "7 days", "the month you joined", "in <strong>Settings</strong>"):
         assert words in page
+    assert "an empty account record stays, with no name or email" in page
     assert 'href="/support#delete-account"' in page
 
 
