@@ -105,6 +105,8 @@ def test_r2_store_uses_the_bucket_and_public_url() -> None:
     sent = client.put_object.call_args.kwargs
     assert (sent["Bucket"], sent["Key"], sent["Body"]) == ("pmb-photos", "posts/a.webp", b"data")
     assert sent["ContentType"] == "image/webp"
+    # Caches may keep a photo for a day at most, so a removed one stops showing (#367).
+    assert sent["CacheControl"] == "public, max-age=86400"
     store.delete("posts/a.webp")
     client.delete_object.assert_called_once_with(Bucket="pmb-photos", Key="posts/a.webp")
     assert store.url("posts/a.webp") == "https://photos.example.com/posts/a.webp"

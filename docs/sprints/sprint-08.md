@@ -67,3 +67,4 @@
 - 2026-12-06 (release): #358: Stripe payout setup hidden in the apps (owner's pick), ADR 0022 amended. Next: demo-clear and deletion fixes.
 - 2026-12-06 (release): #360: demo clear removes blocks on demo accounts; deletion drops the admin flag. Next: hardening batch (S15). Blocked: none.
 - 2026-12-06 (release): #362: input hardening (feed id bounds, report page follows blocks, Back stays on site, signup email cap 240, ASCII digits). Next: route guard tests. Blocked: none.
+- 2026-12-06 (release): #367: photos cached a day at most, so removed ones stop showing; cache-rule step added to #289. Next: legal copy, store packs. Blocked: none.
