@@ -1,7 +1,7 @@
+from secrets import token_urlsafe
 from urllib.parse import urlsplit
 
-from flask import Flask
-from flask_login import current_user
+from flask import Flask, current_app, g, request, session
 from werkzeug.wrappers import Response
 
 # Card gifts, Connect onboarding, and the Express dashboard post to us, then
@@ -9,6 +9,9 @@ from werkzeug.wrappers import Response
 # bounce between its own hosts, so any Stripe host is allowed.
 STRIPE_FORM_TARGETS = "https://*.stripe.com"
 HSTS = "max-age=31536000; includeSubDomains"
+# Names the current login in a cookie scripts can read. A signed-in page carries the same name,
+# so a copy that Back brings out of the browser's page cache can tell its login is over (#344).
+SIGNED_IN_AS = "signed_in_as"
 
 
 def _origin(url: str) -> str:
@@ -35,9 +38,36 @@ def content_security_policy(photo_url: str) -> str:
     )
 
 
+def signed_in_marker() -> str:
+    """A random name for this login, made when its first signed-in page renders (#344)."""
+    marker: str = session.setdefault(SIGNED_IN_AS, token_urlsafe(12))
+    return marker
+
+
+def keep_private(response: Response) -> None:
+    """Keep signed-in pages out of the browser's caches, and track the login's name (#344).
+
+    Only a user this request already loaded counts, so a response that never touched the
+    account (a static file, /health) costs no database query and keeps its own caching.
+    """
+    user = g.get("_login_user")
+    if user is None:
+        return
+    cookie = {"secure": current_app.config["SESSION_COOKIE_SECURE"], "samesite": "Lax"}
+    if not user.is_authenticated:
+        if SIGNED_IN_AS in request.cookies:
+            response.delete_cookie(SIGNED_IN_AS, **cookie)
+        return
+    response.headers.setdefault("Cache-Control", "no-store")
+    marker = session.get(SIGNED_IN_AS)
+    if marker and request.cookies.get(SIGNED_IN_AS) != marker:
+        response.set_cookie(SIGNED_IN_AS, marker, **cookie)
+
+
 def init_app(app: Flask) -> None:
     https = app.config["APP_URL"].startswith("https://")
     policy = content_security_policy(app.config["R2_PUBLIC_URL"])
+    app.jinja_env.globals["signed_in_marker"] = signed_in_marker
 
     @app.after_request
     def headers(response: Response) -> Response:
@@ -47,13 +77,5 @@ def init_app(app: Flask) -> None:
         response.headers.setdefault("Referrer-Policy", "same-origin")
         if https:
             response.headers.setdefault("Strict-Transport-Security", HSTS)
-        return response
-
-    @app.after_request
-    def private_pages(response: Response) -> Response:
-        # A signed-in page shows the account's own details, so the browser keeps no copy that
-        # Back could bring up for the next person on the device (#344). Static files and pages
-        # that set their own caching keep it; checking that first skips the user lookup for them.
-        if "Cache-Control" not in response.headers and current_user.is_authenticated:
-            response.headers["Cache-Control"] = "no-store"
+        keep_private(response)
         return response

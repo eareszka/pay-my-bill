@@ -1,10 +1,13 @@
+import re
 from pathlib import Path
 
 import pytest
+from flask import g
 from flask.testing import FlaskClient
+from werkzeug.test import TestResponse
 
 from app import create_app
-from app.security import content_security_policy
+from app.security import SIGNED_IN_AS, content_security_policy
 from tests.conftest import MakeUser, login_as
 
 
@@ -38,6 +41,59 @@ def test_other_responses_keep_their_own_caching(client: FlaskClient, make_user: 
     login_as(client, make_user())
     assert client.get("/static/css/app.css").headers["Cache-Control"] == "no-cache"
     assert client.get("/sw.js").headers["Cache-Control"] == "no-cache"
+
+
+def test_responses_that_never_load_the_user_skip_the_check(
+    client: FlaskClient, make_user: MakeUser
+) -> None:
+    # A response that never used the account doesn't look it up or change its caching.
+    login_as(client, make_user())
+    resp = client.get("/health")
+    assert "Cache-Control" not in resp.headers
+    assert not resp.headers.getlist("Set-Cookie")
+
+
+def set_cookies(resp: TestResponse, name: str) -> list[str]:
+    return [c for c in resp.headers.getlist("Set-Cookie") if c.startswith(f"{name}=")]
+
+
+def marker_in(resp: TestResponse) -> str:
+    match = re.search(r'<meta name="signed-in-as" content="([\w-]+)">', resp.get_data(as_text=True))
+    assert match is not None
+    return match.group(1)
+
+
+def test_signed_in_pages_carry_the_logins_name(client: FlaskClient, make_user: MakeUser) -> None:
+    # A copy Back brings out of the page cache compares it with the cookie, which logout
+    # clears, and reloads if they differ (#344, static/js/signed-in.js).
+    assert "signed-in-as" not in client.get("/login").get_data(as_text=True)
+    login_as(client, make_user())
+    g.pop("_login_user", None)  # requests in a test share g (AGENTS.md)
+    first = client.get("/profile")
+    mark = marker_in(first)
+    [cookie] = set_cookies(first, SIGNED_IN_AS)
+    assert cookie.startswith(f"{SIGNED_IN_AS}={mark};")
+    # Scripts can read it; other sites' requests don't carry it.
+    assert "HttpOnly" not in cookie
+    assert "SameSite=Lax" in cookie
+    # The same login keeps its name, and the cookie isn't sent again.
+    later = client.get("/activity")
+    assert marker_in(later) == mark
+    assert not set_cookies(later, SIGNED_IN_AS)
+    g.pop("_login_user", None)
+    assert not set_cookies(client.get("/static/css/app.css"), SIGNED_IN_AS)
+    [gone] = set_cookies(client.post("/logout"), SIGNED_IN_AS)
+    assert "Max-Age=0" in gone
+
+
+def test_a_new_login_gets_a_new_name(client: FlaskClient, make_user: MakeUser) -> None:
+    alice, bob = make_user("alice"), make_user("bob")
+    login_as(client, alice)
+    first = marker_in(client.get("/profile"))
+    client.post("/logout")
+    login_as(client, bob)
+    g.pop("_login_user", None)
+    assert marker_in(client.get("/profile")) != first
 
 
 def test_photos_may_come_from_the_r2_origin() -> None:
