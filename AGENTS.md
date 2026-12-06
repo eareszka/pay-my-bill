@@ -16,7 +16,7 @@ The owner runs one Claude Code session per role and tells each session its role 
 | **ui** | `agent:ui` issues: Impeccable design, the look and motion in templates, CSS, and JS, and finish reviews | Models, migrations, or business rules |
 | **todo** | Turns each of the owner's testing notes into a GitHub issue: a short title, what happened, and where (page, device). Adds a lane label only when the owner names one | Code or branches |
 | **coordinator** | Triage of unlabeled issues (lane, type, priority), sprint planning with the owner, keeping this file and the sprint file short, `/code-review` on PRs | Feature code |
-| **release** | `agent:release` issues: security review and fixes, release CI, the app shells in `mobile/`, the store packs, and the launch evidence (`docs/release/launch-readiness.md`) | Merging, deploying, store submissions, or live settings without the owner's approval; Impeccable design work |
+| **release** | `agent:release` issues: security review and fixes, release CI, the app shells in `mobile/`, the store packs, and the launch evidence (`docs/release/launch-readiness.md`) | Merging (the owner merges release PRs), deploying, store submissions, or live settings; Impeccable design work |
 
 - **Full-stack stories:** main owns the branch, builds the working version with tests, and comments `ready for ui` on the PR. ui adds design commits on the same branch and comments `ui done`. main merges once CI is green and the owner approves. Only the agent named in the latest handoff comment pushes to the branch.
 - **Before starting:** pull `main`, then check open PRs and your label. Don't touch another agent's branch unless it was handed to you. Comment on its PR instead.
