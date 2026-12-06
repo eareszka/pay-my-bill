@@ -55,11 +55,10 @@ public class MainActivity extends BridgeActivity {
         );
     }
 
-    // A 502, 503, or 504 from the host rather than the site. The site sends its Content-Security-Policy on every
-    // response (app/security.py), including its own 503 when photo storage fails.
+    // A 5xx from the host or Cloudflare rather than the site. The site sends its Content-Security-Policy on every
+    // response (app/security.py), its own 5xx pages included, such as the 503 when photo storage fails.
     private static boolean isOutage(WebResourceResponse response) {
-        int status = response.getStatusCode();
-        if (status != 502 && status != 503 && status != 504) {
+        if (response.getStatusCode() < 500) {
             return false;
         }
         Map<String, String> headers = response.getResponseHeaders();
