@@ -14,20 +14,21 @@ The repo is public, so findings that are still open or accepted get only an ID a
   - the legal review, the reviewer account, and the App Store Connect settings (`docs/app-store/README.md`).
 
   The biggest risk is Guideline 4.2, since the app shows the website. Push notifications (#261) are the fallback.
-- **Android:** the shell is in #352, and its CI check passes. Still to come:
-  - the age check (#386) and the signed release bundle (#387), stacked on #352;
-  - then the owner's account checks, the upload key, and a closed test of 14 days with 12 testers (`docs/play-store/README.md`, added by #376).
+- **Android:** the shell (#352), the age check (#386), and the signed release bundle (#387) are ready, and their CI checks pass. Still to come: the owner's account checks, the upload key, and a closed test of 14 days with 12 testers (`docs/play-store/README.md`, added by #376).
 
 ## Merge order
-Each merge deploys, so merge one at a time and let Render finish.
+All 23 release PRs land together in **#389**. It merges each PR's head in the order below, with the conflicts between them already resolved, and CI runs on the whole set. Merge #389 with **Create a merge commit**, not squash: GitHub then marks each included PR as merged, and Render deploys once.
+
+The order inside #389, and why:
 1. **#341** first: it fixes the live error on the first request after the site idles.
-2. **Server fixes, in any order:** #348, #349, #350, #353, #354, #357, #359, #361, #363, #370.
-3. **#365** after those. It walks every route, so merge `main` into it first and let CI run again.
-4. **#368**. Then give the `production` and `app-store` environments their rules and move the secrets into them (checklist step 3).
-5. **#374**, then **#381**, which is stacked on #374 and moves to `main` once #374 is merged.
+2. **Server fixes:** #348, #349, #350, #353, #354, #357, #359, #361, #363, #370.
+3. **#365** after those, so its walk of every route covers the routes they add.
+4. **#368**. After the merge, give the `production` and `app-store` environments their rules and move the secrets into them (checklist step 3).
+5. **#374**, then **#381**, which is stacked on #374.
 6. **#375**, then **#379**, which links to #375's section and needs #348's error-report change.
-7. **#378** and **#376**, in either order.
-8. **#352**, the Android shell, whenever the owner wants Android to start. Then **#386**, the Android age check (after #381, which adds ADR 0024), then **#387**, the signed release bundle.
+7. **#378** and **#376**.
+8. **#352**, the Android shell, then **#386**, the Android age check (it needs ADR 0024 from #381), then **#387**, the signed release bundle.
+9. **#383**, this report.
 
 ## Findings
 | ID | What | Severity | Status | Where |
@@ -139,7 +140,7 @@ Sources: developer.android.com/google/play/requirements/target-sdk and Play Cons
 
 ## Owner checklist
 1. **Read-only checks:** W1's trace, `PLATFORM_FEE_RATE`, whether `SENTRY_DSN` is set, and the S1 query.
-2. **Merge** in the order above, one at a time.
+2. **Merge #389** with **Create a merge commit**, not squash. That one deploy carries every release PR.
 3. **GitHub, right after #368:** give the `production` and `app-store` environments their rules (main only, with `app-store` needing your approval), move the secrets into them, and change the repository security settings listed in the release plan.
 4. **Email and DNS:** the Brevo and DNS changes in the release plan.
 5. **Hosting:** Render's Starter plan; one Neon test restore; the photo domain and its cache rule (#289).
