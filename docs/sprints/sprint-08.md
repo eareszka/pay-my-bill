@@ -75,3 +75,4 @@
 - 2026-12-06 (release): #369: /support explains deleting an account, with an email route; admin delete-account command. Next: Terms and Privacy copy. Blocked: none.
 - 2026-12-06 (release): #371: Terms drop the card-gift fee line; Privacy names processors, cookies, retention, deletion. Next: store packs. Blocked: legal sign-off (PB-39).
 - 2026-12-06 (release): #377: no Chat button on feed cards or profiles in the apps; the chat route 404s there. Next: #375 review fixes. Blocked: none.
+- 2026-12-06 (release): #372: App Store pack updated (privacy, age rating, review notes); new Google Play pack. Next: iOS age check. Blocked: owner console steps.
