@@ -98,6 +98,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Documentation
 - Store packs: `docs/app-store/README.md` marks the first three blockers done and lists what's left, and its App Privacy, age-rating, and review-note answers now match the app. Its paste-ready text is plain paragraphs. A new `docs/play-store/README.md` holds the Play listing, Data safety answers, deletion link, app-content declarations, and the testing path to production (#372).
+- `docs/release/launch-readiness.md`: where the website, iOS, and Android launches stand, the merge order, each finding's status, what was checked and how, what's still unverified, the store requirements with sources, and the owner's checklist. AGENTS.md gets a row for the release role (#382).
 - What makes Tinder and Instagram feel fast, and which of it fits Yearnly (#220), in `docs/research/snappy-ux.md`. It ends with six candidate stories for the owner to pick, led by a seamless cut between tickets. Nothing in it pressures people to give.
 - The product's final name is Yearnly, on yearnly.app (ADR 0017, #35). The rename in the app comes in its own story.
 

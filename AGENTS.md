@@ -16,13 +16,14 @@ The owner runs one Claude Code session per role and tells each session its role 
 | **ui** | `agent:ui` issues: Impeccable design, the look and motion in templates, CSS, and JS, and finish reviews | Models, migrations, or business rules |
 | **todo** | Turns each of the owner's testing notes into a GitHub issue: a short title, what happened, and where (page, device). Adds a lane label only when the owner names one | Code or branches |
 | **coordinator** | Triage of unlabeled issues (lane, type, priority), sprint planning with the owner, keeping this file and the sprint file short, `/code-review` on PRs | Feature code |
+| **release** | `agent:release` issues: security review and fixes, release CI, the app shells in `mobile/`, the store packs, and the launch evidence (`docs/release/launch-readiness.md`) | Merging (the owner merges release PRs), deploying, store submissions, or live settings; Impeccable design work |
 
 - **Full-stack stories:** main owns the branch, builds the working version with tests, and comments `ready for ui` on the PR. ui adds design commits on the same branch and comments `ui done`. main merges once CI is green and the owner approves. Only the agent named in the latest handoff comment pushes to the branch.
 - **Before starting:** pull `main`, then check open PRs and your label. Don't touch another agent's branch unless it was handed to you. Comment on its PR instead.
 - **Own worktree:** check out branches only in your own worktree (`git worktree add ../pmb-<role> <branch>`). The shared repo directory stays on `main`.
 - **Messages:** session names change on every restart, so start each message with the role it's from and the role it's for (`ui → main:`).
 - **Owner decisions go on the issue as a comment.** The latest comment wins.
-- **Status lives in GitHub and the sprint file, not here.** This file holds rules and lasting facts only. Untriaged issues: `gh issue list --search "-label:agent:main -label:agent:ui"`.
+- **Status lives in GitHub and the sprint file, not here.** This file holds rules and lasting facts only. Untriaged issues: `gh issue list --search "-label:agent:main -label:agent:ui -label:agent:release"`.
 
 ## Reading by role
 - **Everyone:** this file, `docs/process.md`, and the current sprint, `docs/sprints/sprint-08.md` (acceptance criteria are in the `docs/backlog/` file it links).
@@ -34,6 +35,7 @@ The owner runs one Claude Code session per role and tells each session its role 
    - 0015: post photos in R2 · 0020: up to 5 photos per post, the first required · 0017: the product name is Yearnly · 0018: Show less moves a category later in your stack · 0019: no platform fee; an optional tip on the web only (amends 0016) · 0021: the feed is a scrolling list, cut by a cursor (amends 0013 and 0018) · 0022: inside the app, no card gifts and a 90-day login · 0023: native shells for iOS and Android around the live site (Proposed; supersedes 0001's "not native") · 0024: a native age check in both apps where a law makes the store share ages (Proposed)
 - **ui:** `PRODUCT.md`, `DESIGN.md`, and the `.impeccable/surfaces/` brief for the screen you're working on.
 - **coordinator:** `docs/backlog/product-backlog.md`, `docs/roadmap.md`, and `docs/sprints/velocity.md`.
+- **release:** `docs/release/launch-readiness.md`, `docs/threat-model.md`, `docs/app-store/README.md`, and `mobile/README.md`.
 
 ## Stack and commands
 - Python 3.12, Flask app factory in `app/__init__.py`, blueprints in `app/routes/`
