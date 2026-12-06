@@ -35,6 +35,14 @@ android {
             }
         }
     }
+    testOptions {
+        // Each test's name and result in the CI log.
+        unitTests.all {
+            testLogging {
+                events "passed", "skipped", "failed"
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false

@@ -89,7 +89,7 @@ jobs:
           [ "$launcher" = "app.yearnly.android.AgeCheckActivity" ] || fail "The launcher is '$launcher', not the age check"
           manifest="$("$aapt2" dump xmltree --file AndroidManifest.xml "$apk")"
           main="$(awk '/^ *E: /{m=0} /:name\(0x01010003\)="app.yearnly.android.MainActivity"/{m=1} m && /:exported\(0x01010010\)=/{print; exit}' <<<"$manifest")"
-          grep -q '=false' <<<"$main" || fail "MainActivity must not be exported: ${main:-exported isn't set}"
+          grep -q '=false' <<<"$main" || fail "MainActivity must not be exported: ${main:-no exported attribute}"
           grep -q ':allowBackup(0x01010280)=false' <<<"$manifest" || fail "allowBackup is not false: $(grep -i allowBackup <<<"$manifest" || echo unset)"
           grep -q ':dataExtractionRules(' <<<"$manifest" || fail "dataExtractionRules is not set"
 

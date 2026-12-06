@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.Lifecycle;
 import com.google.android.play.agesignals.AgeSignalsManagerFactory;
 
 /**
@@ -36,6 +37,8 @@ public class AgeCheckActivity extends AppCompatActivity {
     private ProgressBar spinner;
     private TextView message;
     private Button tryAgain;
+    // A result that came in while the app was away, held until it's back.
+    private AgeCheck.Result pending;
     // Most launches pass well within a second, so the spinner waits a moment before it shows.
     private final Runnable showSpinner = () -> spinner.setVisibility(View.VISIBLE);
 
@@ -44,6 +47,13 @@ public class AgeCheckActivity extends AppCompatActivity {
         // The manifest's launch theme draws the plain black launch screen. This one draws the check itself.
         setTheme(R.style.AppTheme_NoActionBar);
         super.onCreate(savedInstanceState);
+        // Opened from the Play Store, then from the home screen, Android can stack a second check on this task.
+        // Whatever is below already came through a check, so show it instead.
+        Intent launch = getIntent();
+        if (!isTaskRoot() && Intent.ACTION_MAIN.equals(launch.getAction()) && launch.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            finish();
+            return;
+        }
         SystemBarStyle dark = SystemBarStyle.dark(Color.TRANSPARENT);
         EdgeToEdge.enable(this, dark, dark);
 
@@ -106,7 +116,27 @@ public class AgeCheckActivity extends AppCompatActivity {
         if (isFinishing() || isDestroyed()) {
             return;
         }
+        // Android won't open an activity for an app in the background, so a result waits until the app is back.
+        if (!getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+            pending = result;
+            return;
+        }
+        apply(result);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (pending != null) {
+            AgeCheck.Result result = pending;
+            pending = null;
+            apply(result);
+        }
+    }
+
+    private void apply(AgeCheck.Result result) {
         if (result == AgeCheck.Result.OPEN) {
+            // The app has no deep links. If it gets some, pass the launch intent's data on here.
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
