@@ -263,3 +263,15 @@ def test_gift_field_errors_are_linked(client: FlaskClient, post: Post, donor: Us
     assert 'aria-describedby="chip-amount-hint chip-amount-error" aria-invalid="true"' in page
     assert 'aria-describedby="method-error" aria-invalid="true"' in page
     assert '<small class="error" id="method-error">Pick the app you used.</small>' in page
+
+
+def test_objectionable_payer_name_is_refused(client: FlaskClient, post: Post, donor: User) -> None:
+    # The poster sees the name when confirming the gift (#355).
+    login_as(client, donor)
+    resp = client.post(
+        f"/posts/{post.id}/gifts",
+        data={"amount": "20", "method": "venmo", "payer_name": "Free porn"},
+    )
+    assert resp.status_code == 400
+    assert "Some of that wording isn" in resp.get_data(as_text=True)
+    assert gifts() == []

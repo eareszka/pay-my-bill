@@ -6,7 +6,7 @@
 | T2 | Sock-puppet ring confirming each other's donations | Colluding accounts | Verified email required; 3-day account-age gate for boards; per-pair weekly cap ($200) with admin flag; per-IP signup limit (#137); admin queue flags donors when 3+ of the people they helped got gifts from no one outside the donor's own recipients or banned accounts, and joined within 24 hours, with one-click ban of the group (#140) | 1, 5 |
 | T3 | Business, startup, or investment fundraising | Poster | $1,000 ask cap; at most 2 open posts; keyword flag (with look-alike, leetspeak, and spacing folded, #158) → review queue; reports; bans | 1, 5 |
 | T4 | Scam posts (fake sob stories) | Poster | Reports; admin removal; repeat-dispute flags; visible poster history | 5 |
-| T5 | Harassment in posts or thank-yous | Any | Reports; admin removal; Community Rules | 5 |
+| T5 | Harassment in posts or thank-yous | Any | Reports; admin removal; Community Rules; objectionable-word list with disguises folded: a matching post waits for review, and a matching results update, bio, city, payer name, payment handle, or new username is refused (#355); new usernames can't read as staff (#355) | 5, 8 |
 | T6 | Account takeover changes payment handles | Attacker | Hashed passwords; email notice when a handle changes; rate-limited login | 1 |
 | T7 | Malicious upload (post photo, later thank-you photo) | Any | 8 MB and 40-megapixel limits checked before decoding; only JPEG, PNG, or WebP; every photo re-encoded to WebP by Pillow, so the stored file is never the upload; random filenames; served from R2 or a fixed-pattern route, never executable (ADR 0015) | 5 |
 | T8 | XSS / CSRF | Attacker | Jinja autoescaping; CSRF tokens on all forms | 1 |

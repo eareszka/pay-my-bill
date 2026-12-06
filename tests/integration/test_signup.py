@@ -417,3 +417,21 @@ def test_logins_typed_as_the_marker_do_not_use_up_emails(
     g.pop("_login_user", None)
     login_as(client, user)
     assert b"new verification link" in client.post("/verify/resend", follow_redirects=True).data
+
+
+@pytest.mark.parametrize(
+    ("username", "message"),
+    [
+        ("support_team", "That username is reserved."),
+        ("yearn1y", "That username is reserved."),
+        ("porno_king", "That username isn"),
+        ("___", "Use at least one letter or number."),
+    ],
+)
+def test_signup_refuses_staff_like_and_objectionable_names(
+    client: FlaskClient, username: str, message: str
+) -> None:
+    # Staff look-alikes and the objectionable word list (#355).
+    resp = client.post("/signup", data={**FORM, "username": username})
+    assert message in resp.get_data(as_text=True)
+    assert user_count() == 0

@@ -25,7 +25,14 @@ from wtforms.validators import (
 )
 
 from app.models import MAX_BIO_CHARS, MAX_GOAL_CENTS, Post, PostCategory, PostKind, ReportReason
-from app.moderation import is_flagged, update_flagged_keywords
+from app.moderation import (
+    is_flagged,
+    is_objectionable,
+    objectionable_username,
+    staff_like,
+    update_flagged_keywords,
+    without_hidden_characters,
+)
 from app.money import format_cents, parse_dollars
 from app.payment_links import normalize_cashapp, normalize_paypal, normalize_venmo, pay_options
 from app.photos import MAX_PHOTOS, PhotoError, process
@@ -41,6 +48,14 @@ def _strip_to_none(value: str | None) -> str | None:
     return (value or "").replace("\r\n", "\n").replace("\x00", "").strip() or None
 
 
+def _visible_only(value: str | None) -> str | None:
+    return without_hidden_characters(value) if value else value
+
+
+# For words on the objectionable list (#355). It doesn't repeat the word back.
+NOT_ALLOWED = "Some of that wording isn't allowed on Yearnly. Please change it."
+
+
 class SignupForm(FlaskForm):
     username = StringField(
         "Username",
@@ -51,6 +66,16 @@ class SignupForm(FlaskForm):
             Regexp(r"^[a-z0-9_.]+$", message="Use letters, numbers, dots, and underscores."),
         ],
     )
+
+    def validate_username(self, field: Field) -> None:
+        name = field.data or ""
+        if not name.strip("._"):
+            raise ValidationError("Use at least one letter or number.")
+        if staff_like(name):
+            raise ValidationError("That username is reserved. Choose another.")
+        if objectionable_username(name):
+            raise ValidationError("That username isn't allowed. Choose another.")
+
     email = EmailField(
         "Email",
         filters=[_lower],
@@ -137,6 +162,9 @@ def _handle_field(label: str, normalize: Callable[[str | None], str | None], hin
             field.data = normalize(field.data)
         except ValueError:
             raise ValidationError(hint) from None
+        # Everyone sees it on the profile and the post (#355).
+        if field.data and objectionable_username(field.data.lstrip("$@")):
+            raise ValidationError(NOT_ALLOWED)
 
     return StringField(
         label, filters=[_strip_to_none], validators=[Optional(), check], description=hint
@@ -146,7 +174,8 @@ def _handle_field(label: str, normalize: Callable[[str | None], str | None], hin
 class ProfileForm(FlaskForm):
     city = StringField(
         "City",
-        filters=[_strip_to_none],
+        # Text-direction and zero-width characters could disguise what a city shows (#355).
+        filters=[_visible_only, _strip_to_none],
         validators=[Length(max=80, message="City names are up to 80 characters.")],
     )
     state = SelectField(
@@ -180,6 +209,12 @@ class ProfileForm(FlaskForm):
             raise ValidationError(
                 "Keep it about you. Business, startup, and investment asks aren't allowed."
             )
+        if field.data and is_objectionable(field.data):
+            raise ValidationError(NOT_ALLOWED)
+
+    def validate_city(self, field: Field) -> None:
+        if field.data and is_objectionable(field.data):
+            raise ValidationError(NOT_ALLOWED)
 
     def validate_state(self, field: Field) -> None:
         if bool(self.city.data) != bool(field.data):
@@ -281,7 +316,8 @@ class GiftForm(FlaskForm):
     )
     payer_name = StringField(
         "Name on your app (optional)",
-        filters=[_strip_to_none],
+        # The poster reads it to match the gift, so nothing may reorder or hide it (#355).
+        filters=[_visible_only, _strip_to_none],
         validators=[Optional(), Length(max=60, message="Names are up to 60 characters.")],
     )
 
@@ -300,6 +336,11 @@ class GiftForm(FlaskForm):
                 f"Gifts to this post can be up to {format_cents(self.max_cents)}."
             )
         self.amount_cents = cents
+
+    def validate_payer_name(self, field: Field) -> None:
+        # The poster sees it when confirming the gift.
+        if field.data and is_objectionable(field.data):
+            raise ValidationError(NOT_ALLOWED)
 
     @classmethod
     def for_post(cls, post: Post) -> "GiftForm":
@@ -349,6 +390,8 @@ class ResultsUpdateForm(FlaskForm):
                 f"“{words[0]}” reads like fundraising, which isn't allowed here. "
                 "Tell people how the help was used."
             )
+        if is_objectionable(field.data):
+            raise ValidationError(NOT_ALLOWED)
 
 
 class DeleteAccountForm(FlaskForm):
