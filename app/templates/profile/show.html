@@ -1,74 +1,75 @@
 {% extends "base.html" %}
+{# A profile, Orb's way (#324): the person in one white card, then their posts as cards. Your own profile is a
+   section screen with a gear for Settings and your gifts beside your posts; anyone else's is a detail screen with
+   Back, a "…" menu for Report and Block, and Chat and Chip in for their open post. #}
+{% from "_ui.html" import avatar, back_pill, menu, menu_link, menu_form %}
 {% from "posts/_progress.html" import meter %}
+{% if not is_owner %}{% set chrome = "detail" %}{% endif %}
+{% set people = progress.people_helped ~ (" person" if progress.people_helped == 1 else " people") %}
 {% block title %}{{ user.username }} · Yearnly{% endblock %}
-{% block content %}
-  <div class="profile-head">
-    <h1>{{ user.username }}</h1>
-    {% if is_owner %}<a class="btn btn-secondary" href="{{ url_for('profile.edit') }}">Settings</a>{% endif %}
-  </div>
-  {% if user.region %}<p class="muted">{{ user.region }}</p>{% endif %}
-  {% if user.bio %}<p class="profile-bio">{{ user.bio }}</p>{% endif %}
-  {% if follow_through.due %}
-    <p class="follow-through">{% include "profile/_follow_through.html" %}</p>
-    <p class="hint follow-through-hint">Results updates shared, out of those due.</p>
-  {% endif %}
-  {% include "profile/_handles.html" %}
+{% block body_class %}page profile-page{% endblock %}
+{% block topbar_lead %}
   {% if is_owner %}
-    <nav class="tabs profile-tabs" aria-label="Your lists">
+    <a class="icon-btn topbar-gear" href="{{ url_for('profile.edit') }}"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="sr-only">Settings</span></a>
+  {% else %}
+    {% set back = back_link(url_for('main.index'), "Feed") %}{{ back_pill(back.href, back.label) }}
+  {% endif %}
+{% endblock %}
+{% block topbar_tools %}
+  {% call menu("More for " ~ user.username) %}
+    {{ menu_link(url_for('reports.user', username=user.username), "flag", "Report " ~ user.username) }}
+    {% if current_user.is_authenticated %}
+      {% if blocking %}
+        {{ menu_form(url_for('profile.unblock', username=user.username), "ban", "Unblock " ~ user.username) }}
+      {% else %}
+        {% with name = user.username, in_menu = true %}{% include "profile/_block.html" %}{% endwith %}
+      {% endif %}
+    {% endif %}
+  {% endcall %}
+{% endblock %}
+{% block content %}
+  <section class="card profile-card" aria-labelledby="profile-name">
+    {{ avatar(user, "xl") }}
+    <h1 class="profile-name" id="profile-name">{{ user.username }}</h1>
+    {% if user.region %}<p class="tag profile-region"><span aria-hidden="true">📍</span> {{ user.region }}</p>{% endif %}
+    <p class="profile-stats">Level {{ progress.level }} · {{ people }} helped{% if streak %} · {{ streak }}-week streak{% endif %}</p>
+    {% if progress.xp or is_owner %}
+      <div class="rewards-meter">
+        {{ meter(progress.percent, "XP toward level " ~ (progress.level + 1)) }}
+        <p class="hint rewards-stats">{{ "{:,}".format(progress.xp) }} / {{ "{:,}".format(progress.next_level_at) }} XP to level {{ progress.level + 1 }}</p>
+      </div>
+    {% endif %}
+    {% if user.bio %}<p class="profile-bio">{{ user.bio }}</p>{% endif %}
+    {% if follow_through.due %}
+      <p class="follow-through"><span aria-hidden="true">{{ "✅" if follow_through.updated == follow_through.due else "📝" }}</span> {% include "profile/_follow_through.html" %}</p>
+      <p class="hint follow-through-hint">Results updates shared, out of those due.</p>
+    {% endif %}
+    {% include "profile/_handles.html" %}
+    {% if badges %}
+      <ul class="badge-list" aria-label="Badges">
+        {% for badge in badges %}<li title="{{ badge.description }}">{{ badge.name }}<span class="sr-only">: {{ badge.description }}</span></li>{% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+  {% if is_owner %}
+    <nav class="tabs segmented profile-tabs" aria-label="Your lists">
       <a href="{{ url_for('profile.show', username=user.username) }}"{% if tab == "posts" %} aria-current="page"{% endif %}>Posts</a>
       <a href="{{ url_for('profile.show', username=user.username, tab='chipped') }}"{% if tab == "chipped" %} aria-current="page"{% endif %}>Chipped in</a>
     </nav>
-    {% if tab == "chipped" %}
-      <p class="rewards-strip">Level {{ progress.level }} · {{ progress.people_helped }} {{ "person" if progress.people_helped == 1 else "people" }} helped{% if streak %} · {{ streak }}-week streak{% endif %}</p>
-      {% include "gifts/_sent.html" %}
-    {% else %}
-      {% include "profile/_posts.html" %}
-    {% endif %}
+  {% endif %}
+  {% if tab == "chipped" %}
+    <div class="card profile-gifts">{% include "gifts/_sent.html" %}</div>
   {% else %}
     {% include "profile/_posts.html" %}
   {% endif %}
-  {% if progress.xp or is_owner %}
-    <section class="rewards" aria-label="Giving">
-      <p class="rewards-level">Level {{ progress.level }}</p>
-      {{ meter(progress.percent, "XP toward level " ~ (progress.level + 1)) }}
-      <p class="hint rewards-stats">{{ "{:,}".format(progress.xp) }} / {{ "{:,}".format(progress.next_level_at) }} XP · {{ progress.people_helped }} {{ "person" if progress.people_helped == 1 else "people" }} helped</p>
-      {% if streak %}<p class="rewards-streak">{{ streak }}-week streak</p>{% endif %}
-      {% if badges %}
-        <ul class="badge-list" aria-label="Badges">
-          {% for badge in badges %}<li title="{{ badge.description }}">{{ badge.name }}<span class="sr-only">: {{ badge.description }}</span></li>{% endfor %}
-        </ul>
-      {% endif %}
-    </section>
-  {% endif %}
-  {% if less %}
-    <section class="show-less-list" aria-labelledby="less-title">
-      <h2 class="section-title" id="less-title">Showing you less</h2>
-      <p class="hint">These come later in your stack. None are hidden.</p>
-      <ul>
-        {% for category in less %}
-          <li>
-            <span>{{ category.label }}</span>
-            <form method="post" action="{{ url_for('main.more', category=category.value) }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <input type="hidden" name="next" value="{{ url_for('profile.show', username=user.username) }}">
-              <button type="submit" class="btn btn-secondary">Show again</button>
-            </form>
-          </li>
-        {% endfor %}
-      </ul>
-    </section>
-  {% endif %}
-  {% if not current_user.is_authenticated or current_user.id != user.id %}
-    <p class="report-link"><a href="{{ url_for('reports.user', username=user.username) }}">Report {{ user.username }}</a></p>
-  {% endif %}
-  {% if current_user.is_authenticated and current_user.id != user.id %}
-    {% if blocking %}
-      <form method="post" action="{{ url_for('profile.unblock', username=user.username) }}" class="block-form">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="block-ask">Unblock {{ user.username }}</button>
-      </form>
-    {% else %}
-      {% with name = user.username %}{% include "profile/_block.html" %}{% endwith %}
-    {% endif %}
+  <script src="{{ url_for('static', filename='js/viewer.js') }}" defer></script>
+{% endblock %}
+{% block action_bar %}
+  {# Their open ask, in thumb reach: Chat, and Chip in as the one filled action. #}
+  {% if open_post %}
+    <nav class="action-bar" aria-label="Reach {{ user.username }}">
+      <a class="icon-btn action-chat" href="{{ url_for('posts.chat', post_id=open_post.id) }}" aria-label="Chat with {{ user.username }}"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></a>
+      <a class="btn action-primary" href="{{ url_for('posts.chip_in', post_id=open_post.id) }}"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>Chip in<span class="sr-only"> to {{ user.username }}</span></a>
+    </nav>
   {% endif %}
 {% endblock %}

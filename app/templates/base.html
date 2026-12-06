@@ -70,8 +70,9 @@
     {% block content %}{% endblock %}
   </main>
   {% block action_bar %}{% endblock %}
-  {# A scrolling feed never reaches a footer, and a detail screen ends in its action bar. #}
-  {% if not front_door and not detail and request.endpoint not in ("main.index", "main.feed_page") %}
+  {# A scrolling feed never reaches a footer, and a detail screen ends in its action bar. Signed in, Rules, Terms,
+     Privacy and Support live under Settings → About (#324); logged out, the footer stays until #325. #}
+  {% if not front_door and not detail and not current_user.is_authenticated and request.endpoint not in ("main.index", "main.feed_page") %}
   <footer class="site-footer">
     <a href="{{ url_for('main.rules') }}">Rules</a>
     <a href="{{ url_for('main.terms') }}">Terms</a>

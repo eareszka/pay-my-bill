@@ -1,6 +1,7 @@
 {# One post as a card (#322): who and where, the ask, its photos, how far along, and what you can do.
    The whole card opens the post; the name opens the person, a photo opens the viewer. Needs: post,
-   and optionally top (the earned first card, ADR 0013), eager (load its photo first) and less. #}
+   and optionally top (the earned first card, ADR 0013), eager (load its photo first), less, and show_status
+   (a profile names where each ask stands, #324). #}
 {% from "_ui.html" import avatar, byline, menu, menu_link, menu_form, photo_grid %}
 {% from "posts/_progress.html" import meter %}
 {% set mine = current_user.is_authenticated and current_user.id == post.user_id %}
@@ -18,12 +19,21 @@
   {% if post.photo_key %}{{ photo_grid(post, [post.photo_key] + post.more_photo_keys, eager=eager, lead=lead, compact=true) }}{% endif %}
   <div class="post-progress">
     <p class="amounts"><strong>{{ post.raised_cents | cents }}</strong> of {{ post.goal_cents | cents }}</p>
-    {{ meter(post.progress_percent) }}
+    {% if post.is_open %}{{ meter(post.progress_percent) }}{% endif %}
+    {% if show_status is defined and show_status %}
+      {%- if mine and post.update_overdue %}{% set mark, label = "disputed", "Update overdue" %}
+      {%- elif mine and post.owes_update %}{% set mark, label = "", "Update due by " ~ (post.update_last_day | date) %}
+      {%- elif post.is_open %}{% set mark, label = "", "Open until " ~ (post.last_open_day | date) %}
+      {%- elif post.status == PostStatus.FUNDED %}{% set mark, label = "confirmed", "Funded" %}
+      {%- elif post.status == PostStatus.PENDING_REVIEW %}{% set mark, label = "", "In review" %}
+      {%- else %}{% set mark, label = "expired", "Closed" %}{% endif %}
+      <p class="post-status"><span class="chip{% if mark %} chip-{{ mark }}{% endif %}">{{ label }}</span></p>
+    {% endif %}
   </div>
   <footer class="post-foot">
     {% if mine %}
       <a class="btn btn-secondary" href="{{ post_url }}">Your post</a>
-    {% elif not post.user.is_deleted %}
+    {% elif not post.user.is_deleted and post.takes_gifts %}
       <a class="btn chip-in-pill" href="{{ url_for('posts.chip_in', post_id=post.id) }}"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>Chip in<span class="sr-only"> to {{ post.user.username }}</span></a>
       <a class="icon-btn" href="{{ url_for('posts.chat', post_id=post.id) }}" aria-label="Chat with {{ post.user.username }}"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></a>
     {% endif %}

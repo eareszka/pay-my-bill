@@ -125,7 +125,7 @@ def test_settings_lists_and_unblocks(client: FlaskClient, poster: User, viewer: 
     block(viewer, poster)
     login_as(client, viewer)
     page = client.get("/profile").get_data(as_text=True)
-    assert "<span>maria_g</span>" in page
+    assert '<span class="settings-row-label">maria_g</span>' in page
     resp = client.post("/u/maria_g/unblock", data={"next": "/profile#blocked"})
     assert resp.location == "/profile#blocked"
     assert blocks() == 0
@@ -167,3 +167,23 @@ def test_block_from_a_post(client: FlaskClient, poster: User, viewer: User) -> N
     assert 'action="/u/maria_g/block"' in page
     client.post("/u/maria_g/block")
     assert client.get(f"/posts/{post.id}").status_code == 404
+
+
+def test_profile_hides_posts_across_a_block(
+    client: FlaskClient, poster: User, viewer: User
+) -> None:
+    # A block works both ways (#257), so the profile shows neither the posts nor Chip in (#324).
+    add_post(poster, "Bus pass for June")
+    block(poster, viewer)
+    login_as(client, viewer)
+    page = client.get("/u/maria_g").get_data(as_text=True)
+    assert "Bus pass for June" not in page
+    assert 'class="action-bar"' not in page
+    assert "maria_g hasn&#39;t posted yet." in page or "maria_g hasn't posted yet." in page
+
+
+def test_unblock_from_the_profile_menu(client: FlaskClient, poster: User, viewer: User) -> None:
+    block(viewer, poster)
+    login_as(client, viewer)
+    menu = client.get("/u/maria_g").get_data(as_text=True).split('class="menu-panel"')[1]
+    assert 'action="/u/maria_g/unblock"' in menu.split("</details>")[0]

@@ -71,6 +71,18 @@ def send_handle_change_notice(
     send_later(user.email, "Your payment handles changed", body)
 
 
+def settings_page(user: User, form: ProfileForm, delete_form: DeleteAccountForm) -> str:
+    # Settings (#324): your profile, getting paid, Showing you less, blocked people, and About.
+    chosen = show_less.parse(user.show_less)
+    return render_template(
+        "profile/edit.html",
+        form=form,
+        delete_form=delete_form,
+        blocked=blocks.blocked_by(user),
+        less=[c for c in PostCategory if c in chosen],
+    )
+
+
 @bp.route("/profile", methods=["GET", "POST"])
 @login_required
 def edit() -> str | Response | tuple[str, int]:
@@ -89,13 +101,7 @@ def edit() -> str | Response | tuple[str, int]:
         if changes and not user.can_be_paid and has_live_post(user):
             db.session.rollback()
             form.cashapp_handle.errors = [KEEP_A_HANDLE]
-            page = render_template(
-                "profile/edit.html",
-                form=form,
-                delete_form=DeleteAccountForm(),
-                blocked=blocks.blocked_by(user),
-            )
-            return page, 400
+            return settings_page(user, form, DeleteAccountForm()), 400
         db.session.commit()
         if changes:
             send_handle_change_notice(user, changes)
@@ -108,12 +114,7 @@ def edit() -> str | Response | tuple[str, int]:
             db.session.commit()
         except stripe.StripeError:
             current_app.logger.exception("Stripe status check failed for user %s", user.id)
-    return render_template(
-        "profile/edit.html",
-        form=form,
-        delete_form=DeleteAccountForm(),
-        blocked=blocks.blocked_by(current_user),
-    )
+    return settings_page(user, form, DeleteAccountForm())
 
 
 @bp.post("/account/delete")
@@ -137,13 +138,7 @@ def delete_account() -> str | Response | tuple[str, int]:
             return redirect(url_for("main.index"))
         else:
             delete_form.password.errors.append("That password isn't right.")
-    page = render_template(
-        "profile/edit.html",
-        form=ProfileForm(obj=user),
-        delete_form=delete_form,
-        blocked=blocks.blocked_by(user),
-    )
-    return page, 400
+    return settings_page(user, ProfileForm(obj=user), delete_form), 400
 
 
 @bp.get("/u/<username>")
@@ -156,9 +151,9 @@ def show(username: str) -> str:
         abort(404)
     gifts = confirmed_gifts(user)
     stats = progress(gifts)
-    posts = listed_posts(user, is_owner)
+    # A block works both ways (#257), so neither of you sees the other's posts here either.
+    posts = [] if blocks.viewer_apart(user.id) else listed_posts(user, is_owner)
     tab = "chipped" if is_owner and request.args.get("tab") == "chipped" else "posts"
-    chosen = show_less.parse(user.show_less)
     page = render_template(
         "profile/show.html",
         user=user,
@@ -170,10 +165,10 @@ def show(username: str) -> str:
         is_owner=is_owner,
         post_limit=PROFILE_POST_LIMIT,
         tab=tab,
-        to_confirm=[],
         sent=gift_routes.sent_by(user) if is_owner and tab == "chipped" else [],
         sent_limit=gift_routes.MY_GIFTS_LIMIT,
-        less=[c for c in PostCategory if c in chosen] if is_owner else [],
+        # A visitor reaches the person from the foot: Chat and Chip in for their latest open ask.
+        open_post=None if is_owner else next((post for post in posts if post.is_open), None),
         blocking=current_user.is_authenticated
         and not is_owner
         and blocks.is_blocking(current_user, user),

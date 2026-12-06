@@ -1,87 +1,130 @@
 {% extends "base.html" %}
+{# Settings (#324): grouped white cards on the stage, each under a small heading, as on a phone's own settings.
+   Your profile and how you get paid save together; the rest are rows. About replaces the old footer. #}
 {% from "_field.html" import field %}
+{% from "_ui.html" import back_pill %}
+{% set chrome = "detail" %}
 {% block title %}Settings · Yearnly{% endblock %}
+{% block body_class %}page settings-page{% endblock %}
+{% block topbar_lead %}{% set back = back_link(url_for('profile.show', username=current_user.username), current_user.username) %}{{ back_pill(back.href, back.label) }}{% endblock %}
+{% macro row_link(href, icon, label, danger=false) -%}
+  <li><a class="settings-row{% if danger %} settings-row-danger{% endif %}" href="{{ href }}"><svg class="icon" aria-hidden="true"><use href="#i-{{ icon }}"/></svg><span class="settings-row-label">{{ label }}</span><svg class="icon settings-row-go" aria-hidden="true"><use href="#i-next"/></svg></a></li>
+{%- endmacro %}
 {% block content %}
-  <a class="settings-back" href="{{ url_for('profile.show', username=current_user.username) }}"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Your profile</a>
-  <h1>Settings</h1>
-  <form method="post" class="form" novalidate>
+  <h1 class="settings-title">Settings</h1>
+  <form method="post" class="settings-form" novalidate>
     {{ form.hidden_tag() }}
-    <fieldset class="group">
-      <legend>About you</legend>
-      {{ field(form.bio, rows=3, maxlength=MAX_BIO_CHARS) }}
-    </fieldset>
-    <fieldset class="group">
-      <legend>Region</legend>
-      <p class="hint">Just your city and state. We never use GPS.</p>
-      {{ field(form.city, autocomplete="address-level2") }}
-      {{ field(form.state) }}
-    </fieldset>
-    <fieldset class="group">
-      <legend>How people pay you</legend>
-      <p class="hint">Add at least one to post. Gifts go straight to you; we never hold money.</p>
-      {{ field(form.cashapp_handle, placeholder="$cashtag") }}
-      {{ field(form.venmo_handle, placeholder="@username") }}
-      {{ field(form.paypal_handle, placeholder="paypal.me name") }}
-    </fieldset>
-    <button type="submit" class="btn">Save</button>
+    <section class="settings-group" aria-labelledby="profile-title">
+      <h2 class="settings-heading" id="profile-title">Profile</h2>
+      <div class="group">
+        {{ field(form.bio, rows=3, maxlength=MAX_BIO_CHARS) }}
+        <p class="hint">Your region is just your city and state. We never use GPS.</p>
+        {{ field(form.city, autocomplete="address-level2") }}
+        {{ field(form.state) }}
+      </div>
+    </section>
+    <section class="settings-group" id="getting-paid" aria-labelledby="paid-title">
+      <h2 class="settings-heading" id="paid-title">Getting paid</h2>
+      <div class="group">
+        <p class="hint">Add at least one to post. Gifts go straight to you; we never hold money.</p>
+        {{ field(form.cashapp_handle, placeholder="$cashtag") }}
+        {{ field(form.venmo_handle, placeholder="@username") }}
+        {{ field(form.paypal_handle, placeholder="paypal.me name") }}
+        <button type="submit" class="btn settings-save">Save</button>
+      </div>
+    </section>
   </form>
   {% if stripe_enabled() and current_user.is_verified %}
-    <section class="group" id="card-gifts">
-      <h2 class="section-title">Card and Apple Pay gifts</h2>
-      {% if current_user.stripe_ready %}
-        <p>Connected. People can chip in by card, Apple Pay, or Google Pay, and gifts count right away.</p>
-        <form method="post" action="{{ url_for('stripe.dashboard') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="btn btn-secondary">Payouts and bank details</button>
-        </form>
-      {% else %}
-        <p class="hint">Connect Stripe so people can pay you instantly by card, Apple Pay, or Google Pay. Stripe asks for your name, the last 4 of your SSN, and a bank account for payouts. Yearnly never sees your bank details.</p>
-        <form method="post" action="{{ url_for('stripe.connect') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="btn">{{ "Finish Stripe setup" if current_user.stripe_account_id else "Connect Stripe" }}</button>
-        </form>
-      {% endif %}
+    <section class="settings-group" id="card-gifts" aria-labelledby="card-title">
+      <h2 class="settings-heading" id="card-title">Card and Apple Pay gifts</h2>
+      <div class="group">
+        {% if current_user.stripe_ready %}
+          <p>Connected. People can chip in by card, Apple Pay, or Google Pay, and gifts count right away.</p>
+          <form method="post" action="{{ url_for('stripe.dashboard') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-secondary">Payouts and bank details</button>
+          </form>
+        {% else %}
+          <p class="hint">Connect Stripe so people can pay you instantly by card, Apple Pay, or Google Pay. Stripe asks for your name, the last 4 of your SSN, and a bank account for payouts. Yearnly never sees your bank details.</p>
+          <form method="post" action="{{ url_for('stripe.connect') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn">{{ "Finish Stripe setup" if current_user.stripe_account_id else "Connect Stripe" }}</button>
+          </form>
+        {% endif %}
+      </div>
     </section>
   {% endif %}
-  {% if current_user.is_verified %}<p><a class="btn btn-secondary" href="{{ url_for('profile.show', username=current_user.username) }}">View your public profile</a></p>{% endif %}
-  <form method="post" action="{{ url_for('auth.logout') }}">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit" class="btn btn-secondary">Log out</button>
-  </form>
-  <section class="blocked-list" id="blocked" aria-labelledby="blocked-title">
-    <h2 class="section-title" id="blocked-title">Blocked</h2>
+  <section class="settings-group" id="less" aria-labelledby="less-title">
+    <h2 class="settings-heading" id="less-title">Showing you less</h2>
+    {% if less %}
+      <ul class="rows settings-rows">
+        {% for category in less %}
+          <li class="settings-item">
+            <span class="settings-row-label"><span aria-hidden="true">{{ category.emoji }}</span> {{ category.label }}</span>
+            <form method="post" action="{{ url_for('main.more', category=category.value) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="next" value="{{ url_for('profile.edit', _anchor='less') }}">
+              <button type="submit" class="btn btn-secondary">Show again<span class="sr-only"> {{ category.label }}</span></button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="hint settings-note">These come later in your feed. None are hidden.</p>
+    {% else %}
+      <p class="hint settings-note">Nothing yet. Use Show less in a post's "…" menu to see a kind of ask later in your feed.</p>
+    {% endif %}
+  </section>
+  <section class="settings-group" id="blocked" aria-labelledby="blocked-title">
+    <h2 class="settings-heading" id="blocked-title">Blocked people</h2>
     {% if blocked %}
-      <ul>
+      <ul class="rows settings-rows">
         {% for person in blocked %}
-          <li>
-            <span>{{ person.username }}</span>
+          <li class="settings-item">
+            <span class="settings-row-label">{{ person.username }}</span>
             <form method="post" action="{{ url_for('profile.unblock', username=person.username) }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <input type="hidden" name="next" value="{{ url_for('profile.edit', _anchor='blocked') }}">
-              <button type="submit" class="btn btn-secondary">Unblock</button>
+              <button type="submit" class="btn btn-secondary">Unblock<span class="sr-only"> {{ person.username }}</span></button>
             </form>
           </li>
         {% endfor %}
       </ul>
     {% else %}
-      <p class="hint">You haven't blocked anyone. Block someone from their profile.</p>
+      <p class="hint settings-note">You haven't blocked anyone. Block someone from the "…" menu on their profile or post.</p>
     {% endif %}
   </section>
-  <section class="danger-zone" id="delete">
-    <h2 class="section-title">Delete account</h2>
-    {% if request.args.get("delete") or delete_form.errors %}
-      <p class="confirm-prompt">This removes your profile and posts. People who chipped in keep credit for gifts you confirmed.</p>
-      <form method="post" action="{{ url_for('profile.delete_account') }}" class="form page-form" novalidate>
+  <section class="settings-group" aria-labelledby="about-title">
+    <h2 class="settings-heading" id="about-title">About</h2>
+    <ul class="rows settings-rows">
+      {{ row_link(url_for('main.rules'), "flag", "Community Rules") }}
+      {{ row_link(url_for('main.terms'), "post", "Terms") }}
+      {{ row_link(url_for('main.privacy'), "lock", "Privacy") }}
+      {{ row_link(url_for('main.support'), "chat", "Support") }}
+    </ul>
+  </section>
+  <section class="settings-group" id="account" aria-label="Account">
+    <ul class="rows settings-rows">
+      <li>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="settings-row"><svg class="icon" aria-hidden="true"><use href="#i-login"/></svg><span class="settings-row-label">Log out</span></button>
+        </form>
+      </li>
+      {% if not (request.args.get("delete") or delete_form.errors) %}{{ row_link(url_for('profile.edit', delete=1, _anchor='delete'), "trash", "Delete account", danger=true) }}{% endif %}
+    </ul>
+  </section>
+  {% if request.args.get("delete") or delete_form.errors %}
+    <section class="group danger-zone settings-delete" id="delete" aria-labelledby="delete-title">
+      <h2 class="section-title" id="delete-title">Delete account</h2>
+      <p class="confirm-prompt">This removes your profile and posts, and it can't be undone. People who chipped in keep credit for gifts you confirmed.</p>
+      <form method="post" action="{{ url_for('profile.delete_account') }}" class="form" novalidate>
         {{ delete_form.hidden_tag() }}
         {{ field(delete_form.password, autocomplete="current-password") }}
         <div class="actions">
           <button type="submit" class="btn btn-danger">Delete my account</button>
-          <a class="btn btn-secondary" href="{{ url_for('profile.edit') }}#delete">Cancel</a>
+          <a class="btn btn-secondary" href="{{ url_for('profile.edit', _anchor='account') }}">Cancel</a>
         </div>
       </form>
-    {% else %}
-      <p class="hint">This can't be undone.</p>
-      <div class="actions"><a class="btn btn-secondary" href="{{ url_for('profile.edit', delete=1) }}#delete">Delete my account</a></div>
-    {% endif %}
-  </section>
+    </section>
+  {% endif %}
 {% endblock %}

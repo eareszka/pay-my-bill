@@ -213,16 +213,19 @@ def test_log_in_without_the_cookie_keeps_the_account_choice(
     assert viewer.show_less == "fun"
 
 
-def test_undo_later_from_the_profile(client: FlaskClient, viewer: User) -> None:
+def test_undo_later_from_settings(client: FlaskClient, viewer: User) -> None:
+    # Showing you less moved from the profile into Settings (#324).
     viewer.show_less = "rent,fun"
     db.session.commit()
     login_as(client, viewer)
-    page = client.get("/u/dev_tom").get_data(as_text=True)
+    assert "Showing you less" not in client.get("/u/dev_tom").get_data(as_text=True)
+    page = client.get("/profile").get_data(as_text=True)
     assert "Showing you less" in page
     assert page.index("Rent and housing</span>") < page.index("Fun and games</span>")
     assert 'action="/feed/more/fun"' in page
-    resp = client.post("/feed/more/fun", data={"next": "/u/dev_tom"})
-    assert resp.location == "/u/dev_tom"
+    assert 'name="next" value="/profile#less"' in page
+    resp = client.post("/feed/more/fun", data={"next": "/profile#less"})
+    assert resp.location == "/profile#less"
     assert viewer.show_less == "rent"
 
 
