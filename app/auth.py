@@ -19,6 +19,10 @@ LOGIN_WINDOW = timedelta(minutes=15)
 # daily email quota (#14).
 MAX_VERIFY_EMAILS = 3
 VERIFY_EMAIL_WINDOW = timedelta(hours=1)
+# Reset emails per account an hour, whatever network asks, so one inbox can't be flooded
+# by requests spread across addresses (#345).
+MAX_RESET_EMAILS = 3
+RESET_EMAIL_WINDOW = timedelta(hours=1)
 # Room for a household or campus network behind one address, not a farm of
 # accounts or a stream of verification emails to strangers (#137).
 MAX_SIGNUPS_PER_IP = 10
@@ -94,21 +98,33 @@ def begin_login_attempt(identifier: str, ip: str | None) -> LoginAttempt | None:
     return attempt
 
 
-def allow_verification_email(user_id: int) -> bool:
-    """Record a verification email for the user, unless they've hit the hourly limit.
+def _allow_email(user_id: int, kind: str, limit: int, window: timedelta) -> bool:
+    """Record an email of this kind to the user, unless the window already holds the limit.
 
-    Rows have no IP, so they never count toward the per-IP login throttle.
+    The user's row is locked first, so requests at the same moment can't all count under
+    the limit. Rows have no IP, so they never count toward the per-IP login throttle.
     """
-    identifier = f"verify:{user_id}"
-    since = utcnow() - VERIFY_EMAIL_WINDOW
+    db.session.execute(select(User.id).where(User.id == user_id).with_for_update())
+    identifier = f"{kind}:{user_id}"
+    since = utcnow() - window
     # Only rows written here, which have no IP: a login typed as "verify:<id>" stores
     # the caller's IP, so it can't use up someone else's emails (#179).
     mine = (LoginAttempt.identifier == identifier, LoginAttempt.ip.is_(None))
-    if _failures_since(since, *mine) >= MAX_VERIFY_EMAILS:
+    if _failures_since(since, *mine) >= limit:
         return False
     db.session.add(LoginAttempt(identifier=identifier, ip=None, succeeded=False))
     db.session.commit()
     return True
+
+
+def allow_verification_email(user_id: int) -> bool:
+    """Record a verification email for the user, unless they've hit the hourly limit."""
+    return _allow_email(user_id, "verify", MAX_VERIFY_EMAILS, VERIFY_EMAIL_WINDOW)
+
+
+def allow_reset_email(user_id: int) -> bool:
+    """Record a password-reset email for the user, unless they've hit the hourly limit."""
+    return _allow_email(user_id, "reset-sent", MAX_RESET_EMAILS, RESET_EMAIL_WINDOW)
 
 
 def allow_signup(ip: str | None) -> bool:

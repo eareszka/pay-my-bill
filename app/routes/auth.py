@@ -22,6 +22,7 @@ from app import show_less, stripe_pay
 from app.auth import (
     LOGIN_WINDOW,
     SIGNUP_WINDOW,
+    allow_reset_email,
     allow_signup,
     allow_verification_email,
     begin_login_attempt,
@@ -242,7 +243,9 @@ def reset_request() -> str | Response | tuple[str, int, dict[str, str]]:
                 {"Retry-After": retry_after},
             )
         user = db.session.scalar(select(User).where(User.email == email))
-        if user is not None and not user.is_deleted:
+        # Past the account's hourly cap the reply stays the same, so it never says
+        # whether the email has an account (#345).
+        if user is not None and not user.is_deleted and allow_reset_email(user.id):
             # Bound to a digest of the password hash, so the link stops working
             # once it's used without carrying the hash itself.
             token = make_token(user.id, password_digest(user.password_hash), RESET_PASSWORD)
