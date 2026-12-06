@@ -12,6 +12,7 @@ from app.farm_flags import CLUSTER_SIZE, suspected_farms
 from app.forms import EmptyForm
 from app.mail import send_later
 from app.models import (
+    DELETED_EMAIL_DOMAIN,
     MAX_DB_INT,
     AdminAction,
     Post,
@@ -29,7 +30,15 @@ bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 
 def notify_admins(subject: str, body: str) -> None:
-    admins = db.session.scalars(select(User).where(User.is_admin.is_(True))).all()
+    # Not banned or deleted ones: accounts deleted before #360 kept the flag, and their
+    # placeholder addresses go nowhere.
+    admins = db.session.scalars(
+        select(User).where(
+            User.is_admin.is_(True),
+            User.banned_at.is_(None),
+            ~User.email.endswith(DELETED_EMAIL_DOMAIN),
+        )
+    ).all()
     link = site_url("admin.queue")
     for admin in admins:
         send_later(admin.email, subject, f"{body}\n\nReview it: {link}")
@@ -244,6 +253,10 @@ def grant_command(email: str) -> None:
     user = db.session.scalar(select(User).where(User.email == email.strip().lower()))
     if user is None:
         raise click.ClickException(f"No account uses {email}.")
+    if user.is_banned or user.is_deleted:
+        raise click.ClickException(
+            f"{user.username} is banned or deleted, so it can't be an admin."
+        )
     user.is_admin = True
     _log("grant admin", f"user {user.username}")
     db.session.commit()
