@@ -221,7 +221,7 @@ def test_checkout_with_a_platform_fee_still_works(
 def test_terms_disclose_the_fees(client: FlaskClient) -> None:
     page = client.get("/terms").get_data(as_text=True)
     assert "Yearnly takes no fee on any gift." in page
-    assert "There's no tip in the iOS app." in page
+    assert "Card gifts and the tip are on the website only, not in the Yearnly apps." in page
 
 
 @pytest.mark.parametrize(
@@ -414,7 +414,8 @@ def test_webhook_emails_failing_is_logged(
 def test_terms_cover_card_gifts(client: FlaskClient) -> None:
     terms = client.get("/terms").get_data(as_text=True)
     assert "Stripe Connected Account Agreement" in terms
-    assert "Stripe processes card gifts" in client.get("/privacy").get_data(as_text=True)
+    privacy = client.get("/privacy").get_data(as_text=True)
+    assert "<strong>Stripe</strong> processes card gifts" in privacy
 
 
 def charge_event(event_type: str, **charge: Any) -> dict[str, Any]:
