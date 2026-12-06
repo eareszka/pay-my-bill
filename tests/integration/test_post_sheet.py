@@ -158,3 +158,11 @@ def test_the_app_hides_the_chat_preview(client: FlaskClient, make_user: MakeUser
     page = client.get(f"/posts/{post.id}", headers=app_ua).get_data(as_text=True)
     assert "action-chat" not in page
     assert "action-primary" in page
+
+
+def test_bio_refuses_objectionable_words(client: FlaskClient, make_user: MakeUser) -> None:
+    user = make_user()
+    login_as(client, user)
+    page = client.post("/profile", data={"state": "", "bio": "Just here to help. Free porn"})
+    assert "Some of that wording isn" in page.get_data(as_text=True)
+    assert user.bio is None

@@ -264,3 +264,19 @@ def test_profile_empty_state_for_visitors(client: FlaskClient, poster: User) -> 
 def test_profile_empty_state_for_owner(client: FlaskClient, poster: User) -> None:
     login_as(client, poster)
     assert b"You haven't posted yet." in client.get("/u/maria_g").data
+
+
+def test_objectionable_edit_goes_back_to_review(
+    client: FlaskClient, poster: User, make_user: MakeUser
+) -> None:
+    make_user("admin", is_admin=True)
+    post = add_post(poster)
+    login_as(client, poster)
+    resp = client.post(
+        f"/posts/{post.id}/edit",
+        data={**EDIT, "body": "My front tires are bald. kys"},
+        follow_redirects=True,
+    )
+    assert b"will show after a quick review" in resp.data
+    db.session.refresh(post)
+    assert post.status == PostStatus.PENDING_REVIEW
