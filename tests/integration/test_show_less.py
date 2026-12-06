@@ -283,5 +283,6 @@ def test_deleting_an_account_clears_the_choice(viewer: User) -> None:
 
 def test_privacy_names_the_show_less_cookie(client: FlaskClient) -> None:
     page = client.get("/privacy").get_data(as_text=True)
-    assert "We use two cookies" in page
+    assert "We use up to three cookies" in page
+    assert "If you tap Show less while logged out, the third remembers" in page
     assert "The only cookie" not in page
