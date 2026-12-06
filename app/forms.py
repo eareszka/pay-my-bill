@@ -162,6 +162,9 @@ def _handle_field(label: str, normalize: Callable[[str | None], str | None], hin
             field.data = normalize(field.data)
         except ValueError:
             raise ValidationError(hint) from None
+        # Everyone sees it on the profile and the post (#355).
+        if field.data and objectionable_username(field.data.lstrip("$@")):
+            raise ValidationError(NOT_ALLOWED)
 
     return StringField(
         label, filters=[_strip_to_none], validators=[Optional(), check], description=hint
@@ -313,7 +316,8 @@ class GiftForm(FlaskForm):
     )
     payer_name = StringField(
         "Name on your app (optional)",
-        filters=[_strip_to_none],
+        # The poster reads it to match the gift, so nothing may reorder or hide it (#355).
+        filters=[_visible_only, _strip_to_none],
         validators=[Optional(), Length(max=60, message="Names are up to 60 characters.")],
     )
 

@@ -424,7 +424,7 @@ def test_logins_typed_as_the_marker_do_not_use_up_emails(
     [
         ("support_team", "That username is reserved."),
         ("yearn1y", "That username is reserved."),
-        ("pornking", "That username isn"),
+        ("porno_king", "That username isn"),
         ("___", "Use at least one letter or number."),
     ],
 )

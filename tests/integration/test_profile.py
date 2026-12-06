@@ -201,7 +201,16 @@ def test_city_drops_hidden_characters_and_refuses_listed_words(
     login_as(client, user)
     client.post("/profile", data={**FORM, "city": "Sara\u202esota\u200b"})
     assert user.city == "Sarasota"
-    page = client.post("/profile", data={**FORM, "city": "Pornville"})
+    page = client.post("/profile", data={**FORM, "city": "Porn Town"})
     assert "Some of that wording isn" in page.get_data(as_text=True)
     db.session.refresh(user)
     assert user.city == "Sarasota"
+
+
+def test_payment_handles_refuse_listed_words(client: FlaskClient, make_user: MakeUser) -> None:
+    # Everyone sees the handles on the profile and the post (#355).
+    user = make_user()
+    login_as(client, user)
+    page = client.post("/profile", data={**FORM, "venmo_handle": "porno-king"})
+    assert "Some of that wording isn" in page.get_data(as_text=True)
+    assert user.venmo_handle is None

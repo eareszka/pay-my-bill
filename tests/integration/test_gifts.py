@@ -197,7 +197,8 @@ def test_objectionable_payer_name_is_refused(client: FlaskClient, post: Post, do
     # The poster sees the name when confirming the gift (#355).
     login_as(client, donor)
     resp = client.post(
-        f"/posts/{post.id}/gifts", data={"amount": "20", "method": "venmo", "payer_name": "kys"}
+        f"/posts/{post.id}/gifts",
+        data={"amount": "20", "method": "venmo", "payer_name": "Free porn"},
     )
     assert resp.status_code == 400
     assert "Some of that wording isn" in resp.get_data(as_text=True)

@@ -462,7 +462,7 @@ def test_objectionable_note_is_rejected(client: FlaskClient, poster: User, donor
     post = closed_post(poster, donor)
     login_as(client, poster)
     response = client.post(
-        f"/posts/{post.id}/update", data={"note": "The rent is paid, thank you all. kys"}
+        f"/posts/{post.id}/update", data={"note": "The rent is paid, thank you all. Free porn"}
     )
     assert response.status_code == 400
     assert "Some of that wording isn" in response.get_data(as_text=True)
