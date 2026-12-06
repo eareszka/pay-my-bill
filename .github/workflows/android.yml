@@ -1,0 +1,116 @@
+# Builds and checks the Android shell in mobile/android on pull requests that touch mobile/ (#347).
+# No secrets: release builds here are unsigned. Signing and the Play upload are a separate job.
+name: Android
+
+on:
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Actions are pinned to a commit, not a movable tag (#177).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install and sync Capacitor
+        working-directory: mobile
+        run: |
+          npm ci
+          npm audit --omit=dev
+          npx cap sync android
+
+      - name: The committed project matches a fresh sync
+        working-directory: mobile
+        run: |
+          git diff --exit-code -- android/
+          untracked="$(git status --porcelain --untracked-files=all -- android/)"
+          if [ -n "$untracked" ]; then
+            echo "::error::cap sync made files that are neither committed nor ignored:"
+            echo "$untracked"
+            exit 1
+          fi
+
+      - name: Lint and build
+        working-directory: mobile/android
+        env:
+          YEARNLY_VERSION_CODE: ${{ github.run_number }}
+        run: ./gradlew --no-daemon :app:lintRelease :app:assembleDebug :app:assembleRelease :app:bundleRelease
+
+      - name: Check the release build
+        working-directory: mobile/android/app/build/outputs
+        run: |
+          set -euo pipefail
+          aapt2="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)aapt2"
+          apk=apk/release/app-release-unsigned.apk
+          aab=bundle/release/app-release.aab
+          fail() { echo "::error::$1"; exit 1; }
+          echo "Using $aapt2 ($("$aapt2" version 2>&1))"
+
+          package="$("$aapt2" dump packagename "$apk")"
+          [ "$package" = "app.yearnly.android" ] || fail "Package is $package, not app.yearnly.android"
+
+          badging="$("$aapt2" dump badging "$apk")"
+          target="$(sed -n "s/^targetSdkVersion:'\([0-9]*\)'.*/\1/p" <<<"$badging")"
+          [ -n "$target" ] && [ "$target" -ge 36 ] || fail "targetSdkVersion is '$target'; Play needs 36 or higher"
+          if grep -q '^application-debuggable' <<<"$badging"; then fail "The release build is debuggable"; fi
+
+          # androidx.core adds a signature-level permission named for the app itself, which only this app can hold.
+          perms="$(sed -n "s/^uses-permission\(-sdk-23\)\{0,1\}: name='\([^']*\)'.*/\2/p" <<<"$badging" | sort -u)"
+          extra="$(grep -v -x -e android.permission.INTERNET -e app.yearnly.android.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION <<<"$perms" || true)"
+          grep -q -x android.permission.INTERNET <<<"$perms" || fail "INTERNET permission missing"
+          [ -z "$extra" ] || fail "Unexpected permissions: $(echo $extra)"
+
+          manifest="$("$aapt2" dump xmltree --file AndroidManifest.xml "$apk")"
+          grep -q ':allowBackup(0x01010280)=false' <<<"$manifest" || fail "allowBackup is not false: $(grep -i allowBackup <<<"$manifest" || echo unset)"
+          grep -q ':dataExtractionRules(' <<<"$manifest" || fail "dataExtractionRules is not set"
+
+          config="$(unzip -p "$apk" assets/capacitor.config.json)"
+          if grep -q webContentsDebuggingEnabled <<<"$config"; then fail "capacitor.config.json turns on WebView debugging"; fi
+          listing="$(unzip -l "$aab")"
+          if grep -E '\.so$' <<<"$listing"; then fail "The bundle has native libraries"; fi
+
+          echo "Package $package, targetSdk $target, permissions: $(echo $perms), backup off, no .so files"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: yearnly-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: yearnly-release-aab-unsigned
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: lint-report
+          path: mobile/android/app/build/reports/lint-results-release.html
+          if-no-files-found: warn
+          retention-days: 7

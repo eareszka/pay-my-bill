@@ -13,5 +13,10 @@
     "contentInset": "never",
     "backgroundColor": "#000000",
     "scheme": "Yearnly"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
   }
 }

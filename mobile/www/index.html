@@ -12,14 +12,21 @@
   </style>
 </head>
 <body>
-  <!-- Only shown if the shell can't reach https://yearnly.app (capacitor.config.json server.url). -->
+  <!-- Shown when the shell can't reach https://yearnly.app (capacitor.config.json server.url), and on Android
+       when the host or Cloudflare answers with its own 5xx page. -->
   <main>
     <p>Yearnly needs a connection. Check your Wi-Fi or data, then try again.</p>
     <p><a class="retry" href="https://yearnly.app">Try again</a></p>
   </main>
   <script>
-    // Back online: return to the site without a tap.
-    window.addEventListener("online", function () { location.replace("https://yearnly.app"); });
+    // Try again, and coming back online, replace this page in the history, so Back from the site never
+    // lands here. Without script, the link still works.
+    var retry = document.querySelector(".retry");
+    retry.addEventListener("click", function (event) {
+      event.preventDefault();
+      location.replace(retry.href);
+    });
+    window.addEventListener("online", function () { location.replace(retry.href); });
   </script>
 </body>
 </html>

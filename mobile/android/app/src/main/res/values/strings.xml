@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Yearnly</string>
+    <string name="title_activity_main">Yearnly</string>
+    <string name="package_name">app.yearnly.android</string>
+    <string name="custom_url_scheme">app.yearnly.android</string>
+</resources>
