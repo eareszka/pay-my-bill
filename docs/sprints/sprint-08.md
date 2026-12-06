@@ -64,3 +64,4 @@
 - 2026-12-06 (release): #345: reset emails capped at 3 per account an hour from any network; same reply past the cap. Next: gift-claim cap. Blocked: none.
 - 2026-12-06 (release): #346: 20 app-gift claims per giver per 24 hours (owner's pick); card gifts exempt. Next: word filter + reserved names. Blocked: none.
 - 2026-12-06 (release): #355: objectionable-word filter (posts held; updates, bios, names refused), staff-like usernames refused. List awaits owner review. Next: payouts off in apps.
+- 2026-12-06 (release): #358: Stripe payout setup hidden in the apps (owner's pick), ADR 0022 amended. Next: demo-clear and deletion fixes.

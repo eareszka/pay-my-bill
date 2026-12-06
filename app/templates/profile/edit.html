@@ -34,7 +34,8 @@
       </div>
     </section>
   </form>
-  {% if stripe_enabled() and current_user.is_verified %}
+  {# Payout setup is web-only, like card gifts (ADR 0022, #358). #}
+  {% if card_gifts_on() and current_user.is_verified %}
     <section class="settings-group" id="card-gifts" aria-labelledby="card-title">
       <h2 class="settings-heading" id="card-title">Card and Apple Pay gifts</h2>
       <div class="group">

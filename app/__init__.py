@@ -205,7 +205,7 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         ReactionKind=models.ReactionKind,
         LEGAL_UPDATED="November 12, 2026",
         CONTACT_EMAIL=app.config["CONTACT_EMAIL"],
-        stripe_enabled=stripe_pay.enabled,
+        card_gifts_on=stripe_pay.card_gifts_on,
         back_link=back_link,
     )
     return app
