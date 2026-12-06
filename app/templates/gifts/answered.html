@@ -1,5 +1,9 @@
 {% extends "base.html" %}
+{% from "_ui.html" import back_pill %}
+{% set chrome = "detail" %}
 {% block title %}Thanks · Yearnly{% endblock %}
+{% block body_class %}page answer-page{% endblock %}
+{% block topbar_lead %}{{ back_pill(url_for('activity.index'), "Activity") }}{% endblock %}
 {% block content %}
   <h1 class="sr-only">Thanks</h1>
   <p class="flash flash-{{ category }}" role="status">{{ message }}</p>

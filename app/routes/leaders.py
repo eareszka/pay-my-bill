@@ -27,11 +27,12 @@ def index() -> str:
     period = request.args.get("period", Period.WEEK, type=Period)
     rows = rank(scope, period, viewer)
     shown = rows[:TOP]
+    # Your own rank stays pinned at the foot, on the board or past its cut (#324).
     mine = next((row for row in rows if viewer and row.user.id == viewer.id), None)
     return render_template(
         "leaders/index.html",
         rows=shown,
-        mine=mine if mine and mine not in shown else None,
+        mine=mine,
         viewer_id=viewer.id if viewer else None,
         tabs=tabs,
         scope=scope,

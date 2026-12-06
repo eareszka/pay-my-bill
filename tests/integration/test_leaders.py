@@ -119,8 +119,13 @@ def test_viewer_row_and_region_tabs(client: FlaskClient, make_user: MakeUser) ->
     page = client.get("/leaders?period=all").get_data(as_text=True)
     assert '<li class="is-you" aria-current="true">' in page
     assert ">FL</a>" in page
+    # Where and When are segmented controls, and each row carries the person's circle (#324).
+    assert '<nav class="tabs segmented" aria-label="Where">' in page
+    assert '<nav class="tabs segmented" aria-label="When">' in page
+    assert '<span class="avatar avatar-md" aria-hidden="true">M</span>' in page
     assert ">Tampa</a>" in page
-    assert "You: #" not in page
+    # Your rank stays pinned at the foot, even while you're on the board (#324).
+    assert '<span class="leader-you-words">You: #1 · 1 person</span>' in page
 
 
 def test_viewer_outside_top_20_sees_their_rank(
