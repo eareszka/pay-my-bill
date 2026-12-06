@@ -170,9 +170,30 @@ def test_through_rebuilds_every_card_it_had_loaded(
     assert len(titles(rest)) == 3
 
 
-@pytest.mark.parametrize("bad", ["", "junk", "1-2", "loans-5-6", "rent-x-1", "rent-1-0"])
+@pytest.mark.parametrize(
+    "bad", ["", "junk", "1-2", "loans-5-6", "rent-x-1", "rent-1-0", f"rent-1-{2**31}"]
+)
 def test_a_bad_cursor_is_not_found(client: FlaskClient, bad: str) -> None:
     assert client.get(f"/feed/page?after={bad}").status_code == 404
+
+
+def test_an_out_of_range_top_card_is_ignored(
+    client: FlaskClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Postgres's INTEGER can't hold it, so there it would be an error, not a filter (#362).
+    from app import feed
+
+    tops = []
+    real = feed.page_after
+
+    def spy(*args: object) -> object:
+        tops.append(args[-1])
+        return real(*args)
+
+    monkeypatch.setattr(feed, "page_after", spy)
+    for top in (2**31, 0, 7):
+        assert client.get(f"/feed/page?after=rent-1-5&t={top}").status_code == 200
+    assert tops == [None, None, 7]
 
 
 def test_a_reload_after_its_cards_closed_still_offers_the_rest(

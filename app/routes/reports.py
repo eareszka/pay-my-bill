@@ -9,7 +9,6 @@ from app.auth import verified_required
 from app.extensions import db
 from app.forms import ReportForm
 from app.models import (
-    MAX_DB_INT,
     LoginAttempt,
     Post,
     Report,
@@ -19,7 +18,7 @@ from app.models import (
     utcnow,
 )
 from app.routes.admin import notify_admins
-from app.routes.posts import can_view
+from app.routes.posts import viewable_post
 
 bp = Blueprint("reports", __name__, url_prefix="/report")
 
@@ -94,8 +93,9 @@ def _file(
 @bp.route("/post/<int:post_id>", methods=["GET", "POST"])
 @verified_required
 def post(post_id: int) -> str | Response:
-    target = db.session.get(Post, post_id) if post_id <= MAX_DB_INT else None
-    if target is None or not can_view(target) or target.user_id == current_user.id:
+    # The page names the post, so it follows the post page's rules, blocks included (#362).
+    target = viewable_post(post_id)
+    if target.user_id == current_user.id:
         abort(404)
     form = ReportForm()
     if form.validate_on_submit():

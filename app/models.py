@@ -557,6 +557,15 @@ class Report(Base):
 MAX_DB_INT = 2**31 - 1
 
 
+def db_id(raw: str) -> int:
+    """An id read from a link, also usable as a `request.args.get` type: ValueError unless
+    it's a positive number Postgres's INTEGER holds (#362)."""
+    value = int(raw)
+    if not 0 < value <= MAX_DB_INT:
+        raise ValueError(raw)
+    return value
+
+
 class AdminAction(Base):
     """What an admin did, and when, shown at the bottom of /admin (#173)."""
 
