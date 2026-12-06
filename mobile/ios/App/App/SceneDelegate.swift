@@ -144,7 +144,7 @@ class AgeCheckViewController: UIViewController {
         case .underage?:
             message.text = "Yearnly is for adults 18 and over. Your Apple Account's age range is under 18, so the app can't open."
         case .unconfirmed?:
-            message.text = "We couldn't confirm your age. Yearnly is for adults 18 and over, so where the law requires it, the app asks your Apple Account for your age range first. Only the range is shared, and it stays on this iPhone."
+            message.text = "We couldn't confirm your age. Yearnly is for adults 18 and over, so where the law requires it, the app asks your Apple Account for your age range first. Only the range is shared, and it stays on this iPhone. If you chose not to share it, you can change that in Settings, then tap Try again."
         }
     }
 }

@@ -1,5 +1,6 @@
 # Builds and checks the iOS shell in mobile/ios on pull requests that touch mobile/ (#373).
-# No secrets and no upload: the archive is unsigned. TestFlight uploads stay in ios-testflight.yml.
+# No secrets and no upload. The archive is signed ad hoc, like TestFlight's, so the checks read the
+# entitlements the App Store export keeps. TestFlight uploads stay in ios-testflight.yml.
 name: iOS
 
 on:
@@ -57,7 +58,9 @@ jobs:
             exit 1
           fi
 
-      - name: Archive, unsigned
+      # The same signing settings as ios-testflight.yml's archive. Ad-hoc signing never contacts
+      # Apple, so a placeholder team stands in for the real one (#380).
+      - name: Archive, signed ad hoc
         run: |
           xcodebuild archive \
             -project ios/App/App.xcodeproj \
@@ -65,25 +68,13 @@ jobs:
             -configuration Release \
             -destination "generic/platform=iOS" \
             -archivePath "$RUNNER_TEMP/Yearnly.xcarchive" \
-            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM=AAAAAAAAAA \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY=- \
+            PROVISIONING_PROFILE_SPECIFIER= \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
             -quiet
-
-      # TEMPORARY probe for #380's review: does an archive carry the entitlements the App Store
-      # export signs with? Compares today's unsigned archive with an ad-hoc signed one.
-      - name: Probe entitlements in the archive
-        run: |
-          app="$RUNNER_TEMP/Yearnly.xcarchive/Products/Applications/App.app"
-          echo "== unsigned archive: xcent files"
-          find "$RUNNER_TEMP/Yearnly.xcarchive" -name "*.xcent" -print -exec cat {} \; || true
-          echo "== unsigned archive: codesign"
-          codesign -d --entitlements - "$app" 2>&1 | head -20 || true
-          echo "== ad-hoc signed archive"
-          xcodebuild archive             -project ios/App/App.xcodeproj             -scheme App             -configuration Release             -destination "generic/platform=iOS"             -archivePath "$RUNNER_TEMP/AdHoc.xcarchive"             CODE_SIGN_STYLE=Manual             CODE_SIGN_IDENTITY=-             DEVELOPMENT_TEAM=             PROVISIONING_PROFILE_SPECIFIER=             CODE_SIGNING_REQUIRED=NO             AD_HOC_CODE_SIGNING_ALLOWED=YES             -quiet 2>&1 | tail -20 || true
-          adhoc="$RUNNER_TEMP/AdHoc.xcarchive/Products/Applications/App.app"
-          find "$RUNNER_TEMP/AdHoc.xcarchive" -name "*.xcent" -print -exec cat {} \; || true
-          codesign -d --entitlements - "$adhoc" 2>&1 | head -20 || true
 
       # What App Review and the upload look at, read from the built app (#373).
       - name: Check the release build
@@ -108,7 +99,8 @@ jobs:
           echo "$manifests" | grep -q '/Capacitor\.framework/PrivacyInfo\.xcprivacy$' || { echo "::error::No privacy manifest in Capacitor.framework"; exit 1; }
           # The age check's framework is iOS 26 only. Linked weakly, the app still opens on iOS 15 to 25 (#380).
           otool -l "$app/App" | grep -A3 "cmd LC_LOAD_WEAK_DYLIB" | grep -q "/DeclaredAgeRange.framework/" || { echo "::error::DeclaredAgeRange isn't linked weakly"; exit 1; }
-          # Asking for the age range needs this entitlement, which signing copies into the app (ADR 0024).
-          entitlement="$(/usr/libexec/PlistBuddy -c "Print :com.apple.developer.declared-age-range" ios/App/App/App.entitlements 2>/dev/null || true)"
-          [ "$entitlement" = "true" ] || { echo "::error::The Declared Age Range entitlement is missing"; exit 1; }
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -showBuildSettings 2>/dev/null | grep -q "CODE_SIGN_ENTITLEMENTS = App/App.entitlements" || { echo "::error::Release builds don't use App.entitlements"; exit 1; }
+          # Asking for the age range needs this entitlement in the signed app. The App Store export
+          # re-signs with the archive's entitlements, so an archive without it ships without it (ADR 0024).
+          codesign -d --entitlements - --xml "$app" > "$RUNNER_TEMP/entitlements.plist" 2>/dev/null || true
+          entitlement="$(/usr/libexec/PlistBuddy -c "Print :com.apple.developer.declared-age-range" "$RUNNER_TEMP/entitlements.plist" 2>/dev/null || true)"
+          [ "$entitlement" = "true" ] || { echo "::error::The signed app lacks the Declared Age Range entitlement"; exit 1; }
