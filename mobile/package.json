@@ -2,11 +2,12 @@
   "name": "yearnly-mobile",
   "private": true,
   "version": "1.0.0",
-  "description": "Native iOS shell for https://yearnly.app (#193)",
+  "description": "Native iOS and Android shells for https://yearnly.app (#193, #347)",
   "scripts": {
-    "sync": "cap sync ios"
+    "sync": "cap sync"
   },
   "dependencies": {
+    "@capacitor/android": "8.6.2",
     "@capacitor/core": "8.6.2",
     "@capacitor/ios": "8.6.2"
   },
