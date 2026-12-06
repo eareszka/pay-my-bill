@@ -229,8 +229,8 @@ h3.section-title { font-size: 1rem; }
 .nav-user .icon { display: none; }
 .nav-user .nav-label { display: block; font-size: 0; }
 .nav-user .nav-label::first-letter { font: 700 1.125rem/1 var(--sans); text-transform: uppercase; }
-.nav-you > a:not(.btn, .nav-user) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-weight: 600; background: var(--fill); border-radius: var(--pill); }
-.nav-you > a:not(.btn, .nav-user) .icon { display: none; }
+.nav-you > a:not(.btn, .nav-user, .nav-bell) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-weight: 600; background: var(--fill); border-radius: var(--pill); }
+.nav-you > a:not(.btn, .nav-user, .nav-bell) .icon { display: none; }
 .topbar .topbar-signup { min-height: 44px; padding: 6px 16px; }
 .nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .badge {
