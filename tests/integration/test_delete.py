@@ -242,6 +242,7 @@ def test_reminders_skip_deleted_posters(
 
 
 KEY = "posts/" + "a" * 32 + ".webp"
+OTHER_KEY = "posts/" + "f" * 32 + ".webp"
 
 
 def delete_by_email(app: Flask, email: str, answer: str = "y") -> Result:
@@ -258,6 +259,7 @@ def test_admin_deletes_an_account_on_request(app: Flask, poster: User, donor: Us
     result = delete_by_email(app, " Maria_G@Example.com ")
     assert result.exit_code == 0, result.output
     assert f"The account is now deleted-{poster_id}." in result.output
+    assert "Photos still in storage: 1. The daily job deletes them." in result.output
     db.session.expire_all()
     user = db.session.get(User, poster_id)
     assert user is not None and user.is_deleted
@@ -271,16 +273,36 @@ def test_admin_deletes_an_account_on_request(app: Flask, poster: User, donor: Us
     assert (log.action, log.target) == ("delete account on request", f"user {poster_id}")
 
 
-def test_delete_by_email_deletes_photos_when_it_has_the_bucket(app: Flask, poster: User) -> None:
-    post = add_post(poster)
-    post.photo_key = KEY
-    db.session.commit()
+def use_bucket(app: Flask) -> MagicMock:
     bucket = MagicMock()
     app.extensions["photo_store"] = photos.R2Store(bucket, "b", "https://p.example.com")
     app.config["R2_BUCKET"] = "b"
-    assert delete_by_email(app, "maria_g@example.com").exit_code == 0
+    return bucket
+
+
+def test_delete_by_email_deletes_photos_when_it_has_the_bucket(app: Flask, poster: User) -> None:
+    post = add_post(poster)
+    post.photo_key = KEY
+    # Another account's photo, stuck in the queue: the daily job's, not this command's.
+    db.session.add(PhotoDelete(key=OTHER_KEY))
+    db.session.commit()
+    bucket = use_bucket(app)
+    result = delete_by_email(app, "maria_g@example.com")
+    assert result.exit_code == 0, result.output
     bucket.delete_object.assert_called_once_with(Bucket="b", Key=KEY)
-    assert db.session.scalars(select(PhotoDelete)).all() == []
+    assert db.session.scalars(select(PhotoDelete.key)).all() == [OTHER_KEY]
+    assert "Photos still in storage" not in result.output
+
+
+def test_delete_by_email_says_when_photos_stay(app: Flask, poster: User) -> None:
+    post = add_post(poster)
+    post.photo_key = KEY
+    db.session.commit()
+    use_bucket(app).delete_object.side_effect = RuntimeError("R2 is down")
+    result = delete_by_email(app, "maria_g@example.com")
+    assert result.exit_code == 0, result.output
+    assert "Photos still in storage: 1. The daily job deletes them." in result.output
+    assert db.session.scalars(select(PhotoDelete.key)).all() == [KEY]
 
 
 def test_delete_by_email_asks_first(app: Flask, poster: User) -> None:

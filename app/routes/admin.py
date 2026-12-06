@@ -288,6 +288,10 @@ def delete_account_command(email: str) -> None:
     # The id, not the name, so the old username goes with the account.
     _log("delete account on request", f"user {user.id}")
     db.session.commit()
-    if current_app.config["R2_BUCKET"]:
-        photos.retry_deletes()
+    # Only this account's photos: the rest of the queue is the daily job's.
+    waiting = len(set(photo_keys))
+    if photo_keys and current_app.config["R2_BUCKET"]:
+        _, waiting = photos.retry_deletes(photo_keys)
     click.echo(f"Deleted. The account is now {user.username}.")
+    if waiting:
+        click.echo(f"Photos still in storage: {waiting}. The daily job deletes them.")

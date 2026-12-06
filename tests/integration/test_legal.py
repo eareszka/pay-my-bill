@@ -54,7 +54,8 @@ def test_support_explains_deleting_an_account(client: FlaskClient) -> None:
     assert '<h2 id="delete-account">Delete your Yearnly account</h2>' in page
     assert 'href="#delete-account"' in page
     assert 'href="mailto:support@yearnly.app?subject=Delete%20my%20account"' in page
-    for words in ("<strong>Settings</strong>", "What's deleted:", "What's kept:", "/privacy"):
+    kept = "An empty account record stays as well, with no name or email"
+    for words in ("<strong>Settings</strong>", "What's deleted:", "What's kept:", kept, "/privacy"):
         assert words in page
 
 
