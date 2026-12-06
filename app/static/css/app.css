@@ -91,7 +91,7 @@
   color-scheme: light;
 }
 /* A ring drawn outside a white surface falls on the black ground, so it turns white there. */
-:is(.ask-strip, .home-door, .card, .how-nav .how-back):focus-visible { outline-color: #ffffff; }
+:is(.ask-strip, .home-door, .card):focus-visible { outline-color: #ffffff; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -909,7 +909,7 @@ fieldset.field > legend { margin-bottom: 4px; padding: 0; font-weight: 700; }
 @media (forced-colors: active) {
   .meter { border: 1px solid CanvasText; }
   .meter i { background: CanvasText; forced-color-adjust: none; }
-  .post-card, .group, .card, .flash, .notice, .chat, .ask-strip, .join-card, .home-door, .how-other, .how-ask, .menu-panel,
+  .post-card, .group, .card, .flash, .notice, .chat, .ask-strip, .join-card, .home-door, .menu-panel,
   .nav-main a, .nav-post a, .nav-user, .back-pill, .icon-btn, .avatar { border: 1px solid CanvasText; }
   .chip::before { forced-color-adjust: none; }
   /* The section you're in keeps a visible mark when the system paints its own colors. */
@@ -948,63 +948,53 @@ fieldset.field > legend { margin-bottom: 4px; padding: 0; font-weight: 700; }
   .post-detail .post-title { font-size: 2.5rem; }
 }
 
-/* Home (#120): two doors. Each opens its own story, one step per page, and the door you take becomes the screen. */
+/* The front door (#120, #325): home's two doors, each opening its own story one step per page, then Sign up, Log in
+   and its reset. It speaks the app's own language: the black stage, white cards 8px from the edges and 6px apart,
+   bold sans titles, gray pills and circles, and green only for the one way on. */
 body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none; padding: 0; }
-/* The front door, both stories and sign-up speak in one green, Sage (owner, #205; stories too, 2026-11-16). The tails still say which side. */
-.home-door, .how-other { --field: var(--want); }
-.how-field { --field: transparent; }
 .front-door { --bar-h: env(safe-area-inset-top); }
+
+/* Home: the wordmark, two white door cards sharing the height, and the way in at the foot. */
 .home {
-  --door-h: clamp(220px, calc((100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 250px) / 2), 360px);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 6px;
   min-height: 100svh;
-  padding: calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 20px);
+  padding: calc(env(safe-area-inset-top) + 12px) 8px calc(env(safe-area-inset-bottom) + 16px);
   color: var(--ink);
 }
-.home-mark { margin: 0; font: 400 1.875rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); }
-/* The two bubbles share the height down to the way in, so the ground is only ever a gutter (#218). */
-.home-doors { display: grid; flex: 1; grid-auto-rows: minmax(var(--door-h), 1fr); gap: 24px; }
-.home-doors:not(:has(.home-mosaic)) { grid-auto-rows: 1fr; }
-@media (max-width: 959px) {
-  .home-doors:has(.home-door-help .home-mosaic):not(:has(.home-door-ask .home-mosaic)) { grid-template-rows: minmax(var(--door-h), 1fr) auto; }
-  .home-doors:has(.home-door-ask .home-mosaic):not(:has(.home-door-help .home-mosaic)) { grid-template-rows: auto minmax(var(--door-h), 1fr); }
-}
+.home-mark { display: flex; align-items: center; min-height: 44px; margin: 0 8px 6px; font: 400 1.875rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); }
+.home-doors { display: flex; flex: 1; flex-direction: column; gap: 6px; }
 .home-door {
+  position: relative;
   display: flex;
+  flex: 1;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 8px;
-  min-height: var(--door-h);
-  padding: 22px 20px 20px;
-  color: var(--on-field);
+  gap: 6px;
+  min-height: 0;
+  padding: 14px 14px 16px;
+  color: var(--ink);
   text-decoration: none;
-  background: var(--field);
-  border-radius: var(--r-bubble);
+  background: var(--surface);
+  border-radius: var(--r-card);
 }
-/* Helping speaks from the left, asking from the right, each with a small pointed tail. */
-.home-door-help, .home-door-ask { margin: 0; }
-.home-door:not(:has(.home-mosaic)) { min-height: 0; padding-top: 26px; }
-/* Each tail reaches 6px up into its bubble, so the rounded tail corner never leaves a seam beside it. */
-/* Real photos from posts tile the top of a door, turned to the door's own color, and the field takes over under the words. */
-.home-door { position: relative; isolation: isolate; }
-.home-door > span:not(.home-mosaic) { position: relative; z-index: 2; }
-.home-mosaic { position: absolute; inset: 0 0 auto; z-index: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; height: 48%; isolation: isolate; overflow: hidden; border-radius: var(--r-bubble) var(--r-bubble) 0 0; }
+/* A door without photos is only as tall as its words, so the one with photos takes the room. */
+.home-doors:has(.home-mosaic) .home-door:not(:has(.home-mosaic)) { flex: none; }
+/* Real photos from posts, in full color and inset with the media corners, as a card shows its photos. */
+.home-mosaic { display: grid; flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 4px; min-height: 88px; margin-bottom: 8px; }
+.home-mosaic img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; background: var(--fill); border-radius: var(--r-media); }
 .home-mosaic img:nth-child(n + 4) { display: none; }
-/* Headlines can sit on the band in a bubble, so the photos stay pale enough for dark ink. */
-.home-mosaic img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(0.7) brightness(1.25); }
-.home-mosaic::after { content: ""; position: absolute; inset: 0; background: var(--field); mix-blend-mode: multiply; }
-.home-door:has(.home-mosaic)::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: linear-gradient(to bottom, transparent 18%, var(--field) 50%); pointer-events: none; }
-.home-door-line { font: 700 clamp(1.75rem, 8vw, 2.5rem) / 1.08 var(--sans); letter-spacing: -0.02em; }
-.home-door-text { max-width: 34ch; font-size: 1rem; }
-/* Everything you press is a pill (#218): a white reply pill on the bubble, the green one for going on. */
-.home-door-go, .how-other-go, .how-nav .how-back {
+.home-door-line { padding-inline: 4px; font: 700 1.75rem/1.1 var(--sans); letter-spacing: -0.015em; }
+.home-door-text { max-width: 34ch; padding-inline: 4px; line-height: 1.45; }
+/* The door's own pill: gray in the card, as every secondary pill is. */
+.home-door-go {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
   gap: 6px;
   min-height: 44px;
+  margin-top: 6px;
   padding: 8px 16px;
   font-weight: 700;
   color: var(--ink);
@@ -1012,149 +1002,146 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
   border-radius: var(--pill);
   transition: background-color var(--fast) ease-out, transform var(--fast) var(--ease-out);
 }
-.home-door-go { margin-top: 6px; }
-.home-door-go .icon, .how-other-go .icon { width: 20px; height: 20px; transition: transform var(--fast) var(--ease-out); }
-.home-door:hover .home-door-go, .how-other:hover .how-other-go { background: var(--fill-hover); }
-.how-nav .how-back { background: var(--surface); }
-.how-nav .how-back:hover { background: var(--fill-hover); }
-.home-door:active .home-door-go, .how-other:active .how-other-go, .how-nav a:active { transform: scale(0.98); }
-.home-door:hover .home-door-go .icon, .how-other:hover .how-other-go .icon { transform: translateX(4px); }
-.how-other:focus-visible { outline: 2px solid var(--on-field); outline-offset: -6px; }
-/* A door's photos and their fade paint over anything inside its edge, so its ring sits just outside (#312). */
+.home-door-go .icon { width: 20px; height: 20px; transition: transform var(--fast) var(--ease-out); }
+.home-door:hover .home-door-go { background: var(--fill-hover); }
+.home-door:hover .home-door-go .icon { transform: translateX(4px); }
+.home-door:active .home-door-go { transform: scale(0.98); }
 .home-door:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
-.home-way-in { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 8px; }
+/* The way in: the green Sign up, then Log in as the gray pill it is in the logged-out bar. */
+.home-way-in { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 10px; }
 .home-signup { width: 100%; min-height: 52px; font-size: 1.0625rem; }
-.home-login { margin: 0; text-align: center; color: var(--muted); }
-.home-login a { color: var(--ink); font-weight: 700; }
+.home-login { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; margin: 0; color: var(--muted); }
+.home-login a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-weight: 700; color: var(--ink); text-decoration: none; background: var(--fill); border-radius: var(--pill); transition: background-color var(--fast) ease-out, transform var(--fast) var(--ease-out); }
+.home-login a:hover { background: var(--fill-hover); }
+.home-login a:active { transform: scale(0.98); }
 
-/* A story step: one field fills the screen, and the other door waits docked at its foot. */
-.how { display: flex; flex-direction: column; gap: 22px; min-height: calc(100svh - var(--bar-h) - var(--nav-h) - env(safe-area-inset-bottom)); padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 20px); color: var(--ink); }
-.how-field {
+/* A story step, paced like the composer: thin step bars, the line as a large title, the example as the app's own
+   white card, then a gray back circle, the count and a green next circle in thumb reach. */
+.how {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: 20px;
-  position: relative;
-  padding: 18px 4px 8px;
+  gap: 6px;
+  min-height: calc(100svh - var(--bar-h) - var(--nav-h) - env(safe-area-inset-bottom));
+  padding: calc(env(safe-area-inset-top) + 14px) 8px calc(env(safe-area-inset-bottom) + 16px);
   color: var(--ink);
-  background: var(--field);
-  border-radius: var(--r-bubble);
-  touch-action: pan-y;
 }
-/* Short phones (iPhone SE) still fit the front door and the stories on one screen (#234). */
-@media (max-width: 959px) and (max-height: 700px) {
-  .home { gap: 10px; }
-  .home-doors { gap: 18px; }
-  .how, .how-field { gap: 14px; }
-  .home { padding-block: calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-bottom) + 12px); }
-  .how > .how-way-in { padding-block: 4px calc(env(safe-area-inset-bottom) + 8px); }
-  /* The other story's whole bubble is its link; on a short screen it drops the pill to make room (#236). */
-  .how-other-go { display: none; }
-  .how .how-other { min-height: 64px; }
-  .how .how-line { font-size: 1.875rem; }
-  .how .how-field { padding-top: 14px; }
-  .how-hint { margin-top: 6px; font-size: 0.875rem; line-height: 1.35; }
-  .how-ask { padding: 16px 16px 12px; }
-  .how-ask .how-ask-title { font-size: 1.375rem; }
-  .how-ask .amounts strong { font-size: 1.375rem; }
-  .how-piece .group { padding-block: 14px; }
-  .how-piece .gift-amount { font-size: 1.375rem; }
-  .how-piece .gift-actions { margin-top: 8px; }
-}
-/* The door's photos carry into its story: three across the top of the field, fading to solid behind the headline. */
-.how-field:has(.home-mosaic) { isolation: isolate; }
-.how-story-help .how-field, .how-other.how-other-help { border-bottom-left-radius: var(--r-tail); }
-.how-story-ask .how-field, .how-other.how-other-ask { border-bottom-right-radius: var(--r-tail); }
-.how-field > :not(.home-mosaic, .sr-only) { position: relative; z-index: 2; }
-.how-field .home-mosaic { height: 44%; grid-template-rows: 1fr; }
-.how-field:has(.home-mosaic)::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: linear-gradient(to bottom, transparent 6%, var(--bg) 30%); pointer-events: none; }
-/* On the black stage the story's photos go dark, so white words read over them. */
-.how-field .home-mosaic img { filter: grayscale(1) contrast(0.9) brightness(0.45); }
-.how-progress { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.how-progress li { flex: 1; height: 3px; background: var(--field-track); border-radius: var(--pill); }
+.how-field { display: flex; flex: 1; flex-direction: column; gap: 18px; touch-action: pan-y; }
+.how-progress { display: flex; gap: 6px; margin: 0 8px; padding: 0; list-style: none; }
+.how-progress li { flex: 1; height: 4px; background: var(--mark-empty); border-radius: var(--pill); }
 .how-progress li.on { background: var(--accent); }
-.how-step { display: flex; flex: 1; flex-direction: column; gap: 20px; }
-.how-line { margin: 0; font: 700 clamp(2rem, 9vw, 2.75rem) / 1.08 var(--sans); letter-spacing: -0.02em; text-wrap: balance; }
-.how-piece { margin: 0; }
-.how-example { display: inline-block; margin-bottom: 10px; padding: 3px 8px; font-size: 0.75rem; font-weight: 700; border: 1.5px solid currentColor; border-radius: var(--pill); }
-.how-piece .group { max-width: 400px; margin: 0; }
-.how-piece .btn { cursor: default; }
-.how-piece .btn:active { transform: none; }
-.how-panel p { margin: 0; }
-/* The example ask card is a plain panel like every other example, never the other door's color. */
-.how-ask { max-width: 360px; padding: 20px 18px 16px; color: var(--ink); background: var(--surface); border-radius: var(--r-bubble) var(--r-bubble) var(--r-tail) var(--r-bubble); }
-.how-ask p { margin: 0; }
-.how-ask .how-ask-title { margin-bottom: 8px; font: 700 1.625rem/1.12 var(--sans); letter-spacing: -0.015em; }
+.how-step { display: flex; flex: 1; flex-direction: column; gap: 16px; }
+.how-words { margin: 0 8px; }
+.how-line, .join-line { margin: 0; font: 700 clamp(2rem, 9vw, 2.5rem) / 1.1 var(--sans); letter-spacing: -0.015em; text-wrap: balance; }
+.how-piece { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; }
+.how-tag { margin-left: 8px; }
+.how-card { align-self: stretch; margin: 0; }
+.card.how-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+.how-card p:not(.post-title) { margin: 0; }
+.how-card .post-title { margin-bottom: 8px; }
+.how-card .who { min-height: 40px; }
+.how-quote { font-size: 1.125rem; line-height: 1.4; }
+.how-card .gift-actions { margin-top: 4px; }
+/* Its buttons show what you'd press in the app; here they're only pictures of it. */
+.how-card .btn, .how-card .icon-btn { cursor: default; }
+.how-card .btn:active, .how-card .icon-btn:active { transform: none; }
 /* The feed's gestures in one quiet line under the example card (#236). */
-.how-hint { margin: 10px 0 0; font-size: 0.9375rem; color: var(--muted); }
-.how-thanks { display: flex; flex-direction: column; gap: 6px; }
-/* Back and Next sit together at the bubble's bottom right, the count at the left (#312). */
-.how-nav { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 52px; }
-.how-nav .how-count { margin-right: auto; }
-.how-nav a { min-height: 48px; text-decoration: none; }
-.how-nav .how-back { align-self: center; min-height: 48px; padding-left: 12px; }
-.how-nav .how-next { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px 8px 20px; font-weight: 700; color: var(--action-fg); background: var(--action-bg); border-radius: var(--pill); transition: background-color var(--fast) ease-out, transform var(--fast) var(--ease-out); }
-.how-nav .how-next:hover { background: var(--action-hover); }
-.how-nav .icon { width: 20px; height: 20px; }
-.how-count { font-size: 0.875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.how-other {
+.how-hint { margin: 0 8px; font-size: 0.9375rem; color: var(--muted); }
+/* The chat's Example mark (posts/chat.html) began here. */
+.how-example { display: inline-block; margin-bottom: 10px; padding: 3px 8px; font-size: 0.75rem; font-weight: 700; border: 1.5px solid currentColor; border-radius: var(--pill); }
+.how-controls { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; min-height: 52px; margin: 0 8px; }
+.how-controls .how-back { justify-self: start; }
+.how-controls > :last-child:not(.how-count) { justify-self: end; }
+.how-end { white-space: nowrap; }
+.how-back, .how-next { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; transition: background-color var(--fast) ease-out, transform var(--fast) var(--ease-out); }
+.how-back { color: var(--ink); background: var(--nav-fill); }
+.how-back:hover { background: var(--nav-fill-hover); }
+.how-next { color: var(--on-accent); background: var(--accent); }
+.how-next:hover { background: var(--accent-hover); }
+.how-back .icon, .how-next .icon { width: 22px; height: 22px; stroke-width: 2.5; }
+.how-back:active, .how-next:active { transform: scale(0.92); }
+.how-count { justify-self: center; font-size: 0.9375rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* The other story waits at the foot as a gray note, the way the feed sets a note on the stage. */
+.how-switch {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-  min-height: 72px;
-  position: relative;
-  padding: 12px 18px;
-  color: var(--on-field);
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 10px 10px 18px;
+  color: var(--ink);
   text-decoration: none;
-  background: var(--field);
-  border-radius: var(--r-bubble);
+  background: var(--fill);
+  border-radius: var(--r-card);
+  transition: background-color var(--fast) ease-out, transform var(--fast) var(--ease-out);
 }
-.how-other-line { font: 700 1.25rem/1.2 var(--sans); letter-spacing: -0.01em; }
+.how-switch:hover { background: var(--fill-hover); }
+.how-switch:active { transform: scale(0.98); }
+.how-switch-words { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.how-switch-line { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
+.how-switch-go { font-size: 0.9375rem; line-height: 1.35; color: var(--muted); }
+.how-switch > .icon { flex: none; width: 44px; height: 44px; padding: 12px; color: var(--ink); background: var(--nav-fill); border-radius: 50%; stroke-width: 2.5; }
+@media (forced-colors: active) { .how-card, .how-switch, .how-back, .how-next { border: 1px solid CanvasText; } }
 /* Sign up and Log in stay on screen through every step (owner, 2026-11-16): pinned to the foot when a step runs taller than the screen. */
 .how:has(> .how-way-in) { padding-bottom: 0; }
-.how-way-in { position: sticky; bottom: 0; z-index: 3; margin-top: 0; padding: 8px 0 calc(env(safe-area-inset-bottom) + 20px); background: var(--bg); }
+.how-way-in { position: sticky; bottom: 0; z-index: 3; padding: 10px 0 calc(env(safe-area-inset-bottom) + 16px); background: var(--bg); }
 
-/* Sign up (#120): the story's white Sign up grows into this card, and the story's field sinks into the strip at the foot. */
-.join { display: flex; flex-direction: column; gap: 22px; min-height: calc(100svh - var(--bar-h) - var(--nav-h) - env(safe-area-inset-bottom)); padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 20px); color: var(--ink); }
-/* Sign-up is the story's last step (#208): the form waits inside a speech bubble in that story's color, with its tail. Plain /signup speaks in the front door's sage. */
-.join-step { --field: transparent; position: relative; width: 100%; max-width: 480px; margin: 0 auto; padding: 18px 4px 22px; color: var(--ink); background: var(--field); border-radius: var(--r-card); }
-.join-line { margin: 0 0 8px; font: 700 clamp(2rem, 9vw, 2.75rem) / 1.08 var(--sans); letter-spacing: -0.02em; }
+/* Sign up, Log in, the password reset and Verify: the title on the stage and the form in one white card. Sign up
+   is the story's last step (#208); from a story, the way back waits at the foot as the same gray note. */
+.join { display: flex; flex-direction: column; gap: 6px; min-height: calc(100svh - var(--bar-h) - var(--nav-h) - env(safe-area-inset-bottom)); padding: calc(env(safe-area-inset-top) + 14px) 8px calc(env(safe-area-inset-bottom) + 16px); color: var(--ink); }
+.join-step { position: relative; width: 100%; max-width: 480px; margin: 0 auto; }
+.join-line { margin: 0 8px 8px; }
 .join-line + .join-card { margin-top: 14px; }
-.join-login + .join-login { margin-top: 4px; }
-.join-lede { margin: 0 0 14px; max-width: 40ch; color: var(--muted); }
-.join-card { padding: 18px 18px 20px; background: var(--surface); border-radius: var(--r-card); }
+.join-lede { max-width: 40ch; margin: 0 8px 14px; color: var(--muted); }
+.join-card { padding: 18px 16px 20px; background: var(--surface); border-radius: var(--r-card); }
 .join-card .form { color: var(--ink); }
-.join-login { margin: 20px 0 0; color: var(--muted); }
-.join-login a { color: var(--ink); font-weight: 700; }
-.join-back { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px); z-index: 3; width: 100%; max-width: 480px; margin: auto auto 0; justify-content: flex-start; gap: 8px; min-height: 56px; font-weight: 700; }
-.join-back .icon { width: 20px; height: 20px; }
-/* On a phone the Log in bubble fills the screen like the home bubbles (#237, after #218).
-   The form sits right under its title (#312, replacing the form at the foot), so the room left over falls below the links. */
+.join-note { display: flex; flex-direction: column; gap: 12px; }
+.join-note p, .join-note form { margin: 0; }
+.join-note .btn { align-self: flex-start; }
+.join-login { margin: 16px 8px 0; color: var(--muted); }
+.join-login + .join-login { margin-top: 4px; }
+.join-login a:not(.btn) { color: var(--ink); font-weight: 700; }
+.join-back { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px); z-index: 3; width: 100%; max-width: 480px; min-height: 56px; margin: auto auto 0; padding: 6px 18px 6px 6px; font-weight: 700; }
+/* On a phone the step fills the screen (#237), with the form right under its title (#312). */
 @media (max-width: 959px) {
   .join-page .join-step { display: flex; flex: 1; flex-direction: column; }
 }
+/* Verify comes after you're in, inside the app's bar and circles, so it's only as tall as its card. */
+body:not(.front-door) .join { min-height: 0; }
 
-/* Every bubble keeps its own shape through a move (#217): nothing morphs size, so no frame is a plain rounded box.
-   A bubble on both pages (the story field and the docked strip, step to step) stays put and crossfades in place;
-   one that is leaving fades out where it is, and one that is arriving rises 24px and fades in. The step's words
-   cut in from the right. Transform and opacity only, about 260ms, so it stays smooth on phones while the next page loads. */
+/* Short phones (iPhone SE) still fit the front door and the stories on one screen (#234). */
+@media (max-width: 959px) and (max-height: 700px) {
+  .home { padding-block: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-bottom) + 10px); }
+  .home-door-line { font-size: 1.5rem; }
+  .how-field, .how-step { gap: 12px; }
+  .how > .how-way-in { padding-block: 6px calc(env(safe-area-inset-bottom) + 8px); }
+  /* The other story's whole note is its link; on a short screen it drops the second line to make room (#236). */
+  .how-switch-go { display: none; }
+  .how-switch { min-height: 56px; padding-block: 6px; }
+  .how .how-line { font-size: 1.875rem; }
+  .how-hint { font-size: 0.875rem; line-height: 1.35; }
+  .how-card .post-progress, .how-card .post-title { margin-top: 6px; }
+  .card.how-card { gap: 8px; padding-block: 14px; }
+  .how-card .gift-amount { font-size: 1.375rem; }
+}
+
+/* Moves (#217): the step bars and controls hold still while the step's words and example cut in from the side
+   you're heading to, as the composer's steps do. A piece on both pages (the other story's note, step to step)
+   stays put and crossfades in place; one that is leaving fades out where it is, and one that is arriving rises 24px
+   and fades in. Transform and opacity only, about 260ms, so it stays smooth on phones while the next page loads. */
 @media (prefers-reduced-motion: no-preference) {
   .home-door-help { view-transition-name: door-help; }
   .home-door-ask { view-transition-name: door-ask; }
   .how-story-help .how-field { view-transition-name: field-help; }
   .how-story-ask .how-field { view-transition-name: field-ask; }
-  .how-other-help { view-transition-name: strip-help; }
-  .how-other-ask { view-transition-name: strip-ask; }
+  .how-switch-help { view-transition-name: strip-help; }
+  .how-switch-ask { view-transition-name: strip-ask; }
   .how-step { view-transition-name: how-step; }
   .join-step { view-transition-name: join-step; }
-  /* The words ride in front of the bubbles. */
+  /* The words ride in front of the cards. */
   ::view-transition-group(door-help), ::view-transition-group(door-ask),
   ::view-transition-group(field-help), ::view-transition-group(field-ask),
   ::view-transition-group(strip-help), ::view-transition-group(strip-ask) { z-index: 1; }
   ::view-transition-group(how-step), ::view-transition-group(join-step) { z-index: 2; }
-  /* A bubble's group never animates its size or place; its snapshots, tail included, carry the move. */
+  /* A card's group never animates its size or place; its snapshots carry the move. */
   ::view-transition-group(door-help), ::view-transition-group(door-ask),
   ::view-transition-group(field-help), ::view-transition-group(field-ask),
   ::view-transition-group(strip-help), ::view-transition-group(strip-ask) { animation: none; }
@@ -1179,11 +1166,11 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
   ::view-transition-old(how-step) { animation: how-leave 160ms ease-in both; }
   html:active-view-transition-type(back)::view-transition-new(how-step) { animation-name: how-cut-back; }
   html:active-view-transition-type(back)::view-transition-old(how-step) { animation-name: how-leave-back; }
-  /* Opening a door, the field rises in just ahead of its words. */
+  /* Opening a door, the step bars land just ahead of the words. */
   html:active-view-transition-type(open)::view-transition-new(how-step) { animation-delay: 40ms; }
 }
 /* The doors arrive (#203): on a fresh open each door rises into place, help then ask, the words rise in
-   as their field lands, and the way in comes last. Transform and opacity only, so it stays smooth while
+   as their card lands, and the way in comes last. Transform and opacity only, so it stays smooth while
    the page is still loading (owner, 2026-11-16; the clip-path fill stuttered on phones). */
 @media (prefers-reduced-motion: no-preference) {
   .arrive .home-door { animation: door-rise 520ms var(--ease-out) both; }
@@ -1194,6 +1181,7 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .arrive .home-door, .arrive .home-way-in { animation: how-fade-in 200ms ease-out both; }
+  .how-switch:active, .how-back:active, .how-next:active, .home-door:active .home-door-go, .home-login a:active { transform: none; }
 }
 @keyframes door-rise { from { opacity: 0; transform: translateY(24px); } }
 @keyframes door-words { from { opacity: 0; transform: translateY(12px); } }
@@ -1205,38 +1193,33 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
 @keyframes how-fade-in { from { opacity: 0; } }
 @keyframes how-leave-back { to { opacity: 0; transform: translateX(32px); } }
 
+/* On a monitor the front door sits in the app's own column, as the feed does, rather than spreading into a
+   landing page. */
 @media (min-width: 960px) {
-  .home { --door-h: clamp(380px, calc(100svh - 300px), 580px); width: 100%; max-width: 1240px; margin: 0 auto; padding: 36px 24px 36px; gap: 24px; }
-  .home-doors { grid-template-columns: 1fr 1fr; column-gap: 28px; }
-  .home-door-help, .home-door-ask { margin: 0; }
-  .home-way-in { width: 100%; max-width: 420px; margin: auto auto 0; }
-  /* The two doors share rows, so their headlines sit on one line whatever the sentences below them do. */
-  .home-doors { grid-template-rows: minmax(0, 1fr) auto auto auto; min-height: calc(var(--door-h) + 20px); }
-  .home-door { display: grid; grid-row: span 4; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 8px; min-height: 0; }
-  .home-door-line { grid-area: 2 / 1; align-self: end; }
-  .home-door-text { grid-area: 3 / 1; }
-  .home-door-go { grid-area: 4 / 1; justify-self: start; }
-  /* A door without photos starts below the photo row, so its card is only as tall as its words (#321). */
+  .home, .how, .join { width: 100%; max-width: var(--column); min-height: calc(100svh - var(--bar-h)); margin: 0 auto; padding: 32px 8px; }
+  .home-mark { margin-bottom: 14px; }
+  /* The doors sit side by side and share rows, so their headlines line up whatever the sentences below them do. */
+  .home-doors { display: grid; flex: 1; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto auto auto; column-gap: 6px; }
+  .home-door { display: grid; grid-row: span 4; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding: 16px 16px 18px; }
   .home-door-help { grid-column: 1; }
   .home-door-ask { grid-column: 2; }
+  .home-door-line { grid-area: 2 / 1; align-self: end; }
+  .home-door-text { grid-area: 3 / 1; }
+  .home-door-go { grid-area: 4 / 1; justify-self: start; align-self: start; }
+  /* A door without photos starts below the photo row, so its card is only as tall as its words (#321). */
   .home-door:not(:has(.home-mosaic)) { grid-row: 2 / span 3; }
   .home-door:not(:has(.home-mosaic)) .home-door-line { grid-area: 1 / 1; }
   .home-door:not(:has(.home-mosaic)) .home-door-text { grid-area: 2 / 1; }
   .home-door:not(:has(.home-mosaic)) .home-door-go { grid-area: 3 / 1; }
-  .home-door { padding: 32px; }
-  .home-mosaic { grid-template-rows: repeat(2, 1fr); height: 62%; }
+  .home-doors { flex: none; grid-template-rows: auto auto auto auto; }
+  .home-mosaic { grid-template-rows: none; min-height: 0; }
+  .home-mosaic img { aspect-ratio: 1; height: auto; }
   .home-mosaic img:nth-child(n + 4) { display: block; }
-  /* The last seam falls in the gap left of the example column, never through the Example tag. */
-  .how-field .home-mosaic { height: 52%; grid-template-rows: 1fr; grid-template-columns: 1fr 1fr calc(400px + 40px + 28px); }
-  .how-field:has(.home-mosaic)::after { background: linear-gradient(to bottom, transparent 22%, var(--bg) 50%); }
-  .home-door:has(.home-mosaic)::after { background: linear-gradient(to bottom, transparent 22%, var(--field) 62%); }
-  .how { gap: 26px; max-width: 1240px; min-height: calc(100svh - var(--bar-h)); margin: 0 auto; padding: 24px 24px 32px; }
-  .how-field { gap: 28px; padding: 28px 40px 20px; }
-  .how-step { display: grid; grid-template-columns: minmax(0, 1fr) 400px; align-items: center; gap: 56px; }
-  .how-line { font-size: 3.5rem; }
-  .how-other { padding: 16px 40px; }
-  .join { gap: 26px; max-width: 1240px; min-height: calc(100svh - var(--bar-h)); margin: 0 auto; padding: 24px 24px 32px; }
-  .join-step { padding: 28px 32px 32px; }
+  /* There's room on a monitor, so a step's controls and the way in follow the content rather than the foot. */
+  .home-way-in { width: 100%; max-width: 420px; margin: 0 auto; padding-top: 24px; }
+  .how-field, .how-step { flex: none; gap: 22px; }
+  .how-switch { margin-top: 16px; }
+  .how .how-way-in { position: static; padding: 24px 0 0; }
   .join-back { position: relative; bottom: auto; }
 }
 

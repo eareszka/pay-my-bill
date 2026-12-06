@@ -1,11 +1,22 @@
+{# The story's examples are the app's own pieces (#325): a feed card, the pay pills from Chip in, a gift from
+   Activity, each a white card tagged Example on the black stage. #}
+{% from "_ui.html" import avatar %}
 {% from "posts/_progress.html" import meter %}
-{% macro example() %}<figcaption class="how-example">Example</figcaption>{% endmacro %}
-{% macro ask_card(title, who, raised, goal, percent) %}
-  <div class="ticket how-ask">
-    <p class="how-ask-title">{{ title }}</p>
-    <p class="card-head">{{ who }}</p>
-    <p class="amounts"><strong>{{ raised }}</strong> of {{ goal }}</p>
-    {{ meter(percent) }}
+{% macro example() %}<figcaption class="tag how-tag">Example</figcaption>{% endmacro %}
+{% macro who(name, detail="") %}
+  <div class="post-head"><span class="who">{{ avatar({"username": name}) }}<span class="who-words"><span class="who-name">{{ name }}</span>{% if detail %}<span class="byline">{{ detail }}</span>{% endif %}</span></span></div>
+{% endmacro %}
+{% macro ask_card(title, kind, name, region, raised, goal, percent, foot=false) %}
+  <div class="post-card how-card">
+    {{ who(name, kind ~ " · " ~ region) }}
+    <p class="post-title">{{ title }}</p>
+    <div class="post-progress">
+      <p class="amounts"><strong>{{ raised }}</strong> of {{ goal }}</p>
+      {{ meter(percent) }}
+    </div>
+    {% if foot %}
+      <div class="post-foot"><span class="btn chip-in-pill"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>Chip in</span><span class="icon-btn" aria-hidden="true"><svg class="icon"><use href="#i-chat"/></svg></span></div>
+    {% endif %}
   </div>
 {% endmacro %}
 {% macro words(line) %}
@@ -17,12 +28,12 @@
 {% macro step_body(path, step) %}
 {% if path == "help" and step == 1 %}
   {{ words("Pick one person") }}
-  <figure class="how-piece">{{ example() }}{{ ask_card("Short on rent this month", "Need · maria_g · Milwaukee, WI", "$45", "$120", 38) }}<p class="how-hint">Swipe for the next person. Tap to open their post.</p></figure>
+  <figure class="how-piece">{{ example() }}{{ ask_card("Short on rent this month", "Need", "maria_g", "Milwaukee, WI", "$45", "$120", 38, foot=true) }}<p class="how-hint">Swipe for the next person. Tap to open their post.</p></figure>
 {% elif path == "help" and step == 2 %}
   {{ words("Pay in your own app") }}
   <figure class="how-piece">
     {{ example() }}
-    <div class="group how-panel">
+    <div class="card how-card">
       <div class="pay-buttons">
         <span class="btn">Venmo <small>@maria-g</small></span>
         <span class="btn">Cash App <small>$mariag</small></span>
@@ -33,16 +44,16 @@
   {{ words("Get the thank-you") }}
   <figure class="how-piece">
     {{ example() }}
-    <div class="group how-panel"><div class="how-thanks"><p><span class="chip chip-confirmed">Confirmed</span></p><p>"Thank you, sam_k!"</p><p class="hint">maria_g</p></div></div>
+    <div class="card how-card">{{ who("maria_g") }}<p class="how-quote">"Thank you, sam_k!"</p><p><span class="chip chip-confirmed">Confirmed</span></p></div>
   </figure>
 {% elif step == 1 %}
   {{ words("Ask for up to $1,000") }}
-  <figure class="how-piece">{{ example() }}{{ ask_card("Concert tickets for my sister's birthday", "Want · dev_tom · Madison, WI", "$0", "$300", 0) }}</figure>
+  <figure class="how-piece">{{ example() }}{{ ask_card("Concert tickets for my sister's birthday", "Want", "dev_tom", "Madison, WI", "$0", "$300", 0) }}</figure>
 {% elif step == 2 %}
   {{ words("Gifts land in your app") }}
   <figure class="how-piece">
     {{ example() }}
-    <div class="group how-panel">
+    <div class="card how-card">
       <p class="gift-amount">$40</p>
       <p class="gift-meta">via Venmo from lee_w as “Lee Wong”</p>
       <p class="hint">Sent Nov 3</p>
@@ -53,7 +64,7 @@
   {{ words("Say how it went") }}
   <figure class="how-piece">
     {{ example() }}
-    <div class="group how-panel"><p>"Got the tickets. Thank you, everyone!"</p><p><span class="chip chip-confirmed">Funded</span></p></div>
+    <div class="card how-card">{{ who("dev_tom") }}<p class="how-quote">"Got the tickets. Thank you, everyone!"</p><p><span class="chip chip-confirmed">Funded</span></p></div>
   </figure>
 {% endif %}
 {% endmacro %}

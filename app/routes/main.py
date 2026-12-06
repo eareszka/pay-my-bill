@@ -58,16 +58,12 @@ def how(path: str, step: int) -> str | Response:
     if not 1 <= step <= total:
         abort(404)
     other = "ask" if path == "help" else "help"
-    # Each step carries three of its door's photos, so neighboring steps never show the same ones.
-    pool = door_photos(funded=path == "ask")
-    start = (step - 1) % 2 * 3
     html = render_template(
         "how/story.html",
         path=path,
         other=other,
         step=step,
         total=total,
-        photos=pool[start : start + 3],
         prefetch=story_neighbors(path, step, total),
     )
     return front_door_page(html) if not current_user.is_authenticated else html

@@ -20,7 +20,7 @@ The logged-out home page at `/` and the two how-it-works stories at `/how/help` 
 
 - Owner, 2026-12-05 (#320): Orb's welcome and onboarding structure with Yearnly's brand. No dotted grid, no dot-matrix type, no Orb logo.
 - Every step is its own server-rendered URL, so Back, history, links and JavaScript-off all work. Motion is cross-document View Transitions under `prefers-reduced-motion: no-preference`, transform and opacity only.
-- The doors and steps keep their real photos (only verified, unbanned, never-reported accounts; six or none).
+- The doors keep their real photos, in full color as inset media (only verified, unbanned, never-reported accounts; six or none). The steps show the app's own cards instead of a photo band (2026-12-05).
 - "Gift" and "chip in", never "donation", "donor" or "charity". Works at 360px with no sideways scroll, and each page fits one phone screen.
 
 ## Direction contract

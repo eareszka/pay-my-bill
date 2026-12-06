@@ -294,7 +294,6 @@ In the page flow at the top of main, never toasts: 14px corners, 12px 14px paddi
 - The post hero's full-bleed photo fading into the card, the joined desktop stage and Chip in panel with its scroll fade, the ask strip, chat and post facts: interim until phase 2.
 - The one-question-per-screen posting flow: interim until phase 3.
 - Profile rewards, gifts, leaders and reports, including the accent-tint "you" row and badge pills: interim until phase 4.
-- The front door's photo-mosaic doors and the How story's darkened mosaic band: interim until phase 5.
 - Admin, legal, error and offline pages: interim until phase 6.
 - Old token names (shell, press, deep, action, field, need, want, bubble, panel, tail) remain as aliases into the new palette until each phase replaces them; new code uses the new names.
 

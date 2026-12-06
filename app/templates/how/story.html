@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% from "how/_steps.html" import step_body %}
-{% from "_mosaic.html" import mosaic %}
 {% set title = "How helping works" if path == "help" else "How asking works" %}
 {% set other_line = "I want to help" if other == "help" else "I need a hand" %}
 {% set other_go = "how helping works" if other == "help" else "how asking works" %}
@@ -11,25 +10,24 @@
 {% block content %}
 <div class="how how-story-{{ path }}">
   <section class="how-field" aria-labelledby="how-title">
-    {{ mosaic(photos) }}
     <h1 class="sr-only" id="how-title">{{ title }}, step {{ step }} of {{ total }}</h1>
     <ol class="how-progress" aria-hidden="true">
       {% for n in range(1, total + 1) %}<li{% if n <= step %} class="on"{% endif %}></li>{% endfor %}
     </ol>
     <div class="how-step">{{ step_body(path, step) }}</div>
-    <nav class="how-nav" aria-label="Steps">
+    <nav class="how-controls" aria-label="Steps">
+      <a class="how-back" href="{{ url_for('main.how', path=path, step=step - 1) if step > 1 else url_for('main.home') }}"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg><span class="sr-only">Back</span></a>
       <span class="how-count">{{ step }} of {{ total }}</span>
-      <a class="how-back" href="{{ url_for('main.how', path=path, step=step - 1) if step > 1 else url_for('main.home') }}"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Back</a>
       {% if step < total %}
-        <a class="how-next" rel="next" href="{{ url_for('main.how', path=path, step=step + 1) }}">Next<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
+        <a class="how-next" rel="next" href="{{ url_for('main.how', path=path, step=step + 1) }}"><span class="sr-only">Next</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
       {% elif current_user.is_authenticated %}
         <a class="btn how-end" href="{{ url_for('main.index') }}">Go to the feed</a>
       {% endif %}
     </nav>
   </section>
-  <a class="how-other how-other-{{ other }}" href="{{ url_for('main.how', path=other) }}">
-    <span class="how-other-line">{{ other_line }}</span>
-    <span class="how-other-go">{{ "Or see" if step == total else "See" }} {{ other_go }}<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></span>
+  <a class="how-switch how-switch-{{ other }}" href="{{ url_for('main.how', path=other) }}">
+    <span class="how-switch-words"><span class="how-switch-line">{{ other_line }}</span><span class="how-switch-go">{{ "Or see" if step == total else "See" }} {{ other_go }}</span></span>
+    <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
   </a>
   {% if not current_user.is_authenticated %}
     <div class="home-way-in how-way-in">
