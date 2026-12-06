@@ -68,7 +68,7 @@ jobs:
           apk=apk/release/app-release-unsigned.apk
           aab=bundle/release/app-release.aab
           fail() { echo "::error::$1"; exit 1; }
-          echo "Using $aapt2 ($("$aapt2" version))"
+          echo "Using $aapt2 ($("$aapt2" version 2>&1))"
 
           package="$("$aapt2" dump packagename "$apk")"
           [ "$package" = "app.yearnly.android" ] || fail "Package is $package, not app.yearnly.android"
