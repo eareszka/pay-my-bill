@@ -191,3 +191,17 @@ def test_card_counts_as_a_way_to_get_paid(client: FlaskClient, make_user: MakeUs
     live_post(user)
     login_as(client, user)
     assert client.post("/profile", data=CLEARED).status_code == 302
+
+
+def test_city_drops_hidden_characters_and_refuses_listed_words(
+    client: FlaskClient, make_user: MakeUser
+) -> None:
+    # Text-direction and zero-width characters could disguise a city (#355).
+    user = make_user()
+    login_as(client, user)
+    client.post("/profile", data={**FORM, "city": "Sara\u202esota\u200b"})
+    assert user.city == "Sarasota"
+    page = client.post("/profile", data={**FORM, "city": "Pornville"})
+    assert "Some of that wording isn" in page.get_data(as_text=True)
+    db.session.refresh(user)
+    assert user.city == "Sarasota"

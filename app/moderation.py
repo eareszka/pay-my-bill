@@ -38,9 +38,69 @@ POST_ONLY_KEYWORDS = (
 )
 # Phrases that need more than a word list: "my brand" but not "my brand new".
 POST_ONLY_PHRASES = (r"my brand(?![ -]new)",)
+# Slurs and sexual words, the filter App Store guideline 1.2 asks for (#355, owner's
+# decision). A post that uses one waits for review, and a results update, bio, city, payer
+# name, or new username that uses one is refused, so only words with no everyday sense are
+# here. Left out on purpose: words with an innocent meaning ("a chink in the armor",
+# "tranny" for a transmission, "cum laude"), reclaimed words, and words people need to tell
+# what happened to them, like "rape". Reports and admin removal cover the rest.
+OBJECTIONABLE_WORDS = (
+    "beaner",
+    "blowjob",
+    "bukkake",
+    "creampie",
+    "cunt",
+    "dildo",
+    "faggot",
+    "gangbang",
+    "gook",
+    "handjob",
+    "jizz",
+    "kike",
+    "raghead",
+    "slut",
+    "towelhead",
+    "wetback",
+    "whore",
+)
+OBJECTIONABLE_PHRASES = (
+    r"nigg(?:er|a|ah|uh|az)",
+    r"porn[a-z]*",
+    # Only as they are: with the usual endings these would catch "spices", "Spicer",
+    # "retarder" (a truck brake), and "Kyser".
+    r"spics?(?![a-z0-9])",
+    r"retard(?:s|ed)?(?![a-z0-9])",
+    r"kys(?![a-z0-9])",
+    # Not "kill your self-doubt".
+    r"kill (?:yo)?ur ?sel(?:f|ves)(?!-)",
+    r"sieg heil",
+    r"heil hitler",
+)
+# Usernames run words together ("ihate…"), so these, which don't turn up inside everyday
+# words, count anywhere in one.
+_IN_USERNAMES = (
+    "blowjob",
+    "bukkake",
+    "creampie",
+    "dildo",
+    "faggot",
+    "gangbang",
+    "handjob",
+    "heilhitler",
+    "killyourself",
+    "nigga",
+    "nigger",
+    "porn",
+    "raghead",
+    "siegheil",
+    "towelhead",
+    "wetback",
+    "whore",
+)
 # Everyday phrases that contain a listed word, taken out before matching.
 _EVERYDAY = re.compile(
-    r"(?<![a-z0-9])(?:los angeles|capital one|stock(?:s|ed|ing)? up|non-?profits?)(?![a-z0-9])"
+    r"(?<![a-z0-9])(?:los angeles|capital one|stock(?:s|ed|ing)? up|non-?profits?"
+    r"|spick? (?:and|&|n) span)(?![a-z0-9])"
 )
 
 # Inflections ("invested", "startups", "businesses", "launching") still match. Hyphens
@@ -57,6 +117,7 @@ def _pattern(words: tuple[str, ...], phrases: tuple[str, ...] = ()) -> re.Patter
 
 _POST_PATTERN = _pattern(FUNDRAISING_KEYWORDS + POST_ONLY_KEYWORDS, POST_ONLY_PHRASES)
 _UPDATE_PATTERN = _pattern(FUNDRAISING_KEYWORDS)
+_OBJECTIONABLE_PATTERN = _pattern(OBJECTIONABLE_WORDS, OBJECTIONABLE_PHRASES)
 
 # Disguises seen in the audit: hidden characters, look-alike letters from other
 # alphabets, digits and symbols for letters, and letters spaced out one at a time (#158).
@@ -114,3 +175,77 @@ def is_flagged(*texts: str) -> bool:
 def update_flagged_keywords(text: str) -> list[str]:
     """The narrower check for results updates, which are refused rather than reviewed."""
     return flagged_keywords(text, pattern=_UPDATE_PATTERN)
+
+
+def is_objectionable(*texts: str) -> bool:
+    """Whether any of the texts uses a slur or sexual word, disguised or not (#355)."""
+    return bool(flagged_keywords(*texts, pattern=_OBJECTIONABLE_PATTERN))
+
+
+def review_reason(*texts: str) -> str | None:
+    """The word lists a post matched, for the admins' review email; None if neither."""
+    lists = [
+        name
+        for name, matched in (
+            ("fundraising", is_flagged(*texts)),
+            ("objectionable", is_objectionable(*texts)),
+        )
+        if matched
+    ]
+    if not lists:
+        return None
+    return f"the {' and '.join(lists)} word list{'s' if len(lists) > 1 else ''}"
+
+
+def objectionable_username(username: str) -> bool:
+    """Usernames run words together, so the longer words count anywhere in one (#355)."""
+    joined = normalize(username).replace(".", "").replace("_", "")
+    return is_objectionable(username) or any(word in joined for word in _IN_USERNAMES)
+
+
+# Names that read as Yearnly's own staff, refused for new accounts (#355). Deleted accounts
+# are renamed "deleted-<id>", so "deleted" is here too.
+STAFF_NAMES = (
+    "admin",
+    "administrator",
+    "deleted",
+    "helpdesk",
+    "mod",
+    "moderator",
+    "noreply",
+    "official",
+    "postmaster",
+    "staff",
+    "support",
+    "sysadmin",
+    "webmaster",
+    "yearnly",
+)
+# Look-alikes read the same on both sides: digits as letters, "i" and "l" as one, "rn" as
+# "m" ("yeamly"), and "vv" as "w".
+_NAME_FOLD = str.maketrans("0134578i", "oleastbl")
+_DIGITS = "0123456789"
+
+
+def _fold_name(text: str) -> str:
+    return text.translate(_NAME_FOLD).replace("rn", "m").replace("vv", "w")
+
+
+_STAFF_FOLDED = frozenset(map(_fold_name, STAFF_NAMES))
+_BRAND = _fold_name("yearnly")
+
+
+def staff_like(username: str) -> bool:
+    """Whether a username reads as Yearnly staff: a staff word as the whole name or as a
+    part between dots and underscores (digits at its ends dropped or read as letters), or
+    "yearnly" anywhere."""
+    joined = username.replace(".", "").replace("_", "")
+    parts = [*re.split(r"[._]+", username), joined]
+    folded = {_fold_name(text) for part in parts for text in (part, part.strip(_DIGITS))}
+    return bool(folded & _STAFF_FOLDED) or _BRAND in _fold_name(joined)
+
+
+def without_hidden_characters(text: str) -> str:
+    """Drop control and format characters, such as text-direction overrides and zero-width
+    marks, which can disguise or reorder what a short label shows (#355)."""
+    return "".join(c for c in text if not unicodedata.category(c).startswith("C") and c not in "  ")

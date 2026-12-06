@@ -48,7 +48,7 @@ from app.models import (
     posts_with_confirmed_gifts,
     utcnow,
 )
-from app.moderation import is_flagged
+from app.moderation import review_reason
 from app.money import format_cents
 from app.payment_links import pay_options
 from app.rewards import badges, confirmed_gifts, follow_through, progress
@@ -153,7 +153,8 @@ def new() -> str | Response | tuple[str, int]:
             return redirect(url_for("posts.show", post_id=repeat.id))
         if form.require_rules:
             user.rules_accepted_at = utcnow()
-        flagged = is_flagged(form.title.data, form.body.data)
+        # The fundraising list, and the objectionable one (#355): either sends it to review.
+        reason = review_reason(form.title.data, form.body.data)
         photo_keys: list[str] = []
         try:
             for data in form.photo_data:
@@ -172,16 +173,16 @@ def new() -> str | Response | tuple[str, int]:
             title=form.title.data,
             body=form.body.data,
             goal_cents=form.goal_cents,
-            status=PostStatus.PENDING_REVIEW if flagged else PostStatus.OPEN,
+            status=PostStatus.PENDING_REVIEW if reason else PostStatus.OPEN,
             photo_key=photo_keys[0],
             more_photo_keys=photo_keys[1:],
         )
         db.session.add(post)
         db.session.commit()
-        if flagged:
+        if reason:
             notify_admins(
                 "A post is waiting for review",
-                f"{user.username}'s post “{post.title}” matched the fundraising word list.",
+                f"{user.username}'s post “{post.title}” matched {reason}.",
             )
             flash("Thanks! Your post will show in the feed after a quick review.", "info")
         else:
@@ -507,16 +508,18 @@ def edit(post_id: int) -> str | Response:
             return redirect(url_for("posts.show", post_id=post_id))
         if text_changed:
             post.edited_at = utcnow()
-        flagged = (
-            text_changed and post.status == PostStatus.OPEN and is_flagged(post.title, post.body)
+        reason = (
+            review_reason(post.title, post.body)
+            if text_changed and post.status == PostStatus.OPEN
+            else None
         )
-        if flagged:
+        if reason:
             post.status = PostStatus.PENDING_REVIEW
         db.session.commit()
-        if flagged:
+        if reason:
             notify_admins(
                 "An edited post is waiting for review",
-                f"{post.user.username}'s post “{post.title}” matched the fundraising word list.",
+                f"{post.user.username}'s post “{post.title}” matched {reason}.",
             )
             flash("Thanks! Your changes will show after a quick review.", "info")
         else:

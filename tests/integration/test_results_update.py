@@ -456,3 +456,14 @@ def test_an_oversized_update_is_refused_without_scanning(
         response = client.post(f"/posts/{post.id}/update", data={"note": "1" * 50_000})
     assert "20 to 2,000 characters" in response.get_data(as_text=True)
     scan.assert_not_called()
+
+
+def test_objectionable_note_is_rejected(client: FlaskClient, poster: User, donor: User) -> None:
+    post = closed_post(poster, donor)
+    login_as(client, poster)
+    response = client.post(
+        f"/posts/{post.id}/update", data={"note": "The rent is paid, thank you all. kys"}
+    )
+    assert response.status_code == 400
+    assert "Some of that wording isn" in response.get_data(as_text=True)
+    assert post.update_body is None
