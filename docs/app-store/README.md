@@ -9,7 +9,7 @@ Everything to paste into App Store Connect for Yearnly's first iOS submission, p
 3. **Blocking.** Users can block anyone from a profile or post, and unblock in Settings (PB-12, #257).
 
 **Still to do:**
-4. **Merge and deploy the release PRs:** the word filter (#355), payout setup on the web only (#358), the gift-claim cap (#346), and the Terms and Privacy fixes (#371). The review notes below describe all four.
+4. **Merge and deploy the release PRs:** the word filter (#355), payout setup on the web only (#358), the gift-claim cap (#346), the Terms and Privacy fixes (#371), and no chat anywhere in the app (#377). The review notes below describe the first four. The age rating's chat answer needs #377.
 5. **The Terms' and Privacy Policy's "Draft, pending legal review" line.** Reviewers read the policy, so finish the legal review (PB-39), or decide to submit with the draft line. This is on the owner's list.
 6. **Clear the demo data** once #360 is deployed (Actions → Demo data → clear), so reviewers see only real posts and the demo account's.
 7. **The demo account.** The owner creates it on production (see Review notes). The credentials go only into App Store Connect, never into this repo.
@@ -78,19 +78,26 @@ The app shows yearnly.app, so everything the site collects counts. Apple: "Data 
 | Contact Info: Name | Yes | App Functionality | The optional "Name on your app" when recording a gift (#81). Only the recipient sees it |
 | Location: Coarse Location | Yes | App Functionality | The optional city and state, typed in, never read from the device. Shown on posts and used for regional leaderboards |
 | User Content: Photos or Videos | Yes | App Functionality | Post photos (the first is required to post, ADR 0020) and results-update photos |
-| User Content: Other User Content | Yes | App Functionality | Posts, results updates, reactions, reports, and the bio |
+| User Content: Other User Content | Yes | App Functionality | Posts, results updates, reports, and the bio |
 | Identifiers: User ID | Yes | App Functionality | Username and account ID |
+| Usage Data: Product Interaction | Yes | App Functionality, Product Personalization | Reactions, and the categories moved later with Show less, which reorder the feed |
 | Identifiers: Device ID | Yes | App Functionality | The IP address of each login, sign-up, and reset attempt, kept 7 days to stop password guessing (see below) |
 | Financial Info: Other Financial Info | Yes | App Functionality | Cash App, Venmo, and PayPal handles, and gift records (amount, payment app, status) |
 | Diagnostics: Crash Data and Other Diagnostic Data | No | App Functionality | Only if `SENTRY_DSN` is set in Render. Error reports, with the account, cookies, and request contents removed (#342) |
 
-**Not collected:** Payment Info (the app has no card payments, so it never reaches Stripe Checkout), precise location, contacts, browsing history, search history, health, purchases, and anything for ads.
+**Not collected:** Payment Info (the app has no card payments, so it never reaches Stripe Checkout), precise location, contacts, browsing history, search history, health, purchase history (gifts aren't purchases; see below), and anything for ads.
 
 **IP addresses:** Apple has no IP address type. Its page says to "declare the relevant data types based on how you use IP address, such as precise location, coarse location, device ID, or diagnostics." Yearnly uses them only to count failed attempts from one client, so Device ID fits best. Location is declared anyway, for the city. The legal review can choose differently. Apple's App Functionality purpose covers "prevent fraud, implement security measures."
 
+**Gift records:** Apple's Purchase History is "an account's or individual's purchases or purchase tendencies". A gift to another person isn't a purchase, so gift records go under Other Financial Info, which covers "any other financial information". Google's Purchase history also covers "transactions a user has made", so the Play pack files them there.
+
+**Reactions and Show less:** Product Interaction covers "other information about how the user interacts with the app". Show less is also Product Personalization: "customizing what the user sees, such as a list of recommended products, posts, or suggestions". The Play pack declares the same data as App interactions.
+
+**Error reports:** Apple lists "minimize app crashes" under App Functionality, so that's the purpose here. Google lists "diagnose and fix bugs or crashes" under Analytics, so the Play pack says Analytics. The use is the same; the stores file it differently.
+
 ## Age rating answers
 - User-generated content: yes, moderated. There are reports, an admin queue, the fundraising and objectionable-word holds, and blocking.
-- Messaging or chat between users: none in the app. The site's chat button is a mock, so the app hides it.
+- Messaging or chat between users: none in the app. The site's chat preview is a mock. The app shows no Chat button and can't open the preview (#377).
 - Unrestricted web access: no. Pay-app links leave the app for Cash App, Venmo, or PayPal.
 - Advertising, gambling, contests, mature themes, violence: none.
 - Sharing a user's location: no. Users may type a city and state, which shows on their posts; nothing reads the device's location.

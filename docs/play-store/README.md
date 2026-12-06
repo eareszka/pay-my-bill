@@ -12,6 +12,7 @@ Everything to enter in Play Console for Yearnly's first Android release, mirrori
    - the gift-claim cap (#346)
    - the Terms and Privacy fixes (#371)
    - deletion without logging in (#369), whose page is the deletion link below
+   - no chat anywhere in the app (#377)
 5. **Clear the demo data** once #360 is deployed, and create the reviewer account (App access, below).
 6. **The two read-only checks in Render:** `PLATFORM_FEE_RATE` is unset or 0, and whether `SENTRY_DSN` is set, which changes the Data safety answers.
 7. **Test on phones** through internal testing first. The Android PR (#352) lists what only a device can show: back, offline, the keyboard, the photo picker, external links, staying logged in, and the icons.
@@ -49,6 +50,10 @@ The app shows yearnly.app, so the site's data counts. Google counts "user data c
 | App activity: App interactions | Optional | App functionality, Personalization | Reactions, and the categories moved later with Show less |
 | Device or other IDs | Required | Fraud prevention, security, and compliance | The IP address of each login, sign-up, and reset attempt, kept 7 days. Google lists "monitoring failed login attempts" under this purpose |
 | App info and performance: Crash logs, Diagnostics | Required | Analytics | Only if `SENTRY_DSN` is set. Error reports, with the account, cookies, and request contents removed |
+
+**Where the App Store pack differs:** it declares the same data, but the two stores sort it differently.
+- **Gift records:** Google's Purchase history covers "purchases or transactions a user has made". Apple's covers only purchases, so there they go under Other Financial Info.
+- **Error reports:** Google lists "diagnose and fix bugs or crashes" under Analytics. Apple lists "minimize app crashes" under App Functionality.
 
 **Security practices:**
 - **Data is encrypted in transit:** yes. The site is HTTPS only, with HSTS, and the shell allows no cleartext.
