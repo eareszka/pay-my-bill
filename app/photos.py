@@ -26,6 +26,9 @@ MAX_EDGE = 1600
 WEBP_QUALITY = 80
 ACCEPTED_FORMATS = {"JPEG", "PNG", "WEBP"}
 PHOTO_ACCEPT = "image/jpeg,image/png,image/webp"
+# Caches may keep a photo a day at most, so a deleted or removed one soon stops showing (#367).
+PHOTO_MAX_AGE = 86400
+PHOTO_CACHE = f"public, max-age={PHOTO_MAX_AGE}"
 
 
 # A full-size decode can take a few hundred MB, so a gunicorn worker's threads
@@ -113,7 +116,7 @@ class R2Store:
             Key=key,
             Body=data,
             ContentType="image/webp",
-            CacheControl="public, max-age=31536000, immutable",
+            CacheControl=PHOTO_CACHE,
         )
 
     def delete(self, key: str) -> None:

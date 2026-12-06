@@ -17,7 +17,7 @@ from werkzeug.wrappers import Response
 from app import feed, show_less, stripe_pay
 from app.door_photos import door_photos
 from app.models import PostCategory, PostKind
-from app.photos import LocalStore, store
+from app.photos import PHOTO_MAX_AGE, LocalStore, store
 from app.routes.auth import safe_next
 from app.static_cache import front_door_page
 
@@ -200,4 +200,4 @@ def media(key: str) -> Response:
     photo_store = store()
     if not isinstance(photo_store, LocalStore) or not PHOTO_KEY.fullmatch(key):
         abort(404)
-    return send_from_directory(photo_store.root, key, mimetype="image/webp", max_age=31536000)
+    return send_from_directory(photo_store.root, key, mimetype="image/webp", max_age=PHOTO_MAX_AGE)
