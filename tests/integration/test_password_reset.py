@@ -139,6 +139,22 @@ def test_reset_emails_are_capped_per_account_from_any_address(
     assert "If an account uses that email" in after
 
 
+def test_links_sent_before_the_cap_still_work(
+    client: FlaskClient, make_user: MakeUser, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Past the cap no new email goes out, but the inbox already holds the hour's links.
+    # Each lasts an hour and works until the password changes, so the owner can still
+    # reset while someone else keeps asking (#345).
+    user = make_user("alice")
+    for n in range(MAX_RESET_EMAILS + 1):
+        ask_reset(client, "alice@example.com", n)
+    assert caplog.text.count("Reset your Yearnly password") == MAX_RESET_EMAILS
+    first = reset_link(caplog)
+    assert client.post(first, data={"password": NEW, "confirm": NEW}).status_code == 302
+    db.session.refresh(user)
+    assert check_password_hash(user.password_hash, NEW)
+
+
 def test_the_reset_email_cap_lifts_after_an_hour(
     client: FlaskClient, make_user: MakeUser, caplog: pytest.LogCaptureFixture
 ) -> None:

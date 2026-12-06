@@ -98,11 +98,14 @@ def begin_login_attempt(identifier: str, ip: str | None) -> LoginAttempt | None:
     return attempt
 
 
-def _allow_email(identifier: str, limit: int, window: timedelta) -> bool:
-    """Record an email under the identifier, unless the window already holds the limit.
+def _allow_email(user_id: int, kind: str, limit: int, window: timedelta) -> bool:
+    """Record an email of this kind to the user, unless the window already holds the limit.
 
-    Rows have no IP, so they never count toward the per-IP login throttle.
+    The user's row is locked first, so requests at the same moment can't all count under
+    the limit. Rows have no IP, so they never count toward the per-IP login throttle.
     """
+    db.session.execute(select(User.id).where(User.id == user_id).with_for_update())
+    identifier = f"{kind}:{user_id}"
     since = utcnow() - window
     # Only rows written here, which have no IP: a login typed as "verify:<id>" stores
     # the caller's IP, so it can't use up someone else's emails (#179).
@@ -116,12 +119,12 @@ def _allow_email(identifier: str, limit: int, window: timedelta) -> bool:
 
 def allow_verification_email(user_id: int) -> bool:
     """Record a verification email for the user, unless they've hit the hourly limit."""
-    return _allow_email(f"verify:{user_id}", MAX_VERIFY_EMAILS, VERIFY_EMAIL_WINDOW)
+    return _allow_email(user_id, "verify", MAX_VERIFY_EMAILS, VERIFY_EMAIL_WINDOW)
 
 
 def allow_reset_email(user_id: int) -> bool:
     """Record a password-reset email for the user, unless they've hit the hourly limit."""
-    return _allow_email(f"reset-sent:{user_id}", MAX_RESET_EMAILS, RESET_EMAIL_WINDOW)
+    return _allow_email(user_id, "reset-sent", MAX_RESET_EMAILS, RESET_EMAIL_WINDOW)
 
 
 def allow_signup(ip: str | None) -> bool:
