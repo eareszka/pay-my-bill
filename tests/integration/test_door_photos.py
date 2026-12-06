@@ -60,6 +60,7 @@ def test_unsafe_posts_never_reach_the_doors(app: Flask, make_user: MakeUser) -> 
 
 
 def test_the_doors_show_their_photos(client: FlaskClient, make_user: MakeUser) -> None:
+    # One mosaic, on the "I need a hand" door (owner's pick): funded asks, else open ones.
     page = client.get("/").get_data(as_text=True)
     assert "home-mosaic" not in page
     user = make_user("maria_g")
@@ -71,7 +72,7 @@ def test_the_doors_show_their_photos(client: FlaskClient, make_user: MakeUser) -
     assert "These asks got there." not in page
     add_posts(user, DOOR_PHOTOS, PostStatus.FUNDED, tag="f")
     page = client.get("/").get_data(as_text=True)
-    assert page.count('<span class="home-mosaic" aria-hidden="true">') == 2
+    assert page.count('<span class="home-mosaic" aria-hidden="true">') == 1
     assert "These asks got there." in page
 
 

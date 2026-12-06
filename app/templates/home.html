@@ -8,16 +8,16 @@
 <div class="home">
   <h1 class="home-mark"><span class="sr-only">Yearnly: how it works</span><span aria-hidden="true">Yearnly</span></h1>
   <nav class="home-doors" aria-label="How it works">
-    <a class="home-door home-door-help" href="{{ url_for('main.how', path='help') }}">
-      {{ mosaic(help_photos) }}
-      <span class="home-door-line">I want to help</span>
-      <span class="home-door-text">Chip in on someone's bill, straight from your own Venmo, Cash App, or PayPal.</span>
-      <span class="home-door-go">See how it works<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></span>
-    </a>
     <a class="home-door home-door-ask" href="{{ url_for('main.how', path='ask') }}">
-      {{ mosaic(ask_photos) }}
+      {# The ask door carries the photos (owner's pick): asks that got there, else open asks. #}
+      {{ mosaic(ask_photos or help_photos) }}
       <span class="home-door-line">I need a hand</span>
       <span class="home-door-text">Ask for up to $1,000: rent coming up short, a bill that's due, or just a game you want.{% if ask_photos %} These asks got there.{% endif %}</span>
+      <span class="home-door-go">See how it works<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></span>
+    </a>
+    <a class="home-door home-door-help" href="{{ url_for('main.how', path='help') }}">
+      <span class="home-door-line">I want to help</span>
+      <span class="home-door-text">Chip in on someone's bill, straight from your own Venmo, Cash App, or PayPal.</span>
       <span class="home-door-go">See how it works<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></span>
     </a>
   </nav>
