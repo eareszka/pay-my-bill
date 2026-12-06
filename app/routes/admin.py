@@ -209,7 +209,9 @@ def ban_cluster(user_id: int) -> Response:
     if flag is None:
         abort(404)
     # Only the accounts the admin saw, never one that joined the cluster since.
-    seen = {int(id_) for id_ in request.args.get("ids", "").split(",") if id_.isdigit()}
+    # ASCII only: "²" passes isdigit() but not int() (#362).
+    ids = request.args.get("ids", "").split(",")
+    seen = {int(id_) for id_ in ids if id_.isascii() and id_.isdigit()}
     cluster = [u for u in flag.cluster if u.id in seen]
     targets = [u for u in (flag.donor, *cluster) if not u.is_admin and not u.is_banned]
     photo_keys = [key for user in targets for key in _ban(user)]

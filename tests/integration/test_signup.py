@@ -94,6 +94,16 @@ def test_signup_invalid_input_rejected(client: FlaskClient, overrides: dict[str,
     assert user_count() == 0
 
 
+def test_signup_takes_no_email_a_reset_would_refuse(client: FlaskClient) -> None:
+    # Reset's limit is 240, so a longer email could sign up but never reset (#362).
+    domain = ".".join(["b" * 60, "c" * 60, "d" * 50, "com"])
+    email = f"{'a' * 64}@{domain}"
+    assert len(email) == 241
+    page = client.post("/signup", data={**FORM, "email": email}).get_data(as_text=True)
+    assert "Emails here are up to 240 characters." in page
+    assert user_count() == 0
+
+
 def test_signup_redirects_when_logged_in(client: FlaskClient, make_user: MakeUser) -> None:
     login_as(client, make_user())
     assert client.get("/signup").status_code == 302

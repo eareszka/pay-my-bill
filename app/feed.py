@@ -14,7 +14,7 @@ from sqlalchemy.orm import joinedload
 
 from app.blocks import visible_posts
 from app.extensions import db
-from app.models import Post, PostCategory, PostKind, as_utc, open_posts
+from app.models import Post, PostCategory, PostKind, as_utc, db_id, open_posts
 from app.top_spot import top_post
 
 PAGE_SIZE = 10
@@ -50,10 +50,9 @@ class Cursor:
         try:
             category, micros, post_id = (raw or "").split("-")
             created_at = EPOCH + timedelta(microseconds=int(micros))
-            cursor = cls(PostCategory(category), created_at, int(post_id))
+            return cls(PostCategory(category), created_at, db_id(post_id))
         except (ValueError, OverflowError):
             return None
-        return cursor if cursor.post_id > 0 else None
 
 
 @dataclass(frozen=True)

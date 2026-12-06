@@ -16,7 +16,7 @@ from werkzeug.wrappers import Response
 
 from app import feed, show_less, stripe_pay
 from app.door_photos import door_photos
-from app.models import PostCategory, PostKind
+from app.models import PostCategory, PostKind, db_id
 from app.photos import LocalStore, store
 from app.routes.auth import safe_next
 from app.static_cache import front_door_page
@@ -106,7 +106,8 @@ def feed_page() -> str:
     if after is None:
         abort(404)
     less = show_less.chosen()
-    page = feed.page_after(kind, less, after, request.args.get("t", type=int))
+    # Out of range, the top card would be an error on Postgres, so it reads as none (#362).
+    page = feed.page_after(kind, less, after, request.args.get("t", type=db_id))
     template = "feed/_page.html" if request.args.get("fragment") else "feed/index.html"
     return render_template(
         template,
