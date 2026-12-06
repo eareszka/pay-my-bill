@@ -70,6 +70,21 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             -quiet
 
+      # TEMPORARY probe for #380's review: does an archive carry the entitlements the App Store
+      # export signs with? Compares today's unsigned archive with an ad-hoc signed one.
+      - name: Probe entitlements in the archive
+        run: |
+          app="$RUNNER_TEMP/Yearnly.xcarchive/Products/Applications/App.app"
+          echo "== unsigned archive: xcent files"
+          find "$RUNNER_TEMP/Yearnly.xcarchive" -name "*.xcent" -print -exec cat {} \; || true
+          echo "== unsigned archive: codesign"
+          codesign -d --entitlements - "$app" 2>&1 | head -20 || true
+          echo "== ad-hoc signed archive"
+          xcodebuild archive             -project ios/App/App.xcodeproj             -scheme App             -configuration Release             -destination "generic/platform=iOS"             -archivePath "$RUNNER_TEMP/AdHoc.xcarchive"             CODE_SIGN_STYLE=Manual             CODE_SIGN_IDENTITY=-             DEVELOPMENT_TEAM=             PROVISIONING_PROFILE_SPECIFIER=             CODE_SIGNING_REQUIRED=NO             AD_HOC_CODE_SIGNING_ALLOWED=YES             -quiet 2>&1 | tail -20 || true
+          adhoc="$RUNNER_TEMP/AdHoc.xcarchive/Products/Applications/App.app"
+          find "$RUNNER_TEMP/AdHoc.xcarchive" -name "*.xcent" -print -exec cat {} \; || true
+          codesign -d --entitlements - "$adhoc" 2>&1 | head -20 || true
+
       # What App Review and the upload look at, read from the built app (#373).
       - name: Check the release build
         run: |

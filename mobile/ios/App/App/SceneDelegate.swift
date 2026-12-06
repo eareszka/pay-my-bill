@@ -19,10 +19,15 @@ enum AgeCheckResult {
 
 @MainActor
 func checkAge(in viewController: UIViewController) async -> AgeCheckResult {
-    // Before iOS 26.2 the app can't tell whether the law applies, so the sign-up attestation does.
+    // Apple says whether the law applies from iOS 26.2. Before that, or when Apple can't say,
+    // the sign-up attestation applies, as it always has, so an error never locks out people
+    // the law doesn't cover.
     guard #available(iOS 26.2, *) else { return .open }
+    guard let eligible = try? await AgeRangeService.shared.isEligibleForAgeFeatures, eligible else {
+        return .open
+    }
+    // The law applies, so the app opens only on a shared range of 18 or over.
     do {
-        guard try await AgeRangeService.shared.isEligibleForAgeFeatures else { return .open }
         switch try await AgeRangeService.shared.requestAgeRange(ageGates: 18, nil, nil, in: viewController) {
         case .sharing(let range):
             // With one gate at 18, an adult's range starts at 18 and a minor's has no lower bound.
@@ -80,13 +85,30 @@ class AgeCheckViewController: UIViewController {
         stack.axis = .vertical
         stack.alignment = .leading
         stack.spacing = 16
+        // Centered when it fits. At the largest text sizes it scrolls, so Try again stays reachable.
+        let scroll = UIScrollView()
+        scroll.translatesAutoresizingMaskIntoConstraints = false
         stack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(stack)
+        view.addSubview(scroll)
+        scroll.addSubview(stack)
         let area = view.safeAreaLayoutGuide
+        let content = scroll.contentLayoutGuide
+        let frame = scroll.frameLayoutGuide
+        let fit = content.heightAnchor.constraint(equalTo: frame.heightAnchor)
+        fit.priority = .defaultLow
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: area.leadingAnchor, constant: 24),
-            stack.trailingAnchor.constraint(equalTo: area.trailingAnchor, constant: -24),
-            stack.centerYAnchor.constraint(equalTo: area.centerYAnchor),
+            scroll.topAnchor.constraint(equalTo: area.topAnchor),
+            scroll.bottomAnchor.constraint(equalTo: area.bottomAnchor),
+            scroll.leadingAnchor.constraint(equalTo: area.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: area.trailingAnchor),
+            content.widthAnchor.constraint(equalTo: frame.widthAnchor),
+            content.heightAnchor.constraint(greaterThanOrEqualTo: frame.heightAnchor),
+            fit,
+            stack.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 24),
+            stack.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -24),
+            stack.topAnchor.constraint(greaterThanOrEqualTo: content.topAnchor, constant: 24),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor, constant: -24),
+            stack.centerYAnchor.constraint(equalTo: content.centerYAnchor),
         ])
         show(nil)
     }
@@ -143,6 +165,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
+
+    // The app has no URL schemes or associated domains, so no links reach these today. If push
+    // (#261) or universal links add some, hold them until MainViewController exists (ADR 0024).
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
