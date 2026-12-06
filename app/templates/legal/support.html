@@ -10,7 +10,12 @@
     <h2>Money</h2>
     <p>Yearnly never holds app payments. Cash App, Venmo, and PayPal gifts go straight between people, so a payment problem goes to that app's support. Card gifts go through Stripe.</p>
     <h2>Your account</h2>
-    <p>Reset a forgotten password from <a href="{{ url_for('auth.reset_request') }}">Log in</a>. You can delete your account any time in Settings, which removes your profile and posts.</p>
+    <p>Reset a forgotten password from <a href="{{ url_for('auth.reset_request') }}">Log in</a>. To delete your account, see <a href="#delete-account">below</a>.</p>
+    <h2 id="delete-account">Delete your Yearnly account</h2>
+    <p>In the Yearnly app or at yearnly.app, log in and open <strong>Settings</strong>. Tap <strong>Delete account</strong> and enter your password. Your account is deleted right away, and it can't be undone.</p>
+    <p>Can't log in? Try resetting your password first. If that doesn't work, email <a href="mailto:support@yearnly.app?subject=Delete%20my%20account">support@yearnly.app</a> with the subject "Delete my account" and your username. We'll write to the email on the account to check it's you, then delete the account within 7 days.</p>
+    <p><strong>What's deleted:</strong> your username, email, password, login records, payment handles, city and state, bio, photos, reactions, blocks, feed settings, and the name you gave when you recorded a gift. Posts without gifts are deleted. A post that got gifts stays as an empty shell, with its words and photos removed, so the people who gave keep their credit.</p>
+    <p><strong>What's kept:</strong> gift records, without your name or details, so others keep their credit. Reports you made or that are about you, and a log of what admins did, for safety. If you took card gifts, your Stripe account's ID stays with them so refunds still work, and Stripe keeps its own records. Copies in our database backups age out on their own. The <a href="{{ url_for('main.privacy') }}">Privacy Policy</a> has more.</p>
     <h2>The fine print</h2>
     <p><a href="{{ url_for('main.rules') }}">Community Rules</a> · <a href="{{ url_for('main.terms') }}">Terms</a> · <a href="{{ url_for('main.privacy') }}">Privacy</a></p>
   </article>

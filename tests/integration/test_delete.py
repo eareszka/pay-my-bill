@@ -1,20 +1,27 @@
 import logging
 from datetime import timedelta
+from unittest.mock import MagicMock
 
 import pytest
+from click.testing import Result
+from flask import Flask
 from flask.testing import FlaskClient
 from sqlalchemy import func, select
 
+from app import photos
 from app.extensions import db
 from app.models import (
+    AdminAction,
     Donation,
     DonationStatus,
     LoginAttempt,
     PaymentMethod,
+    PhotoDelete,
     Post,
     PostKind,
     PostStatus,
     User,
+    utcnow,
 )
 from tests.conftest import PASSWORD, MakeUser, login_as
 
@@ -232,3 +239,61 @@ def test_reminders_skip_deleted_posters(
         result = client.application.test_cli_runner().invoke(args=["gifts", "remind"])
     assert result.output == "Reminder emails sent: 0\n"
     assert "deleted.invalid" not in caplog.text
+
+
+KEY = "posts/" + "a" * 32 + ".webp"
+
+
+def delete_by_email(app: Flask, email: str, answer: str = "y") -> Result:
+    args = ["admin", "delete-account", email]
+    return app.test_cli_runner().invoke(args=args, input=f"{answer}\n")
+
+
+def test_admin_deletes_an_account_on_request(app: Flask, poster: User, donor: User) -> None:
+    plain = add_post(poster, "Plain")
+    funded = add_post(poster, "Funded")
+    funded.photo_key = KEY
+    add_gift(funded, donor, DonationStatus.CONFIRMED)
+    plain_id, poster_id = plain.id, poster.id
+    result = delete_by_email(app, " Maria_G@Example.com ")
+    assert result.exit_code == 0, result.output
+    assert f"The account is now deleted-{poster_id}." in result.output
+    db.session.expire_all()
+    user = db.session.get(User, poster_id)
+    assert user is not None and user.is_deleted
+    assert not any((user.city, user.state, user.venmo_handle))
+    assert db.session.get(Post, plain_id) is None
+    assert (funded.title, funded.raised_cents) == ("Deleted post", 2_000)
+    # Without the bucket here, the photo waits for the daily job instead of staying public.
+    assert db.session.scalars(select(PhotoDelete.key)).all() == [KEY]
+    # The log names the account by id, so its old username goes with it.
+    log = db.session.scalars(select(AdminAction)).one()
+    assert (log.action, log.target) == ("delete account on request", f"user {poster_id}")
+
+
+def test_delete_by_email_deletes_photos_when_it_has_the_bucket(app: Flask, poster: User) -> None:
+    post = add_post(poster)
+    post.photo_key = KEY
+    db.session.commit()
+    bucket = MagicMock()
+    app.extensions["photo_store"] = photos.R2Store(bucket, "b", "https://p.example.com")
+    app.config["R2_BUCKET"] = "b"
+    assert delete_by_email(app, "maria_g@example.com").exit_code == 0
+    bucket.delete_object.assert_called_once_with(Bucket="b", Key=KEY)
+    assert db.session.scalars(select(PhotoDelete)).all() == []
+
+
+def test_delete_by_email_asks_first(app: Flask, poster: User) -> None:
+    poster.banned_at = utcnow()
+    db.session.commit()
+    result = delete_by_email(app, "maria_g@example.com", answer="n")
+    assert result.exit_code == 1
+    assert "Delete maria_g for good? It's banned, so this frees its email" in result.output
+    db.session.expire_all()
+    assert poster.username == "maria_g"
+
+
+def test_delete_by_email_needs_an_account(app: Flask) -> None:
+    result = delete_by_email(app, "nobody@example.com")
+    assert result.exit_code == 1
+    assert "No account uses nobody@example.com." in result.output
