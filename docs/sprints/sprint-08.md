@@ -58,3 +58,4 @@
 - 2026-12-05 (later): #334: Activity under a bell (to confirm, updates owed, gift news, your gifts) and Discover with search; gifts leave the profile. #322: Show less gets a 204 from the server, not a redirect (e2e request check). The owner asked to merge slices 1 and 2 to carry on from another device; the handoff is on #320. Next: #334's code review, design review, and phone check, then #324. Blocked: none.
 - 2026-12-05 (evening): #324: Orb profile, Settings as grouped rows, Leaders with segmented controls and a pinned rank, Report and gift answer as detail screens. Next: PR, review. Blocked: none.
 - 2026-12-06 (release): #373: iOS build check on mobile PRs (unsigned archive; SDK, debug flag, privacy manifest). Next: age check. Blocked: none.
+- 2026-12-06 (release): #380: iOS age check before the site loads (Declared Age Range, gate at 18), ADR 0024. Next: launch-readiness report. Blocked: device test (owner).

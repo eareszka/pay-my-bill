@@ -91,3 +91,9 @@ jobs:
           echo "Privacy manifests:"
           echo "${manifests:-none}" | sed "s|$app/||"
           echo "$manifests" | grep -q '/Capacitor\.framework/PrivacyInfo\.xcprivacy$' || { echo "::error::No privacy manifest in Capacitor.framework"; exit 1; }
+          # The age check's framework is iOS 26 only. Linked weakly, the app still opens on iOS 15 to 25 (#380).
+          otool -l "$app/App" | grep -A3 "cmd LC_LOAD_WEAK_DYLIB" | grep -q "/DeclaredAgeRange.framework/" || { echo "::error::DeclaredAgeRange isn't linked weakly"; exit 1; }
+          # Asking for the age range needs this entitlement, which signing copies into the app (ADR 0024).
+          entitlement="$(/usr/libexec/PlistBuddy -c "Print :com.apple.developer.declared-age-range" ios/App/App/App.entitlements 2>/dev/null || true)"
+          [ "$entitlement" = "true" ] || { echo "::error::The Declared Age Range entitlement is missing"; exit 1; }
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -showBuildSettings 2>/dev/null | grep -q "CODE_SIGN_ENTITLEMENTS = App/App.entitlements" || { echo "::error::Release builds don't use App.entitlements"; exit 1; }
