@@ -13,7 +13,7 @@ A Capacitor wrapper that opens https://yearnly.app full-screen as a native iOS a
 ## Ship a TestFlight build
 GitHub → Actions → **iOS TestFlight** → Run workflow. It runs on a macOS runner, signs automatically with the App Store Connect API key, and uploads. The build number is the workflow's run number.
 
-Secrets it needs, in the `app-store` environment (Settings → Environments): `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the whole `.p8` file's text), and `APPLE_TEAM_ID`. With a required reviewer set there, each run waits for the owner's approval (#366). The build uses Xcode 26.6.
+Secrets it needs, in the `app-store` environment (Settings → Environments): `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the whole `.p8` file's text), and `APPLE_TEAM_ID`. With a required reviewer set there, each run waits for the owner's approval (#366). The build uses the runner's newest stable Xcode 26.
 
 ## Change the shell
 ```

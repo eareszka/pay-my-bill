@@ -30,10 +30,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      # Pinned, so a new runner default can't change the SDK under a build. Uploads need the
-      # iOS 26 SDK; move to Xcode 27 before Apple requires the iOS 27 SDK (#366).
+      # The newest stable Xcode 26 on the runner, never a beta, so an image update can't swap
+      # the SDK major or break the step. Uploads need the iOS 26 SDK; move to Xcode 27 before
+      # Apple requires the iOS 27 SDK (#366).
       - name: Pick Xcode
-        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+        run: |
+          xcode=$(ls -d /Applications/Xcode_26.*.app | grep -E '/Xcode_26\.[0-9]+(\.[0-9]+)?\.app$' | sort -t. -k2,2n | tail -1)
+          [ -n "$xcode" ] || { echo "::error::No stable Xcode 26 on this runner"; exit 1; }
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
