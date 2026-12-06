@@ -18,6 +18,7 @@ from app.models import (
     User,
     utcnow,
 )
+from app.routes.gifts import MAX_CLAIMS_PER_DAY
 from tests.conftest import MakeUser, login_as
 
 
@@ -64,6 +65,77 @@ def test_record_gift_emails_poster(
     assert "dev_tom sent you a gift" in caplog.text
     assert 'dev_tom says they sent you $12.50 via Venmo for "Rent"' in caplog.text
     assert "http://localhost/gifts" in caplog.text
+
+
+def add_claims(
+    donor: User,
+    poster: User,
+    count: int,
+    *,
+    hours_ago: float = 0,
+    method: PaymentMethod = PaymentMethod.VENMO,
+) -> None:
+    """Gifts the donor already recorded on another post."""
+    other = Post(user=poster, kind=PostKind.NEED, title="Bills", body="Short.", goal_cents=30_000)
+    db.session.add(other)
+    for _ in range(count):
+        db.session.add(
+            Donation(
+                post=other,
+                donor=donor,
+                amount_cents=500,
+                method=method,
+                status=DonationStatus.CONFIRMED,
+                created_at=utcnow() - timedelta(hours=hours_ago),
+            )
+        )
+    db.session.commit()
+
+
+def test_the_20th_gift_of_the_day_is_recorded(
+    client: FlaskClient,
+    post: Post,
+    donor: User,
+    make_user: MakeUser,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    add_claims(donor, make_user("sam"), MAX_CLAIMS_PER_DAY - 1)
+    login_as(client, donor)
+    with caplog.at_level(logging.INFO):
+        resp = send(client, post)
+    assert resp.location == f"/posts/{post.id}/chip-in"
+    assert len(gifts()) == MAX_CLAIMS_PER_DAY
+    assert "dev_tom sent you a gift" in caplog.text
+
+
+def test_the_21st_gift_of_the_day_is_refused(
+    client: FlaskClient,
+    post: Post,
+    donor: User,
+    make_user: MakeUser,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # Each claim emails the poster, so a giver gets 20 a day (#346).
+    add_claims(donor, make_user("sam"), MAX_CLAIMS_PER_DAY)
+    login_as(client, donor)
+    with caplog.at_level(logging.INFO):
+        resp = send(client, post)
+    assert resp.location == f"/posts/{post.id}/chip-in"
+    assert len(gifts()) == MAX_CLAIMS_PER_DAY
+    assert "sent you a gift" not in caplog.text
+    page = client.get(f"/posts/{post.id}/chip-in").get_data(as_text=True)
+    assert "You can record up to 20 gifts in 24 hours. Try this one again later." in page
+
+
+def test_older_gifts_and_card_gifts_do_not_count_toward_the_day(
+    client: FlaskClient, post: Post, donor: User, make_user: MakeUser
+) -> None:
+    sam = make_user("sam")
+    add_claims(donor, sam, MAX_CLAIMS_PER_DAY, hours_ago=25)
+    add_claims(donor, sam, MAX_CLAIMS_PER_DAY, method=PaymentMethod.CARD)
+    login_as(client, donor)
+    send(client, post)
+    assert len(gifts()) == 2 * MAX_CLAIMS_PER_DAY + 1
 
 
 def test_form_shown_to_logged_in_donor(client: FlaskClient, post: Post, donor: User) -> None:

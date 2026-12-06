@@ -1,6 +1,6 @@
 import smtplib
 from collections import defaultdict
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import click
 from flask import (
@@ -45,6 +45,24 @@ from app.tokens import GIFT_ANSWER, make_token, read_token
 from app.urls import site_url
 
 bp = Blueprint("gifts", __name__)
+# Each claim emails the poster, so one account can't flood posters with them. Card gifts
+# don't count, since Stripe confirms those (#346, owner's decision of 2026-12-06).
+MAX_CLAIMS_PER_DAY = 20
+CLAIM_WINDOW = timedelta(hours=24)
+
+
+def claims_since(donor_id: int, since: datetime) -> int:
+    """App gifts (Cash App, Venmo, PayPal) the giver has recorded since then."""
+    count = db.session.scalar(
+        select(func.count())
+        .select_from(Donation)
+        .where(
+            Donation.donor_id == donor_id,
+            Donation.method != PaymentMethod.CARD,
+            Donation.created_at >= since,
+        )
+    )
+    return count or 0
 
 
 def send_confirmed_notice(donation: Donation) -> None:
@@ -133,6 +151,17 @@ def create(post_id: int) -> Response | tuple[str, int]:
     if post.pending_gift_from(donor.id):
         db.session.rollback()
         flash(f"You already have a gift waiting for {post.user.username} to confirm.", "info")
+        return redirect(url_for("posts.chip_in", post_id=post.id))
+    # Lock the giver's row too (after the post; no path takes the two the other way round),
+    # so claims sent in parallel can't all slip under the daily cap.
+    db.session.execute(select(User.id).where(User.id == donor.id).with_for_update())
+    if claims_since(donor.id, utcnow() - CLAIM_WINDOW) >= MAX_CLAIMS_PER_DAY:
+        db.session.rollback()
+        flash(
+            f"You can record up to {MAX_CLAIMS_PER_DAY} gifts in 24 hours. "
+            "Try this one again later.",
+            "info",
+        )
         return redirect(url_for("posts.chip_in", post_id=post.id))
     form = GiftForm.for_post(post)
     if not form.validate_on_submit():
