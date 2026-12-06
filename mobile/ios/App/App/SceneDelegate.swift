@@ -30,9 +30,11 @@ func checkAge(in viewController: UIViewController) async -> AgeCheckResult {
     do {
         switch try await AgeRangeService.shared.requestAgeRange(ageGates: 18, nil, nil, in: viewController) {
         case .sharing(let range):
-            // With one gate at 18, an adult's range starts at 18 and a minor's has no lower bound.
+            // With one gate at 18, an adult's range starts at 18 and a minor's ends below 18. A range
+            // that says neither stays closed with Try again, as on Android.
             if let lower = range.lowerBound, lower >= 18 { return .open }
-            return .underage
+            if let upper = range.upperBound, upper < 18 { return .underage }
+            return .unconfirmed
         case .declinedSharing:
             return .unconfirmed
         @unknown default:
