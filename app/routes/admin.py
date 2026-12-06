@@ -280,6 +280,10 @@ def revoke_command(email: str) -> None:
     _log("revoke admin", f"user {user.username}")
     db.session.commit()
     click.echo(f"{user.username} is no longer an admin.")
+    _warn_if_no_admins()
+
+
+def _warn_if_no_admins() -> None:
     if not db.session.scalar(select(User.id).where(User.is_admin.is_(True))):
         click.echo("Warning: no admins are left, so nobody can open /admin.", err=True)
 
@@ -295,6 +299,7 @@ def delete_account_command(email: str) -> None:
     if user.is_banned:
         prompt += " It's banned, so this frees its email for a new sign-up."
     click.confirm(prompt, abort=True)
+    was_admin = user.is_admin
     photo_keys = anonymize(user)
     # Queued in the same commit, so the photos go even when this runs somewhere without the
     # bucket's keys: the daily job deletes whatever waits in the queue (#149).
@@ -310,3 +315,6 @@ def delete_account_command(email: str) -> None:
     click.echo(f"Deleted. The account is now {user.username}.")
     if waiting:
         click.echo(f"Photos still in storage: {waiting}. The daily job deletes them.")
+    # Deleting takes admin away (#360), so this can leave nobody to open /admin, as revoke can.
+    if was_admin:
+        _warn_if_no_admins()

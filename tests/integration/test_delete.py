@@ -276,6 +276,8 @@ def test_admin_deletes_an_account_on_request(app: Flask, poster: User, donor: Us
     assert result.exit_code == 0, result.output
     assert f"The account is now deleted-{poster_id}." in result.output
     assert "Photos still in storage: 1. The daily job deletes them." in result.output
+    # No admin was deleted, so there's no warning, though this test has none at all.
+    assert "no admins are left" not in result.output
     db.session.expire_all()
     user = db.session.get(User, poster_id)
     assert user is not None and user.is_deleted
@@ -287,6 +289,24 @@ def test_admin_deletes_an_account_on_request(app: Flask, poster: User, donor: Us
     # The log names the account by id, so its old username goes with it.
     log = db.session.scalars(select(AdminAction)).one()
     assert (log.action, log.target) == ("delete account on request", f"user {poster_id}")
+
+
+def test_deleting_the_last_admin_on_request_warns(app: Flask, make_user: MakeUser) -> None:
+    # Deleting takes admin away (#360), so the command says when nobody is left for /admin.
+    make_user("boss", is_admin=True)
+    result = delete_by_email(app, "boss@example.com")
+    assert result.exit_code == 0, result.output
+    assert "Warning: no admins are left, so nobody can open /admin." in result.output
+
+
+def test_deleting_an_admin_while_another_remains_does_not_warn(
+    app: Flask, make_user: MakeUser
+) -> None:
+    make_user("boss", is_admin=True)
+    make_user("deputy", is_admin=True)
+    result = delete_by_email(app, "boss@example.com")
+    assert result.exit_code == 0, result.output
+    assert "no admins are left" not in result.output
 
 
 def use_bucket(app: Flask) -> MagicMock:
