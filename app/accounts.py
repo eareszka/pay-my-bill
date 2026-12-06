@@ -49,4 +49,6 @@ def anonymize(user: User) -> list[str]:
     user.city = user.state = user.bio = None
     user.cashapp_handle = user.venmo_handle = user.paypal_handle = None
     user.show_less = None
+    # Admin notices would keep going to the placeholder address (#360).
+    user.is_admin = False
     return photo_keys

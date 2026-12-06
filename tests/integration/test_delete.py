@@ -219,6 +219,16 @@ def test_delete_account_clears_login_history(client: FlaskClient, poster: User) 
     assert "someone_else" in identifiers
 
 
+def test_delete_account_drops_admin(client: FlaskClient, make_user: MakeUser) -> None:
+    # Admin notices would keep going to the deleted account's placeholder address (#360).
+    admin = make_user("boss", is_admin=True)
+    login_as(client, admin)
+    client.post("/account/delete", data={"password": PASSWORD})
+    db.session.refresh(admin)
+    assert admin.is_deleted
+    assert not admin.is_admin
+
+
 def test_reminders_skip_deleted_posters(
     client: FlaskClient, poster: User, donor: User, caplog: pytest.LogCaptureFixture
 ) -> None:
