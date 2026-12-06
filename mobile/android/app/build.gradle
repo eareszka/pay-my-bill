@@ -1,6 +1,7 @@
 apply plugin: 'com.android.application'
 
-// The Play upload key comes from the environment (the release job's secrets); without it, release builds are unsigned.
+// Release builds are unsigned unless the upload key is in the environment, for signing on the owner's machine.
+// The release workflow signs with sign-bundle.sh instead, so Gradle never sees the key there (#385).
 def signingVars = ["ANDROID_KEYSTORE_PATH", "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD"]
 def missingSigningVars = signingVars.findAll { !System.getenv(it) }
 if (missingSigningVars && missingSigningVars.size() < signingVars.size()) {
