@@ -19,3 +19,4 @@
 | T16 | Fake feedback to reach the top of the board | Poster, friends | Only gifts and reactions from accounts verified and 3+ days old when they acted count, positive feedback needs a counted update and is capped, 🤨 can't be erased, and overdue posters are out (ADR 0013). Stronger limits come with the admin queue | Later |
 | T14 | Sensitive health or financial details exposed in posts or updates | Poster (self) | Privacy note on the post form; receipts never required (ADR 0008); edit and delete for posts and accounts | 2 |
 | T15 | Donations left `pending` forever, so donors never get credit | Recipient (neglect) | Confirm reminders; auto-expire `pending` after 14 days with no credit | 2 |
+| T19 | Oversized or odd input that ties up the server or ends in an error page | Any visitor or signed-in user | Amounts are refused past 9 whole-dollar digits before any arithmetic, and the tip choice is compared as text (#343); requests are capped at 1 MB | 8 |

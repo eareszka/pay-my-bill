@@ -103,7 +103,8 @@ def _tip_cents() -> int | None:
             cents = parse_dollars(request.form.get("tip_other", ""))
         except ValueError:
             return None
-    elif choice.isdigit() and int(choice) in (0, *stripe_pay.TIP_CHOICES_CENTS):
+    elif choice in {str(cents) for cents in (0, *stripe_pay.TIP_CHOICES_CENTS)}:
+        # Compared as text: str.isdigit() passes "²" and 5,000-digit runs, which int() refuses.
         cents = int(choice)
     else:
         return None
