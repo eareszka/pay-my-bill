@@ -15,7 +15,7 @@
       {{ meter(percent) }}
     </div>
     {% if foot %}
-      <div class="post-foot"><span class="btn chip-in-pill"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>Chip in</span><span class="icon-btn" aria-hidden="true"><svg class="icon"><use href="#i-chat"/></svg></span></div>
+      <div class="post-foot"><span class="btn chip-in-pill"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>Chip in</span>{% if not in_app_shell() %}<span class="icon-btn" aria-hidden="true"><svg class="icon"><use href="#i-chat"/></svg></span>{% endif %}</div>
     {% endif %}
   </div>
 {% endmacro %}
