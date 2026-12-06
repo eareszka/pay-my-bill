@@ -272,7 +272,7 @@ def chip_in_context(post: Post, form: GiftForm | None = None) -> dict[str, objec
             post.pending_gift_from(current_user.id) if current_user.is_authenticated else None
         ),
         "late_gift_hours": LATE_GIFT_HOURS,
-        "card_ready": stripe_pay.enabled() and post.user.stripe_ready and post.is_open,
+        "card_ready": stripe_pay.card_gifts_on() and post.user.stripe_ready and post.is_open,
         "min_card_gift": MIN_CARD_GIFT_CENTS,
         "card_fee": stripe_pay.fee_terms(),
     }

@@ -168,3 +168,21 @@ def test_logout_clears_the_whole_session(client: FlaskClient, make_user: MakeUse
     client.post("/logout")
     with client.session_transaction() as session:
         assert set(session) <= {"_flashes"}
+
+
+APP_UA = {"User-Agent": "Mozilla/5.0 (iPhone) YearnlyApp"}
+
+
+def test_the_app_stays_logged_in_and_the_web_does_not(
+    client: FlaskClient, make_user: MakeUser
+) -> None:
+    make_user("alice")
+    data = {"identifier": "alice", "password": PASSWORD}
+    web = client.post("/login", data=data)
+    assert "remember_token" not in " ".join(web.headers.getlist("Set-Cookie"))
+    client.post("/logout")
+    shell = client.post("/login", data=data, headers=APP_UA)
+    [cookie] = [c for c in shell.headers.getlist("Set-Cookie") if c.startswith("remember_token=")]
+    assert "HttpOnly" in cookie
+    assert "SameSite=Lax" in cookie
+    assert "Expires=" in cookie

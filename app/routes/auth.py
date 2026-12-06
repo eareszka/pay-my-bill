@@ -18,7 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.wrappers import Response
 
-from app import show_less
+from app import show_less, stripe_pay
 from app.auth import (
     LOGIN_WINDOW,
     SIGNUP_WINDOW,
@@ -120,7 +120,7 @@ def signup() -> str | Response | tuple[str, int, dict[str, str]]:
                 form.username.errors.append("That username or email is already in use.")
             else:
                 session.clear()
-                login_user(user)
+                login_user(user, remember=stripe_pay.in_app_shell())
                 # Verifying takes a trip to their email; afterwards, back to what they were doing.
                 if request.args.get("next"):
                     session["after_verify"] = safe_next(request.args.get("next"))
@@ -211,7 +211,7 @@ def login() -> str | Response | tuple[str, int, dict[str, str]]:
         if user is not None and ok and not user.is_banned:
             mark_login_succeeded(attempt)
             session.clear()
-            login_user(user)
+            login_user(user, remember=stripe_pay.in_app_shell())
             next_page = safe_next(request.args.get("next"))
             if not user.is_verified and request.args.get("next"):
                 session["after_verify"] = next_page

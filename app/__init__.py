@@ -2,7 +2,7 @@
 
 import logging
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from dotenv import load_dotenv
@@ -69,6 +69,11 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         # Secure wherever the site is served over HTTPS; local http dev still works.
         SESSION_COOKIE_SECURE=app_url.startswith("https://"),
         SESSION_COOKIE_SAMESITE="Lax",
+        # Only the app shell asks to be remembered (routes/auth.py); the web stays a session.
+        REMEMBER_COOKIE_DURATION=timedelta(days=90),
+        REMEMBER_COOKIE_SECURE=app_url.startswith("https://"),
+        REMEMBER_COOKIE_HTTPONLY=True,
+        REMEMBER_COOKIE_SAMESITE="Lax",
         CONTACT_EMAIL=os.environ.get("CONTACT_EMAIL", "support@example.com"),
         STRIPE_SECRET_KEY=os.environ.get("STRIPE_SECRET_KEY", ""),
         STRIPE_WEBHOOK_SECRET=os.environ.get("STRIPE_WEBHOOK_SECRET", ""),
