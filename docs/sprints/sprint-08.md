@@ -57,3 +57,4 @@
 - 2026-12-05: Owner rejected phase 1 as a reskin; rebuild decided on #320 (feed-first, bell, Discover search). #322: scrolling feed, post page, viewer, ADR 0021. Next: #334. Blocked: none.
 - 2026-12-05 (later): #334: Activity under a bell (to confirm, updates owed, gift news, your gifts) and Discover with search; gifts leave the profile. #322: Show less gets a 204 from the server, not a redirect (e2e request check). The owner asked to merge slices 1 and 2 to carry on from another device; the handoff is on #320. Next: #334's code review, design review, and phone check, then #324. Blocked: none.
 - 2026-12-05 (evening): #324: Orb profile, Settings as grouped rows, Leaders with segmented controls and a pinned rank, Report and gift answer as detail screens. Next: PR, review. Blocked: none.
+- 2026-12-06 (release): #340: DB pool checks connections (pre-ping, recycle) so the first request after Neon idles doesn't 500. Next: error-report trimming. Blocked: none.
