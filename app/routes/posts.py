@@ -137,7 +137,9 @@ def new() -> str | Response | tuple[str, int]:
         return redirect(url_for("posts.show", post_id=overdue.id, _anchor="update"))
     if not user.can_be_paid:
         flash(
-            "Connect Stripe or add a Cash App, Venmo, or PayPal handle so people can pay you.",
+            "Connect Stripe or add a Cash App, Venmo, or PayPal handle so people can pay you."
+            if stripe_pay.card_gifts_on()
+            else "Add a Cash App, Venmo, or PayPal handle so people can pay you.",
             "info",
         )
         return redirect(url_for("profile.edit"))
