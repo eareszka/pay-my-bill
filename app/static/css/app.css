@@ -909,7 +909,7 @@ fieldset.field > legend { margin-bottom: 4px; padding: 0; font-weight: 700; }
 @media (forced-colors: active) {
   .meter { border: 1px solid CanvasText; }
   .meter i { background: CanvasText; forced-color-adjust: none; }
-  .post-card, .group, .card, .flash, .notice, .chat, .ask-strip, .join-card, .home-door, .how-card, .how-switch, .menu-panel,
+  .post-card, .group, .card, .flash, .notice, .chat, .ask-strip, .join-card, .home-door, .menu-panel,
   .nav-main a, .nav-post a, .nav-user, .back-pill, .icon-btn, .avatar { border: 1px solid CanvasText; }
   .chip::before { forced-color-adjust: none; }
   /* The section you're in keeps a visible mark when the system paints its own colors. */
@@ -1079,6 +1079,7 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
 .how-switch-line { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
 .how-switch-go { font-size: 0.9375rem; line-height: 1.35; color: var(--muted); }
 .how-switch > .icon { flex: none; width: 44px; height: 44px; padding: 12px; color: var(--ink); background: var(--nav-fill); border-radius: 50%; stroke-width: 2.5; }
+@media (forced-colors: active) { .how-card, .how-switch, .how-back, .how-next { border: 1px solid CanvasText; } }
 /* Sign up and Log in stay on screen through every step (owner, 2026-11-16): pinned to the foot when a step runs taller than the screen. */
 .how:has(> .how-way-in) { padding-bottom: 0; }
 .how-way-in { position: sticky; bottom: 0; z-index: 3; padding: 10px 0 calc(env(safe-area-inset-bottom) + 16px); background: var(--bg); }
