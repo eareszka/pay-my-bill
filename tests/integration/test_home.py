@@ -38,11 +38,11 @@ def test_each_story_goes_one_step_at_a_time(
     assert '<a class="how-back" href="/">' in page_at(client, f"/how/{path}")
     for step in range(1, total + 1):
         page = page_at(client, step_url(path, step))
-        assert page.count('<figcaption class="how-example">Example</figcaption>') == 1
+        assert page.count('<figcaption class="tag how-tag">Example</figcaption>') == 1
         assert page.count('<li class="on">') == step
-        assert f'<a class="how-other how-other-{other[5:]}" href="{other}">' in page
+        assert f'<a class="how-switch how-switch-{other[5:]}" href="{other}">' in page
         if step < total:
-            assert f'href="/how/{path}/{step + 1}">Next' in page
+            assert f'href="/how/{path}/{step + 1}"><span class="sr-only">Next</span>' in page
         else:
             assert f'href="/how/{path}/{total - 1}"><svg' in page
 
@@ -71,7 +71,7 @@ def test_each_story_ends_on_sign_up_or_the_other_story(
     assert "how-end" not in page
     assert f'href="{other}">' in page
     assert "Or see how" in page
-    assert "Next<svg" not in page
+    assert 'rel="next"' not in page
 
 
 def test_a_logged_in_reader_ends_at_the_feed(client: FlaskClient, make_user: MakeUser) -> None:
@@ -156,7 +156,7 @@ def test_sign_up_from_a_story_keeps_the_way_back(
     client: FlaskClient, path: str, total: int, other: str
 ) -> None:
     page = page_at(client, f"/signup?from={path}")
-    assert f'<a class="how-other how-other-{path} join-back" href="/how/{path}/{total}">' in page
+    assert f'<a class="how-switch how-switch-{path} join-back" href="/how/{path}/{total}">' in page
     assert other not in page.split("join-back")[1].split("</a>")[0]
 
 
@@ -178,7 +178,7 @@ def test_steps_are_a_headline_and_one_example(
         page = page_at(client, step_url(path, step))
         words = page.split('<div class="how-words">')[1].split("</div>")[0]
         assert "<p>" not in words
-        assert page.count('class="how-example"') == 1
+        assert page.count('class="tag how-tag"') == 1
 
 
 def test_the_doors_arrive_from_a_blocking_head_script(client: FlaskClient) -> None:

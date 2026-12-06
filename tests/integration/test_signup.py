@@ -326,7 +326,7 @@ def test_signups_are_limited_per_address(app: Flask) -> None:
         environ_base={"REMOTE_ADDR": "203.0.113.7"},
     )
     assert from_story.status_code == 429
-    assert b'class="how-other how-other-ask join-back"' in from_story.data
+    assert b'class="how-switch how-switch-ask join-back"' in from_story.data
     # Another address is unaffected, and the window passing lifts the limit.
     assert signup_as(app.test_client(), 100, ip="198.51.100.9") == 302
     db.session.execute(
