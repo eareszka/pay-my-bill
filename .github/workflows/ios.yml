@@ -31,7 +31,7 @@ jobs:
       # The same Xcode as TestFlight builds: the newest stable Xcode 26, never a beta (#366).
       - name: Pick Xcode
         run: |
-          xcode=$(ls -d /Applications/Xcode_26.*.app | grep -E '/Xcode_26\.[0-9]+(\.[0-9]+)?\.app$' | sort -t. -k2,2n | tail -1)
+          xcode=$(ls -d /Applications/Xcode_26.*.app | grep -E '/Xcode_26\.[0-9]+(\.[0-9]+)?\.app$' | sort -t. -k2,2n -k3,3n | tail -1)
           [ -n "$xcode" ] || { echo "::error::No stable Xcode 26 on this runner"; exit 1; }
           sudo xcode-select -s "$xcode"
           xcodebuild -version
@@ -84,11 +84,10 @@ jobs:
             *) echo "::error::Built with $sdk; App Store uploads need the iOS 26 SDK"; exit 1 ;;
           esac
           # Capacitor turns on Web Inspector and debug logs when this is "true" (Debug only).
-          debug="$(read_key CAPACITOR_DEBUG)"
-          [ -z "$debug" ] || { echo "::error::CAPACITOR_DEBUG is '$debug' in a Release build"; exit 1; }
+          [ "$(read_key CAPACITOR_DEBUG)" != "true" ] || { echo "::error::CAPACITOR_DEBUG is true in a Release build"; exit 1; }
           [ "$(read_key ITSAppUsesNonExemptEncryption)" = "false" ] || { echo "::error::Export compliance key changed"; exit 1; }
           # Apple lists Capacitor among SDKs that must ship a privacy manifest (ITMS-91061).
           manifests="$(find "$app" -name PrivacyInfo.xcprivacy)"
           echo "Privacy manifests:"
           echo "${manifests:-none}" | sed "s|$app/||"
-          echo "$manifests" | grep -q "Capacitor" || { echo "::error::No privacy manifest from Capacitor in the app"; exit 1; }
+          echo "$manifests" | grep -q '/Capacitor\.framework/PrivacyInfo\.xcprivacy$' || { echo "::error::No privacy manifest in Capacitor.framework"; exit 1; }
