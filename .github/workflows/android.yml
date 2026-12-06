@@ -110,15 +110,32 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD="$(openssl rand -hex 16)"
           export ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD="$ANDROID_KEYSTORE_PASSWORD" ANDROID_KEY_ALIAS=throwaway
           jks="$RUNNER_TEMP/throwaway.jks"
-          keytool -genkeypair -noprompt -keystore "$jks" -alias throwaway -keyalg RSA -keysize 2048 -validity 1             -dname "CN=Throwaway" -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD
+          trap 'rm -f "$jks" "$RUNNER_TEMP"/throwaway-*.aab' EXIT
+          keytool -genkeypair -noprompt -keystore "$jks" -alias throwaway -keyalg RSA -keysize 2048 -validity 1 \
+            -dname "CN=Throwaway" -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD
           expected="$(keytool -list -v -keystore "$jks" -storepass:env ANDROID_KEYSTORE_PASSWORD)"
           expected="$(awk '/^[[:space:]]*SHA256: /{sub(/^[[:space:]]*SHA256: /, ""); print; exit}' <<<"$expected")"
+          [ -n "$expected" ] || { echo "::error::No certificate in the throwaway keystore"; exit 1; }
           ANDROID_UPLOAD_KEYSTORE="$(base64 -w 0 "$jks")"
           export ANDROID_UPLOAD_KEYSTORE
-          signed="$(bash sign-bundle.sh app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/throwaway-signed.aab")"
-          rm -f "$jks" "$RUNNER_TEMP/throwaway-signed.aab"
-          [ -n "$expected" ] && [ "$signed" = "$expected" ] || { echo "::error::Signed with '$signed', expected '$expected'"; exit 1; }
-          echo "sign-bundle.sh signs and verifies the bundle (throwaway certificate $signed)."
+          aab=app/build/outputs/bundle/release/app-release.aab
+
+          # Play's certificate written another way (lowercase, no colons) still matches.
+          play="$(tr -d ':' <<<"$expected" | tr '[:upper:]' '[:lower:]')"
+          signed="$(ANDROID_UPLOAD_CERT_SHA256="$play" bash sign-bundle.sh "$aab" "$RUNNER_TEMP/throwaway-signed.aab")"
+          [ "$signed" = "$expected" ] || { echo "::error::Signed with '$signed', expected '$expected'"; exit 1; }
+
+          echo "Expect a refusal: a key that isn't Play's."
+          if ANDROID_UPLOAD_CERT_SHA256="00:11:22" bash sign-bundle.sh "$aab" "$RUNNER_TEMP/throwaway-wrong.aab"; then
+            echo "::error::sign-bundle.sh signed with a key Play doesn't expect"; exit 1
+          fi
+          [ ! -e "$RUNNER_TEMP/throwaway-wrong.aab" ] || { echo "::error::sign-bundle.sh wrote a bundle with the wrong key"; exit 1; }
+
+          echo "Expect a refusal: a bundle that's already signed."
+          if bash sign-bundle.sh "$RUNNER_TEMP/throwaway-signed.aab" "$RUNNER_TEMP/throwaway-twice.aab"; then
+            echo "::error::sign-bundle.sh signed a signed bundle again"; exit 1
+          fi
+          echo "sign-bundle.sh signs and verifies the bundle, and refuses another key and a signed bundle (throwaway certificate $signed)."
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -8,9 +8,27 @@ on:
 permissions:
   contents: read
 
+# One release at a time: a second run waits instead of cancelling the first. The group differs from
+# android.yml's, which takes this workflow's name when called, so the two never deadlock.
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
 jobs:
+  # Fails loudly instead of skipping everything when the run was started from another branch.
+  main-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Run from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run Android release from main. Play gets only what's on main."
+          exit 1
+
   # The Android check itself: the same build, tests, and release checks as every mobile PR. It gets no secrets.
   build:
+    needs: main-only
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/android.yml
 
@@ -41,15 +59,27 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          # Play Console's upload certificate, once the first upload has registered it. A key with any other
+          # certificate then stops the script before it signs.
+          ANDROID_UPLOAD_CERT_SHA256: ${{ vars.ANDROID_UPLOAD_CERT_SHA256 }}
           VERSION_CODE: ${{ github.run_number }}
         run: |
           mkdir -p "$RUNNER_TEMP/signed"
           fingerprint="$(bash mobile/android/sign-bundle.sh "$RUNNER_TEMP/unsigned/app-release.aab" "$RUNNER_TEMP/signed/yearnly-$VERSION_CODE.aab")"
+          # A re-run keeps the run number, so its bundle has the same version code, and Play takes each code once.
+          # It isn't an error, since a re-run after a failed build never reached Play.
+          if [ "$GITHUB_RUN_ATTEMPT" != "1" ]; then
+            echo "::warning::This re-run's bundle keeps version code $VERSION_CODE. If an earlier attempt's bundle went to Play, start a new run instead."
+          fi
           {
             echo "### Signed bundle: version code $VERSION_CODE"
             echo "Upload certificate SHA-256: \`$fingerprint\`"
             echo
-            echo "It must match Play Console → Test and release → App integrity → Upload key certificate."
+            if [ -n "$ANDROID_UPLOAD_CERT_SHA256" ]; then
+              echo "It matches the app-store variable ANDROID_UPLOAD_CERT_SHA256."
+            else
+              echo "Your first upload registers this certificate with Play. After that it must match Play Console → Test and release → App integrity → Upload key certificate. Save it as the app-store variable ANDROID_UPLOAD_CERT_SHA256, and later runs check it before signing."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
           echo "Signed and verified. Upload certificate SHA-256: $fingerprint"
 
