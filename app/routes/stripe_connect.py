@@ -9,6 +9,8 @@ from app.extensions import db
 from app.urls import site_url
 
 bp = Blueprint("stripe", __name__, url_prefix="/stripe")
+# Payout setup is web-only, like card gifts, so in the apps these routes answer 404
+# (ADR 0022, #358).
 
 STRIPE_DOWN = "Stripe isn't answering right now. Try again in a minute."
 
@@ -19,7 +21,7 @@ def _back() -> Response:
 
 
 def _onboard() -> Response:
-    if not stripe_pay.enabled():
+    if not stripe_pay.card_gifts_on():
         abort(404)
     try:
         account_id = stripe_pay.ensure_account(
@@ -51,7 +53,7 @@ def refresh() -> Response:
     # Stripe sends people here when an onboarding link expires, so make a fresh one.
     # It's a plain link, so it only renews onboarding already started; making an
     # account takes the button's POST (#167).
-    if not stripe_pay.enabled():
+    if not stripe_pay.card_gifts_on():
         abort(404)
     if not current_user.stripe_account_id:
         return _back()
@@ -61,7 +63,7 @@ def refresh() -> Response:
 @bp.get("/connect/done")
 @verified_required
 def done() -> Response:
-    if not stripe_pay.enabled():
+    if not stripe_pay.card_gifts_on():
         abort(404)
     try:
         ready = stripe_pay.refresh_ready(current_user)
@@ -80,7 +82,7 @@ def done() -> Response:
 @bp.post("/dashboard")
 @verified_required
 def dashboard() -> Response:
-    if not stripe_pay.enabled() or current_user.stripe_account_id is None:
+    if not stripe_pay.card_gifts_on() or current_user.stripe_account_id is None:
         abort(404)
     try:
         return redirect(stripe_pay.dashboard_url(current_user.stripe_account_id))

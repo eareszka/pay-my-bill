@@ -107,7 +107,7 @@ def edit() -> str | Response | tuple[str, int]:
             send_handle_change_notice(user, changes)
         flash("Profile saved.", "success")
         return redirect(url_for("profile.edit"))
-    if stripe_pay.enabled() and user.stripe_account_id and not user.stripe_ready:
+    if stripe_pay.card_gifts_on() and user.stripe_account_id and not user.stripe_ready:
         # Onboarding can finish later from Stripe's side, so check again while it's pending.
         try:
             stripe_pay.refresh_ready(user)
