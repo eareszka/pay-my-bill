@@ -29,7 +29,7 @@ Staging runs on [Render](https://render.com) from the [`render.yaml`](render.yam
 - On each start, `flask db upgrade` applies any new migrations before gunicorn starts.
 - Every push to `main` deploys automatically. There are no manual steps after the first Blueprint sync.
 
-Daily jobs run from GitHub Actions (`.github/workflows/daily-jobs.yml`, 15:00 UTC, #258). `flask --app app gifts remind` emails posters about gifts waiting 3 or more days to be confirmed. They need the `DATABASE_URL` (Neon's direct connection string) and `BREVO_API_KEY` repository secrets, and they skip with a warning until both are set. Run them early from Actions → Daily jobs → Run workflow.
+Daily jobs run from GitHub Actions (`.github/workflows/daily-jobs.yml`, 15:00 UTC, #258). `flask --app app gifts remind` emails posters about gifts waiting 3 or more days to be confirmed. They need the `DATABASE_URL` (Neon's direct connection string) and `BREVO_API_KEY` secrets in the `production` environment (Settings → Environments), and they skip with a warning until both are set. Repository secrets of the same name also work, but keeping them in the environment means only jobs that name it can read them (#366). Run them early from Actions → Daily jobs → Run workflow.
 
 `flask --app app posts remind` emails posters on day 3 and day 6 of their 7-day results update deadline, once each. It runs in the same workflow, followed by `flask --app app auth prune`, which deletes login and email throttle rows older than a week (#15). Then `flask --app app posts retry-photos` retries photo deletes that failed (#149). That one needs the R2 secrets (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL`) and otherwise skips.
 
