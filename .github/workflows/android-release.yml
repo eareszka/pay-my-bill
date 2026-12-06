@@ -1,0 +1,61 @@
+# Builds the Android release bundle from main and signs it with the Play upload key, by hand (#385).
+# The signed bundle stays here as an artifact for the owner to upload in Play Console: nothing goes to Play.
+name: Android release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The Android check itself: the same build, tests, and release checks as every mobile PR. It gets no secrets.
+  build:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/android.yml
+
+  # Only this job sees the upload key. It runs neither npm nor Gradle: just jarsigner on the checked bundle.
+  sign:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The key lives in this environment, which can ask the owner to approve each run (#366).
+    environment: app-store
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: yearnly-release-aab-unsigned
+          path: ${{ runner.temp }}/unsigned
+
+      - name: Sign with the upload key
+        env:
+          ANDROID_UPLOAD_KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/signed"
+          fingerprint="$(bash mobile/android/sign-bundle.sh "$RUNNER_TEMP/unsigned/app-release.aab" "$RUNNER_TEMP/signed/yearnly-$VERSION_CODE.aab")"
+          {
+            echo "### Signed bundle: version code $VERSION_CODE"
+            echo "Upload certificate SHA-256: \`$fingerprint\`"
+            echo
+            echo "It must match Play Console → Test and release → App integrity → Upload key certificate."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Signed and verified. Upload certificate SHA-256: $fingerprint"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: yearnly-release-aab-signed
+          path: ${{ runner.temp }}/signed/
+          if-no-files-found: error
+          retention-days: 7
