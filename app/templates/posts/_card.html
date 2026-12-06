@@ -35,7 +35,7 @@
       <a class="btn btn-secondary" href="{{ post_url }}">Your post</a>
     {% elif not post.user.is_deleted and post.takes_gifts %}
       <a class="btn chip-in-pill" href="{{ url_for('posts.chip_in', post_id=post.id) }}"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>Chip in<span class="sr-only"> to {{ post.user.username }}</span></a>
-      <a class="icon-btn" href="{{ url_for('posts.chat', post_id=post.id) }}" aria-label="Chat with {{ post.user.username }}"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></a>
+      {% if not in_app_shell() %}<a class="icon-btn" href="{{ url_for('posts.chat', post_id=post.id) }}" aria-label="Chat with {{ post.user.username }}"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></a>{% endif %}
     {% endif %}
     {# Orb counts reactions; Yearnly counts the people whose gift was confirmed (ADR 0004). #}
     {% set helped = post.confirmed_donors | length %}

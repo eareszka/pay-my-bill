@@ -65,10 +65,10 @@
   <script src="{{ url_for('static', filename='js/viewer.js') }}" defer></script>
 {% endblock %}
 {% block action_bar %}
-  {# Their open ask, in thumb reach: Chat, and Chip in as the one filled action. #}
+  {# Their open ask, in thumb reach: Chat (website only, ADR 0022), and Chip in as the one filled action. #}
   {% if open_post %}
     <nav class="action-bar" aria-label="Reach {{ user.username }}">
-      <a class="icon-btn action-chat" href="{{ url_for('posts.chat', post_id=open_post.id) }}" aria-label="Chat with {{ user.username }}"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></a>
+      {% if not in_app_shell() %}<a class="icon-btn action-chat" href="{{ url_for('posts.chat', post_id=open_post.id) }}" aria-label="Chat with {{ user.username }}"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></a>{% endif %}
       <a class="btn action-primary" href="{{ url_for('posts.chip_in', post_id=open_post.id) }}"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>Chip in<span class="sr-only"> to {{ user.username }}</span></a>
     </nav>
   {% endif %}
