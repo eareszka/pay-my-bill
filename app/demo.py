@@ -10,12 +10,12 @@ from datetime import timedelta
 import click
 from flask import Flask
 from flask.cli import AppGroup
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, or_, select
 from werkzeug.security import generate_password_hash
 
 from app import photos
 from app.extensions import db
-from app.models import Post, PostKind, Report, User, utcnow
+from app.models import Block, Post, PostKind, Report, User, utcnow
 from app.moderation import is_flagged
 from app.seed import add_photos
 
@@ -134,6 +134,11 @@ def clear_demo() -> int:
         keys += post.take_photos()
         db.session.delete(post)  # gifts, reactions, and reports on it go with it
     db.session.execute(delete(Report).where(Report.user_id.in_(ids)))
+    # Real users may have blocked a demo account, and the account can't go while that row
+    # points at it (#360).
+    db.session.execute(
+        delete(Block).where(or_(Block.blocker_id.in_(ids), Block.blocked_id.in_(ids)))
+    )
     db.session.flush()
     for user in users:
         db.session.delete(user)

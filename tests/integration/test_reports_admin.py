@@ -8,7 +8,17 @@ from flask.testing import FlaskClient
 from sqlalchemy import select
 
 from app.extensions import db
-from app.models import Post, PostKind, PostStatus, Report, ReportReason, User, as_utc, utcnow
+from app.models import (
+    DELETED_EMAIL_DOMAIN,
+    Post,
+    PostKind,
+    PostStatus,
+    Report,
+    ReportReason,
+    User,
+    as_utc,
+    utcnow,
+)
 from tests.conftest import PASSWORD, MakeUser, login_as, with_photo
 
 
@@ -264,6 +274,39 @@ def test_grant_command(app: Flask, make_user: MakeUser) -> None:
     missing = runner.invoke(args=["admin", "grant", "nobody@example.com"])
     assert missing.exit_code != 0
     assert "No account uses" in missing.output
+
+
+def deleted_admin(make_user: MakeUser) -> User:
+    # As accounts deleted before #360 were left: scrubbed, but still flagged.
+    user = make_user("gone", is_admin=True)
+    user.email = f"deleted-{user.id}{DELETED_EMAIL_DOMAIN}"
+    db.session.commit()
+    return user
+
+
+def test_admin_notices_skip_banned_and_deleted_admins(
+    make_user: MakeUser, admin: User, caplog: pytest.LogCaptureFixture
+) -> None:
+    from app.routes.admin import notify_admins
+
+    deleted_admin(make_user)
+    make_user("banned", is_admin=True, banned_at=utcnow())
+    notify_admins("New report on Yearnly", "Someone reported a post.")
+    assert "boss@example.com" in caplog.text
+    assert DELETED_EMAIL_DOMAIN not in caplog.text
+    assert "banned@example.com" not in caplog.text
+
+
+def test_grant_refuses_banned_and_deleted_accounts(app: Flask, make_user: MakeUser) -> None:
+    gone = deleted_admin(make_user)
+    gone.is_admin = False
+    make_user("banned", banned_at=utcnow())
+    runner = app.test_cli_runner()
+    for email in (gone.email, "banned@example.com"):
+        result = runner.invoke(args=["admin", "grant", email])
+        assert result.exit_code != 0
+        assert "banned or deleted" in result.output
+    assert db.session.scalar(select(User.id).where(User.is_admin.is_(True))) is None
 
 
 def test_a_ban_hides_the_user_everywhere(
