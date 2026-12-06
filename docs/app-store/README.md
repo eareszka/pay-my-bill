@@ -1,14 +1,26 @@
 # App Store listing and review pack (PB-19, #260)
 
-Everything to paste into App Store Connect for Yearnly's first iOS submission, plus what the reviewer needs. Regenerate the screenshots with `pytest -m appstore --no-cov` after any visible change.
+Everything to paste into App Store Connect for Yearnly's first iOS submission, plus what the reviewer needs. Regenerate the screenshots with `pytest -m appstore --no-cov` after any visible change. The Google Play pack is in `docs/play-store/README.md`.
 
-## Before submitting (blockers)
-These are owner or main decisions. The pack is ready around them.
-1. **Card gifts and Guideline 3.2.1(vii).** Apple lets an app skip in-app purchase for person-to-person gifts only if "100% of the funds go to the receiver of the gift." The owner's decision (2026-11-18): no platform fee on any gift, an optional "Support Yearnly" tip on the web only, and no tip or fee in the iOS shell (#265, main then ui). Submit after #265 ships. One question remains for the PB-39 legal review: Stripe's card processing fee still comes out of a card gift (ADR 0016), so check whether Apple accepts that, or whether the donor should cover it in the app.
-2. **A support URL.** Apple needs a web page, not just an email. The `/support` page is #264 (main).
-3. **Blocking.** Guideline 1.2 requires that users can block abusive users. That's PB-12 (#257), and it has to ship first.
-4. **The privacy policy's "Draft, pending legal review" line.** Reviewers read the policy, so finish the legal review (PB-39). This is on the owner's list.
-5. **The demo account.** The owner creates it on production (see Review notes). The credentials go only into App Store Connect, never into this repo. This is on the owner's list.
+## Before submitting
+**Done:**
+1. **Card gifts and Guideline 3.2.1(vii).** Yearnly takes no fee on any gift (ADR 0019). The app has no card gifts, tips, or payout setup: the server leaves them out for the `YearnlyApp` user agent (ADR 0022, #265, #358). So every gift in the app goes whole from the giver's own payment app to the receiver. Stripe's card fee only applies on the website.
+2. **A support URL.** https://yearnly.app/support (#264). It includes deleting an account without logging in (#369).
+3. **Blocking.** Users can block anyone from a profile or post, and unblock in Settings (PB-12, #257).
+
+**Still to do:**
+4. **Merge and deploy the release PRs:** the word filter (#355), payout setup on the web only (#358), the gift-claim cap (#346), and the Terms and Privacy fixes (#371). The review notes below describe all four.
+5. **The Terms' and Privacy Policy's "Draft, pending legal review" line.** Reviewers read the policy, so finish the legal review (PB-39), or decide to submit with the draft line. This is on the owner's list.
+6. **Clear the demo data** once #360 is deployed (Actions → Demo data → clear), so reviewers see only real posts and the demo account's.
+7. **The demo account.** The owner creates it on production (see Review notes). The credentials go only into App Store Connect, never into this repo.
+8. **A TestFlight build** from Actions → iOS TestFlight after #366, with the age check (decision 5) once it lands. Test it on a phone first (`mobile/README.md`).
+9. **Two read-only checks in Render.** `PLATFORM_FEE_RATE` must be unset or 0, or the Terms are wrong. Whether `SENTRY_DSN` is set changes the App Privacy answers below.
+10. **App Store Connect settings:**
+    - App Privacy, below;
+    - the age rating, below, including Apple's updated questions (due January 12, 2027);
+    - availability: the United States only;
+    - EU Digital Services Act: not a trader, which only matters for EU distribution.
+11. **Guideline 2.5.19:** the app shows the live site, so nothing new may switch on for app users without a review. Before each later submission, list what the site added since the last one in the review notes.
 
 ## Listing
 | Field | Value |
@@ -18,33 +30,35 @@ These are owner or main decisions. The pack is ready around them.
 | Primary category | Lifestyle |
 | Secondary category | Social Networking |
 | Privacy policy URL | https://yearnly.app/privacy |
-| Support URL | https://yearnly.app/support (blocker 2) |
+| Support URL | https://yearnly.app/support |
 | Marketing URL | https://yearnly.app |
 | Copyright | 2026 Yearnly |
 | Age rating | 18+ (users must confirm they're 18 or older at sign-up) |
 
 **Promotional text (170):**
+
 Help someone with rent, a bill, or something fun, straight from your own Cash App, Venmo, or PayPal. Only gifts the person confirms count toward your rewards.
 
 **Description:**
-> Yearnly is a place for small, everyday asks: rent that's coming up short, a utility bill, groceries, or just a game someone's been wanting. Anyone 18 or older can post a want or a need of up to $1,000, and anyone can chip in.
->
-> Giving happens in your own payment app. Pick a person, open their Cash App, Venmo, or PayPal from their post, and send what you like. Yearnly never holds your money.
->
-> Once the person confirms your gift arrived, it counts. You earn XP and levels, keep a weekly streak, collect badges, and climb leaderboards ranked by how many different people you've helped, never by how much you spent.
->
-> When a post closes, the person who got help says how it went, so you see what your gift did.
->
-> Posts are for personal wants and needs only. Business, startup, product, and investment fundraising isn't allowed, and posts that look like it are held for review. You can report any post or person.
->
-> Gifts are voluntary and aren't charitable donations or tax-deductible.
+
+Yearnly is a place for small, everyday asks: rent that's coming up short, a utility bill, groceries, or just a game someone's been wanting. Anyone 18 or older can post a want or a need of up to $1,000, and anyone can chip in.
+
+Giving happens in your own payment app. Pick a person, open their Cash App, Venmo, or PayPal from their post, and send what you like. Yearnly never holds your money.
+
+Once the person confirms your gift arrived, it counts. You earn XP and levels, keep a weekly streak, collect badges, and climb leaderboards ranked by how many different people you've helped, never by how much you spent.
+
+When a post closes, the person who got help says how it went, so you see what your gift did.
+
+Posts are for personal wants and needs only. Business, startup, product, and investment fundraising isn't allowed, and posts that look like it are held for review. You can report any post or person.
+
+Gifts are voluntary and aren't charitable donations or tax-deductible.
 
 **Keywords (100):** `chip in,gift,help,rent,bills,mutual aid,cash app,venmo,paypal,community,wishlist,kindness,giving`
 
 Check this before pasting: the copy never says "charitable donation" (except "aren't charitable donations") and makes no claims about users, totals, or results (PRODUCT.md, "Evidence on Hand").
 
 ## Screenshots
-The screenshots are in `screenshots/`, generated from the real app on seed data by `tests/e2e/test_app_store.py`.
+The screenshots are in `screenshots/`, generated from the real app on seed data by `tests/e2e/test_app_store.py`. The rebuild regenerates them (#326).
 
 | Folder | Size | Device class |
 |---|---|---|
@@ -54,47 +68,52 @@ The screenshots are in `screenshots/`, generated from the real app on seed data 
 Order: 1 front door, 2 how it works, 3 the feed, 4 a post, 5 Chip in, 6 your gifts and level, 7 leaders. The names on them (maria_g, priya_k, dev_tom, …) are seed accounts, not real people.
 
 ## App Privacy (nutrition label)
+The app shows yearnly.app, so everything the site collects counts. Apple: "Data collected via web traffic must be declared, unless you are enabling the user to navigate the open web" (https://developer.apple.com/app-store/app-privacy-details/, read 2026-12-06).
+
 **Tracking:** none. There are no ads, no third-party analytics, and no tracking cookies.
 
-| Data type | Collected | Linked to the user | Purpose | Where it comes from |
-|---|---|---|---|---|
-| Contact Info: Email Address | Yes | Yes | App Functionality | Sign-up, verification, and gift emails |
-| Contact Info: Name | Yes (optional) | Yes | App Functionality | "Name on your app" when recording a gift (#81). Only the recipient sees it |
-| User Content: Photos | Yes | Yes | App Functionality | An optional post photo |
-| User Content: Other User Content | Yes | Yes | App Functionality | Posts, results updates, payment handles, reports, and the self-reported city and state |
-| Identifiers: User ID | Yes | Yes | App Functionality | Username |
-| Financial Info: Payment Info | Card gifts only | Yes | App Functionality | Collected by Stripe Checkout, not by Yearnly |
+| Data type | Linked to the user | Purpose | What it is |
+|---|---|---|---|
+| Contact Info: Email Address | Yes | App Functionality | Sign-up, verification, gift, and reminder emails |
+| Contact Info: Name | Yes | App Functionality | The optional "Name on your app" when recording a gift (#81). Only the recipient sees it |
+| Location: Coarse Location | Yes | App Functionality | The optional city and state, typed in, never read from the device. Shown on posts and used for regional leaderboards |
+| User Content: Photos or Videos | Yes | App Functionality | Post photos (the first is required to post, ADR 0020) and results-update photos |
+| User Content: Other User Content | Yes | App Functionality | Posts, results updates, reactions, reports, and the bio |
+| Identifiers: User ID | Yes | App Functionality | Username and account ID |
+| Identifiers: Device ID | Yes | App Functionality | The IP address of each login, sign-up, and reset attempt, kept 7 days to stop password guessing (see below) |
+| Financial Info: Other Financial Info | Yes | App Functionality | Cash App, Venmo, and PayPal handles, and gift records (amount, payment app, status) |
+| Diagnostics: Crash Data and Other Diagnostic Data | No | App Functionality | Only if `SENTRY_DSN` is set in Render. Error reports, with the account, cookies, and request contents removed (#342) |
 
-Not collected: precise or coarse location from the device (the city is typed in), contacts, browsing history, health, and diagnostics. If PB-15's error tracker ships first, add **Diagnostics: Crash Data**.
+**Not collected:** Payment Info (the app has no card payments, so it never reaches Stripe Checkout), precise location, contacts, browsing history, search history, health, purchases, and anything for ads.
 
-Login attempts and IP addresses are kept only to stop password guessing. Check with the legal review whether Apple counts that as collected data.
+**IP addresses:** Apple has no IP address type. Its page says to "declare the relevant data types based on how you use IP address, such as precise location, coarse location, device ID, or diagnostics." Yearnly uses them only to count failed attempts from one client, so Device ID fits best. Location is declared anyway, for the city. The legal review can choose differently. Apple's App Functionality purpose covers "prevent fraud, implement security measures."
 
 ## Age rating answers
-- User-generated content: yes, moderated (reports, the admin queue, and the fundraising keyword hold).
-- Unrestricted web access: no. Pay-app links leave the app to Cash App, Venmo, or PayPal.
-- Gambling, contests, mature themes, violence: none.
-- Rating: **18+**, because the Terms and the sign-up attestation require adults (T13).
+- User-generated content: yes, moderated. There are reports, an admin queue, the fundraising and objectionable-word holds, and blocking.
+- Messaging or chat between users: none in the app. The site's chat button is a mock, so the app hides it.
+- Unrestricted web access: no. Pay-app links leave the app for Cash App, Venmo, or PayPal.
+- Advertising, gambling, contests, mature themes, violence: none.
+- Sharing a user's location: no. Users may type a city and state, which shows on their posts; nothing reads the device's location.
+- Dating: no.
+- Age checks: sign-up requires confirming the user is 18 or older (T13). The native age check (decision 5) adds to this once it lands.
+- Rating: **18+**, because the Terms and the sign-up attestation require adults.
 
 ## Review notes (paste into App Review Information)
-> **Demo account:** username `<from App Store Connect>`, password `<from App Store Connect>`. It has a verified email, payment handles, an open post, and one gift waiting to be confirmed.
->
-> **What the app is:** people post small personal wants and needs, up to $1,000, and other adults chip in.
->
-> **Payments (3.2.1(vii)):** gifts go from one person to another in the giver's own Cash App, Venmo, or PayPal. Tapping a pay button on a post opens that app, and Yearnly never receives or holds the money. Giving is optional. Yearnly takes no fee on any gift, and the app has no tips, so the whole gift goes to the receiver. Nothing is unlocked by paying. XP, levels, and badges count *people helped*, not dollars, and are earned only when the receiver confirms a gift.
->
-> **User-generated content (1.2):**
-> - Every post has "Report this post", and every profile has "Report <name>". Reports go to an admin queue at /admin.
-> - Posts that look like business or investment fundraising are held for review before anyone sees them.
-> - Users can block another user (PB-12).
-> - The Community Rules are linked from every page. Contact: support@yearnly.app.
->
-> **Account deletion (5.1.1(v)):** You → Settings → Delete account. It removes the profile, handles, and photos, and scrubs posts.
->
-> **Try it:**
-> 1. Log in, then swipe or tap through the feed.
-> 2. Tap a post, or "See more", to open it.
-> 3. Open a pay app from Chip in, or tap "I sent it" to record a gift.
-> 4. On You, confirm the waiting gift.
+Demo account: username `<from App Store Connect>`, password `<from App Store Connect>`. It has a verified email, payment handles, an open post, and one gift waiting to be confirmed.
+
+What the app is: people post small personal wants and needs, up to $1,000, and other adults chip in from their own Cash App, Venmo, or PayPal.
+
+Payments (3.2.1(vii) and 3.1.1): gifts go from one person to another in the giver's own payment app. Tapping a pay button on a post opens that app, and Yearnly never receives or holds the money. Yearnly takes no fee on any gift, so the whole gift goes to the receiver. The app has no card payments, tips, or payout setup. Nothing is unlocked by paying. XP, levels, and badges count people helped, not dollars, and are earned only when the receiver confirms a gift.
+
+User-generated content (1.2): every post has "Report this post", and every profile has "Report <name>". Reports go to an admin queue. Users can block anyone from their profile or post. New posts with slurs or business-fundraising language are held until an admin approves them. Usernames, bios, cities, and results updates with slurs are refused. One account can record at most 20 gifts a day. The Community Rules are linked from every page. Contact: support@yearnly.app.
+
+Account deletion (5.1.1(v)): tap your username in the bottom bar, then the Settings gear, then Delete account. It removes the profile, handles, and photos, and scrubs posts.
+
+Try it:
+1. Log in, then scroll the feed.
+2. Tap a post to open it.
+3. Open a pay app from Chip in, or tap "I sent it" to record a gift.
+4. Open Activity (the bell) and confirm the waiting gift.
 
 ## Copy audit (2026-11-18)
 User-facing templates, emails, and JS say "gift" and "chip in" throughout. The only "charitable donation" is the Terms saying a gift *isn't* one. `donation` appears only in code (model and variable names), never in copy.
