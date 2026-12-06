@@ -15,7 +15,7 @@ The repo is public, so findings that are still open or accepted get only an ID a
 
   The biggest risk is Guideline 4.2, since the app shows the website. Push notifications (#261) are the fallback.
 - **Android:** the shell is in #352, and its CI check passes. Still to come:
-  - the age check and a signed release build, each in its own story after #352;
+  - the age check (#386) and the signed release bundle (#387), stacked on #352;
   - then the owner's account checks, the upload key, and a closed test of 14 days with 12 testers (`docs/play-store/README.md`, added by #376).
 
 ## Merge order
@@ -27,7 +27,7 @@ Each merge deploys, so merge one at a time and let Render finish.
 5. **#374**, then **#381**, which is stacked on #374 and moves to `main` once #374 is merged.
 6. **#375**, then **#379**, which links to #375's section and needs #348's error-report change.
 7. **#378** and **#376**, in either order.
-8. **#352**, the Android shell, whenever the owner wants Android to start.
+8. **#352**, the Android shell, whenever the owner wants Android to start. Then **#386**, the Android age check (after #381, which adds ADR 0024), then **#387**, the signed release bundle.
 
 ## Findings
 | ID | What | Severity | Status | Where |
@@ -75,7 +75,7 @@ Everything below ran locally (Windows 11, Python 3.12.10, Node 24) or in GitHub 
 | Workflow analysis | `zizmor --offline .github/workflows` | Four medium on `main`, none after #368 (zizmor's default persona) |
 | npm advisories | `npm audit --omit=dev` in `mobile/` | 0 in what ships. The dev-only Capacitor CLI has advisories, which don't reach the apps |
 | iOS build | `.github/workflows/ios.yml` (#374) | Unsigned Release archive on Xcode 26.6 with the iOS 26.5 SDK. Checks the bundle ID, the debug flag, export compliance, and Capacitor's privacy manifest |
-| Android build | `.github/workflows/android.yml` (#352) | Lint, debug APK, unsigned AAB. Target API 36, and no native libraries |
+| Android build | `.github/workflows/android.yml` (#352) | Lint, debug APK, unsigned AAB. Target API 36, and no native libraries. #386 adds the age check's unit tests and checks the launcher and that `MainActivity` isn't exported. #387 signs the bundle with a throwaway key |
 | Every release PR | GitHub Actions | All green when this page was written, except #381 and this PR (#383), whose checks were still running |
 
 **Live checks of yearnly.app** (GET, HEAD, and DNS only, logged out, 2026-12-06):
@@ -95,6 +95,7 @@ Everything below ran locally (Windows 11, Python 3.12.10, Node 24) or in GitHub 
 | The iOS age check | TestFlight on a phone, with Apple Accounts the law does and doesn't cover | Owner |
 | The Declared Age Range capability | Whether automatic signing adds it; if not, the developer portal | Owner |
 | The Android shell on devices | The device list in #352, through Play's internal testing | Owner |
+| The Android age check | Play's internal testing with a covered account, and with one it doesn't cover (#386) | Owner |
 | Photo caching at the edge | The cache rule on the photo domain (#289) | Owner |
 | Backups | One test restore in Neon | Owner |
 | Email | The Brevo and DNS changes in the release plan (S10, S11) | Owner |
@@ -123,7 +124,7 @@ Sources: developer.apple.com/app-store/review/guidelines, /news/upcoming-require
 | Requirement | Where Yearnly is |
 |---|---|
 | Target API 36 for new apps (since August 31, 2026) | Yes (#352) |
-| App bundle with Play App Signing | The signed release job comes after #352 |
+| App bundle with Play App Signing | The Android release workflow signs it with the upload key, and Play keeps the app key (#387) |
 | 16 KB memory pages (updates from February 1, 2027) | No native libraries, so nothing to align |
 | New personal accounts: 12 testers for 14 days before production | The owner's closed test |
 | Data safety: what the web view collects counts; service providers are "collected", not "shared" | The pack's answers (#376) |
@@ -132,7 +133,7 @@ Sources: developer.apple.com/app-store/review/guidelines, /news/upcoming-require
 | No Play Billing for payments between people; developer tips stay off | The tip and card gifts are on the website only |
 | Financial features and Health declarations, required for every app | Answers in the pack |
 | Target audience 18 and over; content rating | Answers in the pack |
-| Age signals where state law requires them | The Android check comes after #352 |
+| Age signals where state law requires them | The Play Age Signals check (#386, ADR 0024) |
 
 Sources: developer.android.com/google/play/requirements/target-sdk and Play Console Help answers 14151465, 13327111, 10144311, 9876937, 9858738, 13849271, 9888379, 14115180, 9867159, and 10787469.
 
@@ -145,7 +146,7 @@ Sources: developer.android.com/google/play/requirements/target-sdk and Play Cons
 6. **Data:** clear the demo data after #361 deploys (Actions → Demo data → clear), and never reseed. Create the reviewer account on production; its password goes only into App Store Connect and Play Console.
 7. **Legal:** sign off the Terms and Privacy Policy (PB-39) and ADR 0024's reading (#381), or decide to launch with the draft line.
 8. **Apple:** run iOS TestFlight and test the age check on a phone. In App Store Connect, set App Privacy, the age rating, US-only availability, and non-trader DSA status, add the review notes, then submit.
-9. **Google:** check the account type, create and back up the upload key, put it in the `app-store` secrets, create the app, run the closed test, fill in every declaration, then apply for production.
+9. **Google:** check the account type; make and back up the upload key and add it to the `app-store` secrets (`mobile/README.md`, #387); create the app; run **Android release** and upload its bundle; run the closed test; fill in every declaration; then apply for production.
 
 ## Follow-ups (not blocking launch)
 - Capacitor 9 and Xcode 27 before Apple's April 2027 SDK requirement.
