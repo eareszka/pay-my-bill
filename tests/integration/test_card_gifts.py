@@ -605,7 +605,15 @@ def test_tip_choices(
 
 @pytest.mark.parametrize(
     "form",
-    [{"tip": "300"}, {"tip": "other", "tip_other": "51"}, {"tip": "other", "tip_other": "x"}],
+    [
+        {"tip": "300"},
+        {"tip": "other", "tip_other": "51"},
+        {"tip": "other", "tip_other": "x"},
+        # Odd input gets the tip message, never an error page (#343).
+        {"tip": "²"},
+        {"tip": "9" * 5000},
+        {"tip": "other", "tip_other": "9" * 5000},
+    ],
 )
 def test_bad_tips_are_refused(
     client: FlaskClient, post: Post, donor: User, fake_client: MagicMock, form: dict[str, str]

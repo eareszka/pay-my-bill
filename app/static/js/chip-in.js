@@ -12,7 +12,7 @@ const key = form ? `chip-in:${form.dataset.post}` : "";
 function parsed() {
   // Same rule as the server: commas only as thousands separators, so 5,50 is an error.
   const text = amount.value.replace(/[$\s]/g, "");
-  const ok = /^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(text);
+  const ok = /^(\d{1,9}|\d{1,3}(,\d{3}){1,2})(\.\d{1,2})?$/.test(text);
   const value = ok ? Number(text.replaceAll(",", "")) : NaN;
   return { text, valid: value >= 0.01 && value <= Number(amount.dataset.max), value };
 }
