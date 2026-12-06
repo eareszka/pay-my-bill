@@ -29,9 +29,9 @@ Staging runs on [Render](https://render.com) from the [`render.yaml`](render.yam
 - On each start, `flask db upgrade` applies any new migrations before gunicorn starts.
 - Every push to `main` deploys automatically. There are no manual steps after the first Blueprint sync.
 
-Daily jobs run from GitHub Actions (`.github/workflows/daily-jobs.yml`, 15:00 UTC, #258). `flask --app app gifts remind` emails posters about gifts waiting 3 or more days to be confirmed. They need the `DATABASE_URL` (Neon's direct connection string) and `BREVO_API_KEY` repository secrets, and they skip with a warning until both are set. Run them early from Actions → Daily jobs → Run workflow.
+Daily jobs run from GitHub Actions (`.github/workflows/daily-jobs.yml`, 15:00 UTC, #258). `flask --app app gifts remind` emails posters about gifts waiting 3 or more days to be confirmed. They need the `DATABASE_URL` (Neon's direct connection string) and `BREVO_API_KEY` secrets in the `production` environment (Settings → Environments), and they skip with a warning until both are set. Repository secrets of the same name also work, but keeping them in the environment means only jobs that name it can read them (#366). Run them early from Actions → Daily jobs → Run workflow.
 
-`flask --app app posts remind` emails posters on day 3 and day 6 of their 7-day results update deadline, once each. It runs in the same workflow, followed by `flask --app app auth prune`, which deletes login and email throttle rows older than a week (#15). Then `flask --app app posts retry-photos` retries photo deletes that failed (#149). That one needs the R2 secrets (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL`) and otherwise skips.
+`flask --app app posts remind` emails posters on day 3 and day 6 of their 7-day results update deadline, once each. It runs in the same workflow, followed by `flask --app app auth prune`, which deletes login and email throttle rows older than a week (#15). Then `flask --app app posts retry-photos` retries photo deletes that failed (#149). That one needs the R2 secrets (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL`) in the same environment, and otherwise skips with a warning.
 
 Config comes only from environment variables (see `.env.example`). Never commit secrets.
 
@@ -53,7 +53,7 @@ Photos are stored by key, and their address is `R2_PUBLIC_URL` plus the key, so 
 1. In Cloudflare: **R2** → the photo bucket → **Settings** → **Custom Domains** → **Connect Domain**. Enter `photos.yearnly.app` and confirm. Cloudflare adds the DNS record itself, and it stays orange-clouded. Wait until the domain shows **Active**.
 2. Open a photo at its new address to check it: `https://photos.yearnly.app/posts/<key>.webp`. Copy a key from any photo on yearnly.app; it's the part after the host.
 3. In Render: the web service → **Environment** → set `R2_PUBLIC_URL` to `https://photos.yearnly.app` → **Save**. Render redeploys.
-4. In GitHub: **Settings** → **Secrets and variables** → **Actions** → update `R2_PUBLIC_URL` the same way, for the daily jobs.
+4. In GitHub: **Settings** → **Environments** → **production** → update `R2_PUBLIC_URL` the same way, for the daily jobs.
 5. On yearnly.app, open a post with a photo. The image should load, and its address should start with `https://photos.yearnly.app/`.
 6. Back in the bucket's **Settings**, set **Public Development URL** to **Disabled**. Photos now load only from the custom domain.
 
