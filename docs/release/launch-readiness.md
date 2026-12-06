@@ -144,9 +144,9 @@ Sources: developer.android.com/google/play/requirements/target-sdk and Play Cons
 4. **Email and DNS:** the Brevo and DNS changes in the release plan.
 5. **Hosting:** Render's Starter plan; one Neon test restore; the photo domain and its cache rule (#289).
 6. **Data:** clear the demo data after #361 deploys (Actions → Demo data → clear), and never reseed. Create the reviewer account on production; its password goes only into App Store Connect and Play Console.
-7. **Legal:** sign off the Terms and Privacy Policy (PB-39) and ADR 0024's reading (#381), or decide to launch with the draft line.
+7. **Legal:** sign off the Terms and Privacy Policy (PB-39), or decide to launch with the draft line. Sign off ADR 0024's reading (#381) too, including its trade-off: the apps open when the store can't say whether the law applies.
 8. **Apple:** run iOS TestFlight and test the age check on a phone. In App Store Connect, set App Privacy, the age rating, US-only availability, and non-trader DSA status, add the review notes, then submit.
-9. **Google:** check the account type; make and back up the upload key and add it to the `app-store` secrets (`mobile/README.md`, #387); create the app; run **Android release** and upload its bundle; run the closed test; fill in every declaration; then apply for production.
+9. **Google:** check the account type; make and back up the upload key and add it to the `app-store` secrets (`mobile/README.md`, #387); create the app; run **Android release** and upload its bundle; save the upload certificate's SHA-256 as the `app-store` variable `ANDROID_UPLOAD_CERT_SHA256`, so later runs refuse any other key; run the closed test; fill in every declaration; then apply for production.
 
 ## Follow-ups (not blocking launch)
 - Capacitor 9 and Xcode 27 before Apple's April 2027 SDK requirement.
