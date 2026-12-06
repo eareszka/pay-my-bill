@@ -1,24 +1,37 @@
-# Yearnly iOS shell
+# Yearnly app shells
 
-A Capacitor wrapper that opens https://yearnly.app full-screen as a native iOS app (#193). The site is the app; this folder only holds the shell.
+Capacitor wrappers that open https://yearnly.app full-screen as native iOS (#193) and Android (#347) apps (ADR 0023). The site is the app; this folder only holds the shells.
 
+- **Config:** `capacitor.config.json` points `server.url` at the live site. `www/index.html` is the page shown when the site can't be reached (`server.errorPath`). Its Try again, and coming back online, replace it in the history, so Back from the site never returns to it. `cap sync` copies it into both apps.
+- **Links** to other sites (Cash App, Venmo, PayPal, Stripe) open outside the app, in the browser or the pay app.
+- **Inside the apps the site hides** card gifts, the tip, and the chat preview, and it keeps people logged in for 90 days (ADR 0022). It knows the apps by `YearnlyApp` in the user agent.
+
+## iOS
 - **App ID:** `app.yearnly.ios` (permanent). **Name:** Yearnly.
-- **Config:** `capacitor.config.json` points `server.url` at the live site. `www/index.html` is the page shown when the site can't be reached (`server.errorPath`).
-- **Links** to other sites (Cash App, Venmo, PayPal, Stripe) open outside the app, in Safari or the pay app.
 - **Back:** a swipe from the left edge goes back a page (`MainViewController` in `SceneDelegate.swift`).
+- **Offline page:** only when a load fails. Capacitor iOS doesn't look at status codes, so a 5xx page from the host shows as sent, unlike on Android.
 - **Photos:** `Info.plist` holds the camera and photo library reasons. Without them iOS closes the app when someone takes a photo.
-- **Inside the app the site hides** card gifts, the tip, and the chat preview, and it keeps people logged in for 90 days (ADR 0022). It knows the app by `YearnlyApp` in the user agent.
 - **Icon:** `ios/App/App/Assets.xcassets/AppIcon.appiconset` holds the 1024 deck icon (DESIGN.md → App Icon). The launch screen is plain void.
 
-## Ship a TestFlight build
+### Ship a TestFlight build
 GitHub → Actions → **iOS TestFlight** → Run workflow. It runs on a macOS runner, signs automatically with the App Store Connect API key, and uploads. The build number is the workflow's run number.
 
 Secrets it needs (repo Settings → Secrets and variables → Actions): `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the whole `.p8` file's text), and `APPLE_TEAM_ID`.
 
-## Change the shell
+## Android
+- **Package:** `app.yearnly.android` (permanent). **Name:** Yearnly. Capacitor 8 has one `appId` (the iOS one), so the package was set by hand in `android/app/build.gradle`, `MainActivity`'s package, and `res/values/strings.xml`. `cap sync` leaves them alone.
+- **`MainActivity`:** the system Back button goes back a page, and leaves the app from the first page and from the offline page. Status bar icons are light on black, and the app draws edge to edge. Capacitor's SystemBars plugin hands the page the safe-area insets the site already uses (on older WebViews it pads for the bars instead) and makes room for the keyboard. The site's own error pages (form errors, 404s, rate limits, a failed photo upload) show as sent. A failed connection, or a 5xx page from the host or Cloudflare, shows the offline page. The shell tells those from the site's own pages by the site's Content-Security-Policy header, which `app/security.py` sets on every response, error pages included.
+- **Locked down:** the only permission is INTERNET. `allowBackup="false"` and `res/xml/data_extraction_rules.xml` keep app data, including the login cookie, out of cloud backups and device transfers. WebView debugging is on in debug builds only (Capacitor's default). Photos come through the system picker, so the app asks for no camera or media permission.
+- **No FileProvider:** the site's photo inputs have no `capture`, so the system picker needs none. Adding `capture` later needs a provider again, scoped to the folder Capacitor saves camera photos in (`external-files-path`, `Pictures/`), and the camera permission if the manifest declares it.
+- **Icon:** legacy PNGs made from `docs/brand/yearnly-icon-1024.png`, and an adaptive icon: the same mark on the brand green, #3A7558 (`res/values/ic_launcher_background.xml`), like the iOS icon. The launch screen is plain black.
+- **CI:** `.github/workflows/android.yml` runs on every pull request that touches `mobile/`, or by hand. It runs `npm ci`, `npm audit --omit=dev`, and `cap sync android` (the committed project must match a fresh sync), then Gradle lint, a debug APK, and an unsigned release APK and AAB on JDK 21. It checks the package name, target SDK 36 or higher, the permissions, no debuggable flag, backup off, and no native `.so` files, then keeps the APK, AAB, and lint report for 7 days. It uses no secrets.
+- **Signing and the Play upload** are a separate story. `android/app/build.gradle` signs release builds only when `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` are all set. If only some are, the build stops and names the missing ones (never the values). `YEARNLY_VERSION_CODE` sets the version code (CI uses the run number). Keystores are gitignored; never commit one.
+- **Build it yourself** with JDK 21 and the Android SDK: `npx cap sync android`, then `./gradlew assembleDebug` in `android/`, or open `android/` in Android Studio.
+
+## Change the shells
 ```
 cd mobile
 npm ci
-npx cap sync ios
+npm run sync
 ```
-Commit what changes under `ios/`. Bump `MARKETING_VERSION` in the Xcode project for a new public version.
+`npm run sync` runs `cap sync` for both platforms. Commit what changes under `ios/` and `android/`. For a new public version, bump `MARKETING_VERSION` in the Xcode project and `versionName` in `android/app/build.gradle`.
