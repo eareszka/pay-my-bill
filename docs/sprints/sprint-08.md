@@ -68,3 +68,4 @@
 - 2026-12-06 (release): #360: demo clear removes blocks on demo accounts; deletion drops the admin flag. Next: hardening batch (S15). Blocked: none.
 - 2026-12-06 (release): #362: input hardening (feed id bounds, report page follows blocks, Back stays on site, signup email cap 240, ASCII digits). Next: route guard tests. Blocked: none.
 - 2026-12-06 (release): #367: photos cached a day at most, so removed ones stop showing; cache-rule step added to #289. Next: legal copy, store packs. Blocked: none.
+- 2026-12-06 (release): #364: route guard tests from the URL map (logged out, non-admin, not the poster); six guard mutations all caught. Next: workflow hygiene. Blocked: none.
