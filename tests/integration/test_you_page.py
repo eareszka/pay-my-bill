@@ -71,7 +71,12 @@ def test_owner_sees_tabs_settings_and_to_confirm(
     assert 'aria-current="page"' in page.split('aria-label="Main"')[1]
     assert '<a href="/u/maria_g" aria-current="page">Posts</a>' in page
     assert '<a href="/u/maria_g?tab=chipped">Chipped in</a>' in page
-    assert 'href="/profile">Settings</a>' in page
+    # Your own profile has a gear for Settings, and no Back, "…" menu or action bar (#324).
+    gear = page.split('class="icon-btn topbar-gear"')[1].split("</a>")[0]
+    assert 'href="/profile"' in gear and '<span class="sr-only">Settings</span>' in gear
+    assert "back-pill" not in page
+    assert "Report maria_g" not in page
+    assert 'class="action-bar"' not in page
     # What needs you lives under the bell now (#334), not on your profile.
     assert "To confirm" not in page
     assert "To confirm" in client.get("/activity").get_data(as_text=True)
@@ -95,7 +100,7 @@ def test_visitors_see_posts_but_not_gifts(client: FlaskClient, poster: User, don
     assert "Bus pass" in page
     assert "Textbook" not in page
     assert "Chipped in" not in page
-    assert 'href="/profile">Settings' not in page
+    assert "topbar-gear" not in page
     assert "Report dev_tom" in page
 
 
@@ -111,7 +116,8 @@ def test_posts_say_what_comes_next(client: FlaskClient, poster: User, donor: Use
     assert '<span class="chip">Open until ' in page
     assert '<span class="chip">Update due by ' in page
     assert '<span class="chip chip-disputed">Update overdue</span>' in page
-    assert f'href="/posts/{overdue.id}#update">Post update' in page
+    assert f'href="/posts/{overdue.id}#update"><svg' in page
+    # Only an open ask shows how far along it is.
     assert page.count('class="meter"') == 2
 
 
@@ -138,10 +144,11 @@ def test_unverified_profiles_stay_hidden(client: FlaskClient, make_user: MakeUse
 def test_settings_links_back_to_your_profile(client: FlaskClient, poster: User) -> None:
     login_as(client, poster)
     page = client.get("/profile").get_data(as_text=True)
-    assert 'class="settings-back" href="/u/maria_g"' in page
-    assert "<h1>Settings</h1>" in page
-    you = page.split('class="nav-user"')[1].split(">")[0]
-    assert 'aria-current="page"' in you
+    # Settings is a detail screen (#324): Back names your profile, and the circles step aside.
+    assert 'class="back-pill" href="/u/maria_g"' in page
+    assert '<span class="back-label">maria_g</span>' in page
+    assert '<h1 class="settings-title">Settings</h1>' in page
+    assert 'class="nav-user"' not in page
 
 
 def test_see_your_gifts_opens_activity(client: FlaskClient, poster: User, donor: User) -> None:
@@ -150,3 +157,54 @@ def test_see_your_gifts_opens_activity(client: FlaskClient, poster: User, donor:
     login_as(client, donor)
     page = client.get(f"/posts/{post.id}/chip-in").get_data(as_text=True)
     assert 'href="/activity#your-gifts">See your gifts</a>' in page
+
+
+def test_profile_card_shows_the_person(client: FlaskClient, make_user: MakeUser) -> None:
+    make_user("maria_g", city="Tampa", state="FL", bio="Nurse, mom of two.", venmo_handle="@mg")
+    page = client.get("/u/maria_g").get_data(as_text=True)
+    card = page.split('class="card profile-card"')[1].split("</section>")[0]
+    assert '<span class="avatar avatar-xl" aria-hidden="true">M</span>' in card
+    assert '<h1 class="profile-name" id="profile-name">maria_g</h1>' in card
+    assert "Tampa, FL" in card
+    assert "Level 1 · 0 people helped</p>" in card
+    assert "Nurse, mom of two." in card
+    assert '<li><span class="handle-app">Venmo</span> @mg</li>' in card
+
+
+def test_visitor_gets_back_menu_and_their_open_ask(
+    client: FlaskClient, poster: User, donor: User
+) -> None:
+    add_post(poster, "Old bill", status=PostStatus.CLOSED, closed_at=utcnow() - timedelta(days=5))
+    rent = add_post(poster, "Rent")
+    login_as(client, donor)
+    page = client.get("/u/maria_g").get_data(as_text=True)
+    assert 'class="back-pill"' in page
+    menu = page.split('class="menu-panel"')[1].split("</details>")[0]
+    assert 'href="/report/user/maria_g"' in menu and "Report maria_g" in menu
+    assert 'action="/u/maria_g/block"' in menu
+    bar = page.split('class="action-bar"')[1].split("</nav>")[0]
+    assert f'href="/posts/{rent.id}/chat"' in bar
+    assert f'href="/posts/{rent.id}/chip-in"' in bar
+    # A closed ask's card offers no Chip in.
+    assert page.count('class="btn chip-in-pill"') == 1
+
+
+def test_visitor_gets_no_action_bar_without_an_open_ask(
+    client: FlaskClient, poster: User, donor: User
+) -> None:
+    add_post(poster, "Old bill", status=PostStatus.CLOSED, closed_at=utcnow() - timedelta(days=5))
+    login_as(client, donor)
+    assert 'class="action-bar"' not in client.get("/u/maria_g").get_data(as_text=True)
+
+
+def test_settings_groups_and_about(client: FlaskClient, poster: User) -> None:
+    login_as(client, poster)
+    page = client.get("/profile").get_data(as_text=True)
+    for heading in ("Profile", "Getting paid", "Showing you less", "Blocked people", "About"):
+        assert f">{heading}</h2>" in page
+    for href in ("/rules", "/terms", "/privacy", "/support"):
+        assert f'class="settings-row" href="{href}"' in page
+    assert 'action="/logout"' in page
+    assert 'href="/profile?delete=1#delete"' in page
+    # About replaces the footer once you're signed in.
+    assert 'class="site-footer"' not in client.get("/rules").get_data(as_text=True)

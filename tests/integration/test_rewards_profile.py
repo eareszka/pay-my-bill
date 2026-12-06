@@ -70,8 +70,8 @@ def test_profile_shows_level_and_people_helped(client: FlaskClient, make_user: M
     for i in range(4):
         give(add_post(recipient(make_user, f"friend{i}")), donor)
     page = client.get("/u/dev_tom").get_data(as_text=True)
-    assert '<p class="rewards-level">Level 2</p>' in page
-    assert "140 / 300 XP · 4 people helped" in page
+    assert '<p class="profile-stats">Level 2 · 4 people helped' in page
+    assert "140 / 300 XP to level 3" in page
     assert 'aria-valuenow="20"' in page
 
 
@@ -80,14 +80,14 @@ def test_new_profile_hides_rewards_from_visitors_at_zero_xp(
 ) -> None:
     make_user("sam_helps")
     page = client.get("/u/sam_helps").get_data(as_text=True)
-    assert 'class="rewards"' not in page
+    assert 'class="rewards-meter"' not in page
 
 
 def test_owner_sees_own_rewards_at_zero_xp(client: FlaskClient, make_user: MakeUser) -> None:
     login_as(client, make_user("sam_helps"))
     page = client.get("/u/sam_helps").get_data(as_text=True)
-    assert '<p class="rewards-level">Level 1</p>' in page
-    assert "0 / 100 XP · 0 people helped" in page
+    assert '<p class="profile-stats">Level 1 · 0 people helped</p>' in page
+    assert "0 / 100 XP to level 2" in page
 
 
 def test_profile_shows_streak_only_when_active(client: FlaskClient, make_user: MakeUser) -> None:

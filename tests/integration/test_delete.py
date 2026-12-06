@@ -146,7 +146,7 @@ def test_only_owner_can_delete_post(
 def test_account_delete_asks_for_password(client: FlaskClient, poster: User) -> None:
     login_as(client, poster)
     page = client.get("/profile").get_data(as_text=True)
-    assert 'href="/profile?delete=1#delete">Delete my account</a>' in page
+    assert 'href="/profile?delete=1#delete"' in page and "Delete account" in page
     assert "Your password" not in page
     page = client.get("/profile?delete=1").get_data(as_text=True)
     assert "People who chipped in keep credit for gifts you confirmed." in page

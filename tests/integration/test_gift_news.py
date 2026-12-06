@@ -115,13 +115,16 @@ def test_visitors_never_see_or_clear_the_news(
 def test_chipped_in_shows_the_rewards_strip(client: FlaskClient, poster: User, donor: User) -> None:
     confirm(add_gift(add_post(poster), donor))
     page = you_page(client, donor, "chipped")
-    assert '<p class="rewards-strip">Level 1 · 1 person helped · 1-week streak</p>' in page
-    assert 'class="rewards-strip"' not in client.get("/u/dev_tom").get_data(as_text=True)
+    stats = '<p class="profile-stats">Level 1 · 1 person helped · 1-week streak</p>'
+    assert stats in page
+    # The stats line heads the profile itself now (#324), not just the Chipped in tab.
+    posts_tab = client.get("/u/dev_tom").get_data(as_text=True)
+    assert stats in posts_tab
 
 
 def test_chipped_in_strip_for_a_new_donor(client: FlaskClient, donor: User) -> None:
     page = you_page(client, donor, "chipped")
-    assert '<p class="rewards-strip">Level 1 · 0 people helped</p>' in page
+    assert '<p class="profile-stats">Level 1 · 0 people helped</p>' in page
 
 
 def test_a_visit_with_no_news_writes_nothing(client: FlaskClient, donor: User) -> None:

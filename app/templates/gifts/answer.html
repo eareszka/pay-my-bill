@@ -1,17 +1,22 @@
 {% extends "base.html" %}
+{# The one-tap answer from the gift email (#324): a detail screen with the gift in one white card. #}
+{% from "_ui.html" import avatar, back_pill %}
+{% set chrome = "detail" %}
 {% block title %}Did it arrive? · Yearnly{% endblock %}
+{% block body_class %}page answer-page{% endblock %}
+{% block topbar_lead %}{{ back_pill(url_for('activity.index'), "Activity") }}{% endblock %}
 {% block content %}
   {% set amount = donation.amount_cents | cents %}
-  <h1>Did {{ amount }} arrive?</h1>
-  <div class="gift">
+  <h1 class="detail-title">Did {{ amount }} arrive?</h1>
+  <section class="card answer-card" aria-label="The gift">
+    <p class="answer-who">{{ avatar(donation.donor) }}<span class="who-words"><span class="who-name">{{ donation.donor.username }}</span><span class="byline">Sent <time datetime="{{ donation.created_at.isoformat() }}">{{ donation.created_at | date }}</time></span></span></p>
     <p class="gift-amount">{{ amount }}</p>
     <p class="gift-meta">via {{ donation.method.label }} from {{ donation.donor.username }}{% if donation.payer_name %} as “{{ donation.payer_name }}”{% endif %}</p>
-    <p class="hint gift-sent">Sent <time datetime="{{ donation.created_at.isoformat() }}">{{ donation.created_at | date }}</time></p>
     <p class="hint">for {{ donation.post.title }}</p>
     {% if donation.status != DonationStatus.PENDING %}
-      <p>This gift was already handled.</p>
+      <p class="answer-done">This gift was already handled.</p>
     {% else %}
-      <p class="hint">Check {{ donation.method.label }} first. Only say yes to money that actually arrived.</p>
+      <p class="hint answer-check">Check {{ donation.method.label }} first. Only say yes to money that actually arrived.</p>
       <div class="gift-actions">
         <form method="post" action="{{ url_for('gifts.answer_post', token=token, action='confirm') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -23,5 +28,5 @@
         </form>
       </div>
     {% endif %}
-  </div>
+  </section>
 {% endblock %}

@@ -155,14 +155,15 @@ def test_post_page_shows_only_since_before_anything_came_due(
     assert '<span class="byline">Joined ' in page
 
 
-def test_profile_lists_posts_before_rewards(client: FlaskClient, poster: User, donor: User) -> None:
+def test_profile_card_comes_before_posts(client: FlaskClient, poster: User, donor: User) -> None:
     add_post(poster, donor, updated=True)
     add_post(donor, poster, updated=True)
     donor.created_at = utcnow() - timedelta(days=4)
     db.session.commit()
     page = client.get("/u/maria_g").get_data(as_text=True)
+    # The person comes first (#324): their stats and follow-through, then their posts.
     assert (
-        page.index("Updated 1 of 1 post")
+        page.index('class="profile-stats"')
+        < page.index("Updated 1 of 1 post")
         < page.index('<section class="profile-posts"')
-        < page.index('class="rewards"')
     )

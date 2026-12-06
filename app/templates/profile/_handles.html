@@ -1,9 +1,12 @@
+{# How to pay them, as pills (#324). The pay buttons on a post open each app. #}
 {% if user.has_payment_handle %}
-  <dl class="handles">
-    {% if user.cashapp_handle %}<dt>Cash App</dt><dd>{{ user.cashapp_handle }}</dd>{% endif %}
-    {% if user.venmo_handle %}<dt>Venmo</dt><dd>{{ user.venmo_handle }}</dd>{% endif %}
-    {% if user.paypal_handle %}<dt>PayPal</dt><dd>paypal.me/{{ user.paypal_handle }}</dd>{% endif %}
-  </dl>
+  <ul class="handle-pills" aria-label="How to pay {{ user.username }}">
+    {% if user.cashapp_handle %}<li><span class="handle-app">Cash App</span> {{ user.cashapp_handle }}</li>{% endif %}
+    {% if user.venmo_handle %}<li><span class="handle-app">Venmo</span> {{ user.venmo_handle }}</li>{% endif %}
+    {% if user.paypal_handle %}<li><span class="handle-app">PayPal</span> paypal.me/{{ user.paypal_handle }}</li>{% endif %}
+  </ul>
+{% elif is_owner %}
+  <p class="hint handle-none">No payment handles yet. <a href="{{ url_for('profile.edit', _anchor='getting-paid') }}">Add one in Settings</a>.</p>
 {% else %}
-  <p class="muted">No payment handles yet.</p>
+  <p class="hint handle-none">No payment handles yet.</p>
 {% endif %}

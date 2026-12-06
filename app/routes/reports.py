@@ -101,7 +101,13 @@ def post(post_id: int) -> str | Response:
     if form.validate_on_submit():
         _file(form, f"the post “{target.title}”", post=target)
         return redirect(url_for("posts.show", post_id=target.id))
-    return render_template("reports/new.html", form=form, what=f"“{target.title}”")
+    return render_template(
+        "reports/new.html",
+        form=form,
+        what=f"“{target.title}”",
+        back_href=url_for("posts.show", post_id=target.id),
+        back_label="Post",
+    )
 
 
 @bp.route("/user/<username>", methods=["GET", "POST"])
@@ -114,4 +120,10 @@ def user(username: str) -> str | Response:
     if form.validate_on_submit():
         _file(form, f"the user {target.username}", user=target)
         return redirect(url_for("profile.show", username=target.username))
-    return render_template("reports/new.html", form=form, what=target.username)
+    return render_template(
+        "reports/new.html",
+        form=form,
+        what=target.username,
+        back_href=url_for("profile.show", username=target.username),
+        back_label=target.username,
+    )

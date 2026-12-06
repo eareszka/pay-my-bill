@@ -148,7 +148,7 @@ def test_feed_is_open_to_everyone(client: FlaskClient) -> None:
 
 
 def test_brand_goes_home(client: FlaskClient) -> None:
-    assert '<a class="brand" href="/">Yearnly</a>' in page_at(client, "/leaders")
+    assert '<a class="brand" href="/">Yearnly</a>' in page_at(client, "/rules")
 
 
 @pytest.mark.parametrize(("path", "total", "other"), STORIES)

@@ -1,9 +1,14 @@
 {% extends "base.html" %}
+{# Report (#324): a detail screen, Back to what you're reporting, the reasons as round options in one white card. #}
 {% from "_field.html" import field %}
+{% from "_ui.html" import back_pill %}
+{% set chrome = "detail" %}
 {% block title %}Report · Yearnly{% endblock %}
+{% block body_class %}page report-page{% endblock %}
+{% block topbar_lead %}{{ back_pill(back_href, back_label) }}{% endblock %}
 {% block content %}
-  <h1>Report {{ what }}</h1>
-  <form method="post" class="form page-form" novalidate>
+  <h1 class="detail-title">Report {{ what }}</h1>
+  <form method="post" class="group form report-form" novalidate>
     {{ form.hidden_tag() }}
     <fieldset class="field">
       <legend>{{ form.reason.label.text }}</legend>

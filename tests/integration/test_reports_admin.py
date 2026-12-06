@@ -43,7 +43,10 @@ def test_report_a_post_notifies_admins(
     login_as(client, make_user("bob"))
     page = client.get(f"/posts/{post.id}")
     assert f'href="/report/post/{post.id}"'.encode() in page.data
-    assert b"Scam or false story" in client.get(f"/report/post/{post.id}").data
+    form = client.get(f"/report/post/{post.id}").get_data(as_text=True)
+    assert "Scam or false story" in form
+    # A detail screen (#324): Back returns to the post.
+    assert f'class="back-pill" href="/posts/{post.id}"' in form
 
     resp = client.post(f"/report/post/{post.id}", data={"reason": "scam", "details": "Fake"})
     assert resp.status_code == 302
@@ -91,7 +94,9 @@ def test_report_a_user(client: FlaskClient, make_user: MakeUser, admin: User) ->
     me = make_user("bob")
     login_as(client, me)
     assert b'href="/report/user/creep"' in client.get("/u/creep").data
-    assert client.get("/report/user/creep").status_code == 200
+    form = client.get("/report/user/creep").get_data(as_text=True)
+    assert 'class="back-pill" href="/u/creep"' in form
+    assert '<span class="back-label">creep</span>' in form
     client.post("/report/user/creep", data={"reason": "harassment"})
     (report,) = open_reports()
     assert report.user_id == target.id

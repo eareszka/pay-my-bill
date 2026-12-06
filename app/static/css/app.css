@@ -67,7 +67,7 @@
   accent-color: var(--accent);
 }
 /* Every white surface: dark ink, light fills and strokes. Listed once, so a card anywhere reads the same. */
-:where(.post-card, .menu-panel, .rows, .group, .rewards, .join-card, .chat, .ask-strip, .home-door, .how-other, .how-ask,
+:where(.post-card, .menu-panel, .rows, .group, .join-card, .chat, .ask-strip, .home-door, .how-other, .how-ask,
   .how-nav .how-back, .q-photo-box, .q-photo-tag, .card) {
   --bg: #f2f2f7;
   --ink: #000000;
@@ -229,8 +229,8 @@ h3.section-title { font-size: 1rem; }
 .nav-user .icon { display: none; }
 .nav-user .nav-label { display: block; font-size: 0; }
 .nav-user .nav-label::first-letter { font: 700 1.125rem/1 var(--sans); text-transform: uppercase; }
-.nav-you > a:not(.btn, .nav-user) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-weight: 600; background: var(--fill); border-radius: var(--pill); }
-.nav-you > a:not(.btn, .nav-user) .icon { display: none; }
+.nav-you > a:not(.btn, .nav-user, .nav-bell) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-weight: 600; background: var(--fill); border-radius: var(--pill); }
+.nav-you > a:not(.btn, .nav-user, .nav-bell) .icon { display: none; }
 .topbar .topbar-signup { min-height: 44px; padding: 6px 16px; }
 .nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .badge {
@@ -490,21 +490,12 @@ a.who:hover .who-name { text-decoration: underline; text-decoration-thickness: 2
 .viewer-single .viewer-step, .viewer-single .viewer-count { display: none; }
 @media (hover: none) { .viewer-step { display: none; } }
 
-/* Showing you less, and the people you blocked: plain rows with a way back. */
-/* On You: the categories you see less of, each with Show again. */
-.show-less-list, .blocked-list { margin-top: 32px; }
-.show-less-list .hint, .blocked-list .hint { margin: 4px 0 0; }
-.show-less-list ul, .blocked-list ul { margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.show-less-list li, .blocked-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; font-weight: 700; }
-.show-less-list li + li, .blocked-list li + li { border-top: 1px solid var(--line); }
-.show-less-list form, .blocked-list form { margin: 0; }
 /* Block (#257): a quiet safety action under Report. It asks first, in place, with the same prompt and pills as deleting a post. */
 .block-form { margin: 0; font-size: 0.875rem; text-align: center; }
 .block-ask { min-height: 44px; padding: 0 4px; font: inherit; color: var(--muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; background: none; border: 0; cursor: pointer; }
 .block-ask:hover { color: var(--ink); text-decoration-thickness: 2px; }
 .block-confirm { max-width: 400px; margin: 8px auto 0; text-align: left; font-size: 1rem; }
 .block-confirm .gift-actions { margin-top: 0; }
-.report-link:has(+ .block-form) { margin-bottom: 0; }
 
 /* How far an ask has come: a thin track, filled green. */
 .meter { height: 4px; background: var(--mark-empty); border-radius: var(--pill); }
@@ -738,84 +729,126 @@ fieldset.field > legend { margin-bottom: 4px; padding: 0; font-weight: 700; }
 .gift-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .gift-prompt + .gift-actions { margin-top: 10px; }
 .gift-actions form { margin: 0; }
-.gift-list, .leader-list { margin: 8px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.leader-list { display: grid; grid-template-columns: auto 1fr auto; column-gap: 14px; }
-.leader-list li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; padding: 12px 4px; }
+.gift-list { margin: 8px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .gift-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding: 12px 0; }
-.gift-list li + li, .leader-list li + li { border-top: 1px solid var(--line); }
+.gift-list li + li { border-top: 1px solid var(--line); }
 .gift-list a.gift-list-title { padding-block: 10px; margin-block: -10px; font-weight: 700; text-decoration: none; }
 .gift-list-title:hover { text-decoration: underline; }
 .gift-list-amount { justify-self: end; font-weight: 700; font-variant-numeric: tabular-nums; }
 .gift-list-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 0.9375rem; color: var(--muted); }
 .gift-list-note { margin-top: 8px; }
 
-/* Leaders */
+/* Tabs: dark pills on the stage, the current one green. */
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; isolation: isolate; }
 .tabs + .tabs { margin-top: -4px; }
-.tabs a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; font-weight: 700; color: var(--muted); text-decoration: none; border-radius: var(--pill); transition: background-color var(--fast) ease-out, color var(--fast) ease-out, transform var(--fast) var(--ease-out); }
-.tabs a { background: var(--fill); }
+.tabs a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; font-weight: 700; color: var(--muted); text-decoration: none; background: var(--fill); border-radius: var(--pill); transition: background-color var(--fast) ease-out, color var(--fast) ease-out, transform var(--fast) var(--ease-out); }
 .tabs a:hover { color: var(--ink); background: var(--fill-hover); }
 .tabs a[aria-current="page"] { color: var(--on-shell); background: none; }
 .tabs a[aria-current="page"]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--shell); border-radius: var(--pill); }
-.leaders-hint { margin: -6px 0 16px; }
-.leader-list .is-you { font-weight: 700; background: var(--accent-tint); border-radius: var(--radius); }
-.leader-rank { justify-self: end; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
-.leader-people { justify-self: end; font-variant-numeric: tabular-nums; }
-.leader-you { margin: 12px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-.leader-cta { margin: 18px 0 0; }
+/* A segmented control (#324): the options share one dark track, each an equal share, the current one green. */
+.tabs.segmented { flex-wrap: nowrap; gap: 0; padding: 4px; background: var(--fill); border-radius: var(--pill); }
+.tabs.segmented + .tabs.segmented { margin-top: -6px; }
+.segmented a { flex: 1 1 0; justify-content: center; min-width: 0; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; }
+.segmented a:hover { background: var(--fill-hover); }
+.segmented a[aria-current="page"] { background: none; }
+
+/* Leaders (#324): the board as avatar rows in one white card, and your own rank pinned at the foot. */
+.leaders-page .container { padding: 6px 8px 16px; }
+.leaders-hint { margin: 4px 8px 12px; }
+.leader-list { margin: 0; }
+.leader-list .is-you .person-row { background: var(--accent-tint); }
+.leader-rank { flex: none; min-width: 1.75em; font-weight: 700; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.leader-people { font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.leader-cta { margin: 14px 8px 0; }
 /* The board's one way on is the green pill (#218). */
 .leader-cta a { display: inline-flex; align-items: center; min-height: 46px; padding: 10px 18px; font-weight: 700; text-decoration: none; color: var(--action-fg); background: var(--action-bg); border-radius: var(--pill); }
 .leader-cta a:hover { background: var(--action-hover); }
+.leaders-empty { padding: 20px 8px 8px; color: var(--muted); }
+.leaders-empty p { margin: 0; }
+.leaders-empty .leader-cta { margin: 16px 0 0; }
+.leaders-empty-title { margin-bottom: 6px !important; font: 700 1.375rem/1.2 var(--sans); color: var(--ink); }
+/* Your rank rides above the circles, so you never scroll to find yourself. */
+.leader-you { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px); z-index: 5; display: flex; align-items: center; gap: 12px; margin: 12px 0 0; padding: 8px 18px 8px 10px; font-weight: 700; color: var(--on-accent); background: var(--accent); border-radius: var(--pill); font-variant-numeric: tabular-nums; }
+.leader-you .avatar { width: 36px; height: 36px; font-size: 1rem; background: rgb(0 0 0 / 0.25); border-radius: 50%; }
 
-/* Profile */
-.rewards { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; padding: 18px 16px; background: var(--surface); border-radius: var(--r-panel) var(--r-panel) var(--r-panel) var(--r-tail); }
-.rewards p { margin: 0; }
-.rewards-level { font: 700 1.75rem/1.1 var(--sans); letter-spacing: -0.01em; }
-.rewards-stats { font-variant-numeric: tabular-nums; }
-.rewards-streak { font-weight: 700; }
-.badge-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
-.badge-list li { padding: 3px 10px; font-size: 0.875rem; font-weight: 700; background: var(--accent-tint); border-radius: var(--pill); }
-.follow-through { margin: 16px 0 0; font-weight: 700; }
-.follow-through-hint { margin-top: 2px; }
-.handles { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0; }
-.handles dt { color: var(--muted); }
-.handles dd { margin: 0; font-weight: 700; }
-
+/* Profile (#324), Orb's way: the person in one white card, a big circle and their name centred, then their
+   posts as the feed's cards. */
+.profile-page .container { padding: 6px 8px 16px; }
+.profile-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 18px 22px; text-align: center; }
+.profile-card p { margin: 0; }
+.avatar-xl { width: 96px; height: 96px; margin-bottom: 6px; font-size: 2.5rem; border-radius: 50%; }
+.profile-name { margin: 0; font: 700 1.75rem/1.15 var(--sans); letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.profile-region { text-transform: none; letter-spacing: 0; font-size: 0.875rem; }
+.profile-card .profile-stats { margin-top: 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rewards-meter { width: 100%; max-width: 260px; margin-top: 4px; }
+.profile-card .rewards-stats { margin-top: 6px; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.profile-card .profile-bio { max-width: 46ch; margin-top: 8px; font-size: 1.0625rem; line-height: 1.5; white-space: pre-line; }
+.profile-card .follow-through { margin-top: 8px; font-weight: 700; }
+.follow-through-hint { font-size: 0.8125rem; }
+.handle-pills, .badge-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.handle-pills li { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; font-size: 0.9375rem; font-weight: 700; background: var(--fill); border-radius: var(--pill); overflow-wrap: anywhere; }
+.handle-app { font-weight: 600; color: var(--muted); }
+.profile-card .handle-none { margin-top: 8px; }
+.handle-none a { color: var(--ink); font-weight: 700; }
+.badge-list li { padding: 4px 12px; font-size: 0.875rem; font-weight: 700; background: var(--accent-tint); border-radius: var(--pill); }
+.poster-card .badge-list { justify-content: flex-start; }
+.profile-tabs { margin: 10px 0 6px; }
+.profile-posts { margin-top: 6px; }
+.profile-section-title { margin: 16px 8px 8px; }
+.profile-note { margin: 10px 8px 0; }
+.profile-empty { padding: 20px 8px 8px; color: var(--muted); }
+.profile-empty p { margin: 0; }
+.profile-empty .profile-empty-title { margin-bottom: 6px; font: 700 1.375rem/1.2 var(--sans); color: var(--ink); }
+.profile-empty a { color: var(--ink); font-weight: 700; }
+.profile-gifts { padding: 6px 16px; }
+.profile-gifts .gift-section { margin: 0; }
+.profile-gifts .gift-list { border: 0; }
+.post-status { margin: 8px 0 0; }
 .empty { color: var(--muted); }
-/* The Post tab (#278): Create new post leads, full width in thumb reach on a phone, above your posts. */
-.post-create { margin-bottom: 20px; }
-a.post-create { display: flex; width: 100%; min-height: 52px; font-size: 1.0625rem; text-decoration: none; }
-@media (min-width: 960px) { a.post-create { display: inline-flex; width: auto; } }
+/* Your gear sits where a section's title would, a gray circle like the bell across from it. */
+.topbar .topbar-gear { width: 44px; height: 44px; color: var(--ink); background: var(--nav-fill); }
+.topbar .topbar-gear .icon { width: 22px; height: 22px; }
+
+/* Settings (#324): grouped white cards under small headings, as on a phone's own settings. */
+.settings-page .container, .report-page .container, .answer-page .container { padding: 6px 8px 24px; }
+.settings-title, .detail-title { margin: 6px 8px 14px; font: 700 2rem/1.12 var(--sans); letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.settings-group { margin-top: 20px; }
+.settings-form > .settings-group:first-of-type { margin-top: 0; }
+.settings-heading { margin: 0 16px 8px; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.settings-group > .group { margin: 0; }
+.settings-save { align-self: flex-start; }
+.settings-note { margin: 8px 16px 0; }
+.settings-rows { display: flex; flex-direction: column; }
+.settings-rows > li + li { border-top: 1px solid var(--line); }
+.settings-rows form { margin: 0; }
+.settings-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 8px 12px; font: inherit; font-weight: 600; text-align: left; color: var(--ink); text-decoration: none; background: none; border: 0; border-radius: 22px; cursor: pointer; transition: background-color var(--fast) ease-out; }
+.settings-row:hover { background: var(--fill); }
+.settings-row:focus-visible { outline-offset: -2px; }
+.settings-row > .icon { width: 20px; height: 20px; color: var(--muted); }
+.settings-row-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.settings-row .settings-row-go { width: 18px; height: 18px; }
+.settings-row-danger, .settings-row-danger > .icon { color: var(--bad-text); }
+.settings-item { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 6px 6px 14px; font-weight: 700; }
+.settings-item .btn { min-height: 44px; padding-block: 6px; }
+.settings-delete { margin-top: 6px; padding-top: 18px; border-top: 0; }
+
+/* Report and the gift answer (#324): a detail screen, the question in one white card. */
+.report-form { margin: 0; }
+.answer-card { padding: 20px 18px; }
+.answer-card p { margin: 0; }
+.answer-card .answer-who { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.answer-card .gift-amount { font-size: 2.5rem; }
+.answer-card .gift-meta { font-weight: 700; }
+.answer-card .answer-check, .answer-card .answer-done { margin-top: 14px; }
+.answer-done { font-weight: 700; }
+.answer-page .flash { margin-top: 8px; }
 .rules { padding-left: 20px; }
 .rules li { margin-bottom: 10px; }
-.profile-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.profile-head h1 { min-width: 0; overflow-wrap: anywhere; }
-.profile-head .btn { flex: none; min-height: 44px; padding: 6px 14px; }
-.profile-tabs { margin-top: 32px; }
-/* Visible rewards (#80): plain news and a plain tally, no confetti. A confirmed gift is good news, so it takes the good tint. */
-.gift-news { margin: 16px 0 0; padding: 12px 14px; color: var(--ink); background: var(--good-tint); border-radius: var(--radius); }
-.gift-news p { margin: 0; }
-.gift-news-total { margin-top: 4px !important; font-weight: 700; }
-.rewards-strip { margin: 0 0 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.profile-tabs + .gift-section, .profile-tabs + .profile-posts { margin-top: 0; }
-.profile-posts { margin-top: 32px; }
-.gift-section + .profile-posts { margin-top: 28px; }
-.post-list .meter { grid-column: 1 / -1; margin: 6px 0 2px; }
-/* Back to your profile is a pill like every other move (#218). */
-.settings-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 8px; padding: 8px 16px 8px 12px; font-weight: 700; text-decoration: none; border: 1.5px solid var(--edge); border-radius: var(--pill); }
-.settings-back:hover { border-color: var(--ink); }
-.settings-back .icon { width: 18px; height: 18px; }
-.post-list-goal { font-weight: 400; color: var(--muted); }
-.post-list-actions { display: inline-flex; gap: 16px; margin-left: auto; }
-.post-list-actions a { display: inline-block; padding-block: 10px; margin-block: -10px; font-weight: 700; color: var(--ink); }
-.report-link { margin-top: 28px; font-size: 0.875rem; text-align: center; }
-.report-link a { color: var(--muted); }
 /* Standalone text links keep their look; padding on an inline link grows its tap area to 44px without moving a line (#208). */
-.report-link a, .join-login a, .form ~ p > a:only-child, .card-head a { padding-block: 14px; }
+.join-login a, .form ~ p > a:only-child, .card-head a { padding-block: 14px; }
 /* Where a link is laid out as a box, a matching negative margin keeps the row its old height. */
 .site-footer a { padding-block: 14px; margin-block: -14px; }
 .site-footer a { display: inline-block; min-width: 44px; padding-inline: 4px; margin-inline: -4px; text-align: center; }
-.leader-list a { padding-block: 10px; margin-block: -10px; }
 .admin-item { margin-bottom: 12px; }
 .admin-item h3 { margin: 0 0 4px; font-size: 1rem; }
 
@@ -876,7 +909,7 @@ a.post-create { display: flex; width: 100%; min-height: 52px; font-size: 1.0625r
 @media (forced-colors: active) {
   .meter { border: 1px solid CanvasText; }
   .meter i { background: CanvasText; forced-color-adjust: none; }
-  .post-card, .group, .rewards, .flash, .notice, .chat, .ask-strip, .join-card, .home-door, .how-other, .how-ask, .menu-panel,
+  .post-card, .group, .card, .flash, .notice, .chat, .ask-strip, .join-card, .home-door, .how-other, .how-ask, .menu-panel,
   .nav-main a, .nav-post a, .nav-user, .back-pill, .icon-btn, .avatar { border: 1px solid CanvasText; }
   .chip::before { forced-color-adjust: none; }
   /* The section you're in keeps a visible mark when the system paints its own colors. */

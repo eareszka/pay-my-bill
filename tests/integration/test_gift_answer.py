@@ -66,6 +66,9 @@ def test_email_link_shows_question_without_answering(
     assert page.status_code == 200
     assert b"Did $20 arrive?" in page.data
     assert b"via Cash App from dev_tom" in page.data
+    # A detail screen (#324): Back leads to Activity, and the circles step aside.
+    assert b'class="back-pill" href="/activity"' in page.data
+    assert b'aria-label="Main"' not in page.data
     assert gift().status == DonationStatus.PENDING
 
 
