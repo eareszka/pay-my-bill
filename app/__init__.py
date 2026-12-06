@@ -98,8 +98,13 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         app.config.update(config)
     if not is_development(app):
         check_production(app.config)
+        engine = app.config.setdefault("SQLALCHEMY_ENGINE_OPTIONS", {})
         # Database errors in logs and error reports show no row values, like emails (#259).
-        app.config.setdefault("SQLALCHEMY_ENGINE_OPTIONS", {})["hide_parameters"] = True
+        engine["hide_parameters"] = True
+        # Neon closes connections when it suspends after a few idle minutes, so check each
+        # pooled one before use and retire it sooner, instead of failing a request (#340).
+        engine["pool_pre_ping"] = True
+        engine["pool_recycle"] = 280
         from app import monitoring
 
         monitoring.init(app.config["SENTRY_DSN"], environment=app.config["APP_URL"])
