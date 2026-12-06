@@ -58,7 +58,7 @@ jobs:
         working-directory: mobile/android
         env:
           YEARNLY_VERSION_CODE: ${{ github.run_number }}
-        run: ./gradlew --no-daemon :app:lintRelease :app:assembleDebug :app:assembleRelease :app:bundleRelease
+        run: ./gradlew --no-daemon :app:lintRelease :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:bundleRelease
 
       - name: Check the release build
         working-directory: mobile/android/app/build/outputs
@@ -84,7 +84,12 @@ jobs:
           grep -q -x android.permission.INTERNET <<<"$perms" || fail "INTERNET permission missing"
           [ -z "$extra" ] || fail "Unexpected permissions: $(echo $extra)"
 
+          # The age check opens first, and only it can open the site (ADR 0024).
+          launcher="$(sed -n "s/^launchable-activity: name='\([^']*\)'.*/\1/p" <<<"$badging")"
+          [ "$launcher" = "app.yearnly.android.AgeCheckActivity" ] || fail "The launcher is '$launcher', not the age check"
           manifest="$("$aapt2" dump xmltree --file AndroidManifest.xml "$apk")"
+          main="$(awk '/^ *E: /{m=0} /:name\(0x01010003\)="app.yearnly.android.MainActivity"/{m=1} m && /:exported\(0x01010010\)=/{print; exit}' <<<"$manifest")"
+          grep -q '=false' <<<"$main" || fail "MainActivity must not be exported: ${main:-no exported attribute}"
           grep -q ':allowBackup(0x01010280)=false' <<<"$manifest" || fail "allowBackup is not false: $(grep -i allowBackup <<<"$manifest" || echo unset)"
           grep -q ':dataExtractionRules(' <<<"$manifest" || fail "dataExtractionRules is not set"
 
@@ -93,7 +98,7 @@ jobs:
           listing="$(unzip -l "$aab")"
           if grep -E '\.so$' <<<"$listing"; then fail "The bundle has native libraries"; fi
 
-          echo "Package $package, targetSdk $target, permissions: $(echo $perms), backup off, no .so files"
+          echo "Package $package, targetSdk $target, permissions: $(echo $perms), backup off, no .so files, launcher $launcher"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -106,6 +111,13 @@ jobs:
           name: yearnly-release-aab-unsigned
           path: mobile/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ failure() }}
+        with:
+          name: unit-test-report
+          path: mobile/android/app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}

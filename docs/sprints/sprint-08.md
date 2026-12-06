@@ -77,3 +77,4 @@
 - 2026-12-06 (release): #377: no Chat button on feed cards or profiles in the apps; the chat route 404s there. Next: #375 review fixes. Blocked: none.
 - 2026-12-06 (release): #372: App Store pack updated (privacy, age rating, review notes); new Google Play pack. Next: iOS age check. Blocked: owner console steps.
 - 2026-12-06 (release): #347: Android shell (app.yearnly.android), ADR 0023, CI build check on mobile/ PRs; draft PR open. Next: owner review, device test, signing story. Blocked: none.
+- 2026-12-06 (release): #384: Android age check (Play Age Signals) before the site loads, unit-tested on Google's fake; stacked on #352, after #381. Next: review, #385. Blocked: none.
