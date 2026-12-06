@@ -33,6 +33,8 @@ Daily jobs run from GitHub Actions (`.github/workflows/daily-jobs.yml`, 15:00 UT
 
 `flask --app app posts remind` emails posters on day 3 and day 6 of their 7-day results update deadline, once each. It runs in the same workflow, followed by `flask --app app auth prune`, which deletes login and email throttle rows older than a week (#15). Then `flask --app app posts retry-photos` retries photo deletes that failed (#149). That one needs the R2 secrets (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL`) in the same environment, and otherwise skips with a warning.
 
+**Deletion requests (#369).** Someone who can't log in can ask by email (/support, "Delete your Yearnly account"). Write to the email on the account to check it's them. Then, with the production `DATABASE_URL` (Neon's direct connection string) set, run `flask --app app admin delete-account <email>` and answer `y`. It deletes the account the same way Settings does. Its photos wait in the queue for the daily job to delete them from R2, or go at once if the `R2_*` settings are set too. It says how many are still in storage. For a banned account, the prompt warns that deleting it frees the email for a new sign-up, so decide whether the ban matters more.
+
 Config comes only from environment variables (see `.env.example`). Never commit secrets.
 
 Free-tier caveats: the service sleeps after about 15 minutes idle, so the first request can take up to a minute. The free database expires 30 days after creation.

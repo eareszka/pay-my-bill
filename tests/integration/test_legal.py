@@ -48,5 +48,16 @@ def test_support_page_is_public(client: FlaskClient) -> None:
         assert f'href="{href}"' in page
 
 
+def test_support_explains_deleting_an_account(client: FlaskClient) -> None:
+    # Google Play's deletion link: the steps, a way to ask without the app, what's kept (#369).
+    page = client.get("/support").get_data(as_text=True)
+    assert '<h2 id="delete-account">Delete your Yearnly account</h2>' in page
+    assert 'href="#delete-account"' in page
+    assert 'href="mailto:support@yearnly.app?subject=Delete%20my%20account"' in page
+    kept = "An empty account record stays as well, with no name or email"
+    for words in ("<strong>Settings</strong>", "What's deleted:", "What's kept:", kept, "/privacy"):
+        assert words in page
+
+
 def test_footer_links_to_support(client: FlaskClient) -> None:
     assert 'href="/support">Support</a>' in client.get("/rules").get_data(as_text=True)

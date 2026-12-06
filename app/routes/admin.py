@@ -1,11 +1,12 @@
 import click
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import joinedload
 from werkzeug.wrappers import Response
 
 from app import photos
+from app.accounts import anonymize
 from app.auth import admin_required
 from app.extensions import db
 from app.farm_flags import CLUSTER_SIZE, suspected_farms
@@ -15,6 +16,7 @@ from app.models import (
     DELETED_EMAIL_DOMAIN,
     MAX_DB_INT,
     AdminAction,
+    PhotoDelete,
     Post,
     PostStatus,
     Reaction,
@@ -280,3 +282,31 @@ def revoke_command(email: str) -> None:
     click.echo(f"{user.username} is no longer an admin.")
     if not db.session.scalar(select(User.id).where(User.is_admin.is_(True))):
         click.echo("Warning: no admins are left, so nobody can open /admin.", err=True)
+
+
+@bp.cli.command("delete-account")
+@click.argument("email")
+def delete_account_command(email: str) -> None:
+    """Delete the account with this email as Settings would, for someone who can't log in."""
+    user = db.session.scalar(select(User).where(User.email == email.strip().lower()))
+    if user is None:
+        raise click.ClickException(f"No account uses {email}.")
+    prompt = f"Delete {user.username} for good?"
+    if user.is_banned:
+        prompt += " It's banned, so this frees its email for a new sign-up."
+    click.confirm(prompt, abort=True)
+    photo_keys = anonymize(user)
+    # Queued in the same commit, so the photos go even when this runs somewhere without the
+    # bucket's keys: the daily job deletes whatever waits in the queue (#149).
+    for key in photo_keys:
+        db.session.merge(PhotoDelete(key=key))
+    # The id, not the name, so the old username goes with the account.
+    _log("delete account on request", f"user {user.id}")
+    db.session.commit()
+    # Only this account's photos: the rest of the queue is the daily job's.
+    waiting = len(set(photo_keys))
+    if photo_keys and current_app.config["R2_BUCKET"]:
+        _, waiting = photos.retry_deletes(photo_keys)
+    click.echo(f"Deleted. The account is now {user.username}.")
+    if waiting:
+        click.echo(f"Photos still in storage: {waiting}. The daily job deletes them.")

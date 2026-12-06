@@ -72,3 +72,4 @@
 - 2026-12-06 (release): #366: CI hygiene (environments, key scope, persist-credentials, Xcode 26.6 pin, .gitignore); zizmor clean. Next: launch-readiness report. Blocked: owner environment setup.
 - 2026-12-06 (release): #373: iOS build check on mobile PRs (unsigned archive; SDK, debug flag, privacy manifest). Next: age check. Blocked: none.
 - 2026-12-06 (release): #380: iOS age check before the site loads (Declared Age Range, gate at 18), ADR 0024. Next: launch-readiness report. Blocked: device test (owner).
+- 2026-12-06 (release): #369: /support explains deleting an account, with an email route; admin delete-account command. Next: Terms and Privacy copy. Blocked: none.

@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import secrets
 import threading
+from collections.abc import Collection
 from pathlib import Path
 from typing import IO, Any, Protocol
 
@@ -186,10 +187,13 @@ def discard(key: str | None) -> None:
             current_app.logger.exception("Couldn't queue photo %s for a retry", key)
 
 
-def retry_deletes() -> tuple[int, int]:
-    """Try each queued photo delete again; returns (deleted, still waiting)."""
+def retry_deletes(keys: Collection[str] | None = None) -> tuple[int, int]:
+    """Retry queued photo deletes (all, or just these keys); returns (deleted, still waiting)."""
+    query = select(PhotoDelete).order_by(PhotoDelete.created_at)
+    if keys is not None:
+        query = query.where(PhotoDelete.key.in_(keys))
     deleted = waiting = 0
-    for pending in db.session.scalars(select(PhotoDelete).order_by(PhotoDelete.created_at)).all():
+    for pending in db.session.scalars(query).all():
         try:
             store().delete(pending.key)
         except Exception:  # still failing; it waits for the next run
