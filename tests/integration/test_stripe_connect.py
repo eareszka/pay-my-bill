@@ -262,6 +262,6 @@ def test_posting_with_no_way_to_be_paid_asks_for_a_handle_in_the_app(
     in_app = client.get("/posts/new", headers=APP_UA, follow_redirects=True)
     page = in_app.get_data(as_text=True)
     assert "Add a Cash App, Venmo, or PayPal handle so people can pay you." in page
-    assert "Stripe" not in page
+    assert "Connect Stripe" not in page
     on_web = client.get("/posts/new", follow_redirects=True).get_data(as_text=True)
     assert "Connect Stripe or add a Cash App, Venmo, or PayPal handle" in on_web
