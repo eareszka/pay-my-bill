@@ -5,10 +5,19 @@ import pytest
 from flask import Flask
 from sqlalchemy import func, select
 
-from app.demo import DEMO_LABEL, DEMO_POSTERS, DEMO_WANTS, DemoError, clear_demo, seed_demo
+from app.demo import (
+    DEMO_LABEL,
+    DEMO_POSTERS,
+    DEMO_WANTS,
+    DemoError,
+    clear_demo,
+    demo_users,
+    seed_demo,
+)
 from app.extensions import db
 from app.models import (
     MAX_GOAL_CENTS,
+    Block,
     Donation,
     PaymentMethod,
     Post,
@@ -81,6 +90,25 @@ def test_clear_removes_demo_data_and_keeps_real_users(app: Flask, make_user: Mak
     assert (count(Post), count(Donation), count(Report)) == (0, 0, 0)
     assert db.session.scalars(select(User.username)).all() == ["emery"]
     assert clear_demo() == 0
+
+
+def test_clear_removes_blocks_on_demo_accounts(app: Flask, make_user: MakeUser) -> None:
+    # On Postgres, a real user's block left the demo account undeletable (#360).
+    real, other = make_user("emery"), make_user("sam")
+    seed_demo()
+    demo = demo_users()[0]
+    db.session.add_all(
+        [
+            Block(blocker_id=real.id, blocked_id=demo.id),
+            Block(blocker_id=demo.id, blocked_id=other.id),
+            Block(blocker_id=real.id, blocked_id=other.id),
+        ]
+    )
+    db.session.commit()
+    clear_demo()
+    blocks = db.session.execute(select(Block.blocker_id, Block.blocked_id)).all()
+    assert blocks == [(real.id, other.id)]
+    assert sorted(db.session.scalars(select(User.username))) == ["emery", "sam"]
 
 
 def test_cli_seed_and_clear(app: Flask) -> None:
