@@ -19,3 +19,4 @@
 | T16 | Fake feedback to reach the top of the board | Poster, friends | Only gifts and reactions from accounts verified and 3+ days old when they acted count, positive feedback needs a counted update and is capped, 🤨 can't be erased, and overdue posters are out (ADR 0013). Stronger limits come with the admin queue | Later |
 | T14 | Sensitive health or financial details exposed in posts or updates | Poster (self) | Privacy note on the post form; receipts never required (ADR 0008); edit and delete for posts and accounts | 2 |
 | T15 | Donations left `pending` forever, so donors never get credit | Recipient (neglect) | Confirm reminders; auto-expire `pending` after 14 days with no credit | 2 |
+| T20 | Account pages seen by the next person on a shared device | Next user of the browser | Signed-in responses carry `Cache-Control: no-store`, so Back after logout loads the page fresh and asks for a login (#344); logout clears the whole session (#171) | 8 |

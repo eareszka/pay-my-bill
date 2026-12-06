@@ -5,6 +5,7 @@ from flask.testing import FlaskClient
 
 from app import create_app
 from app.security import content_security_policy
+from tests.conftest import MakeUser, login_as
 
 
 def test_every_response_sends_security_headers(client: FlaskClient) -> None:
@@ -19,6 +20,24 @@ def test_every_response_sends_security_headers(client: FlaskClient) -> None:
         assert headers["Referrer-Policy"] == "same-origin"
         # Tests run on http://localhost, so no HSTS.
         assert "Strict-Transport-Security" not in headers
+
+
+def test_signed_in_pages_are_never_stored(client: FlaskClient, make_user: MakeUser) -> None:
+    # Back on a shared device can't bring up the last person's pages (#344).
+    login_as(client, make_user("sam", is_admin=True))
+    for path in ("/feed", "/profile", "/activity", "/admin", "/no-such-page"):
+        resp = client.get(path)
+        assert resp.status_code in (200, 404), path
+        assert resp.headers["Cache-Control"] == "no-store", path
+
+
+def test_other_responses_keep_their_own_caching(client: FlaskClient, make_user: MakeUser) -> None:
+    # The logged-out front door is kept briefly so a prefetched step opens at once (#219).
+    assert client.get("/").headers["Cache-Control"] == "private, max-age=60"
+    assert "Cache-Control" not in client.get("/login").headers
+    login_as(client, make_user())
+    assert client.get("/static/css/app.css").headers["Cache-Control"] == "no-cache"
+    assert client.get("/sw.js").headers["Cache-Control"] == "no-cache"
 
 
 def test_photos_may_come_from_the_r2_origin() -> None:

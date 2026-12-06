@@ -1,6 +1,7 @@
 from urllib.parse import urlsplit
 
 from flask import Flask
+from flask_login import current_user
 from werkzeug.wrappers import Response
 
 # Card gifts, Connect onboarding, and the Express dashboard post to us, then
@@ -46,4 +47,13 @@ def init_app(app: Flask) -> None:
         response.headers.setdefault("Referrer-Policy", "same-origin")
         if https:
             response.headers.setdefault("Strict-Transport-Security", HSTS)
+        return response
+
+    @app.after_request
+    def private_pages(response: Response) -> Response:
+        # A signed-in page shows the account's own details, so the browser keeps no copy that
+        # Back could bring up for the next person on the device (#344). Static files and pages
+        # that set their own caching keep it; checking that first skips the user lookup for them.
+        if "Cache-Control" not in response.headers and current_user.is_authenticated:
+            response.headers["Cache-Control"] = "no-store"
         return response
