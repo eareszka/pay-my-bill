@@ -3,11 +3,25 @@
 import logging
 import os
 from datetime import datetime, timedelta
+from types import TracebackType
 from typing import Any
 
 from dotenv import load_dotenv
 from flask import Flask, request
 from werkzeug.middleware.proxy_fix import ProxyFix
+
+from app.urls import without_tokens
+
+
+class Yearnly(Flask):
+    def log_exception(
+        self,
+        exc_info: tuple[type, BaseException, TracebackType] | tuple[None, None, None],
+    ) -> None:
+        # Flask logs the raw path, and a one-tap link's path holds its token (#342).
+        self.logger.error(
+            f"Exception on {without_tokens(request.path)} [{request.method}]", exc_info=exc_info
+        )
 
 
 def database_url(raw: str) -> str:
@@ -51,7 +65,7 @@ def format_date(value: datetime) -> str:
 
 def create_app(config: dict[str, Any] | None = None) -> Flask:
     load_dotenv()
-    app = Flask(__name__)
+    app = Yearnly(__name__)
     app_url = os.environ.get("APP_URL", "http://localhost:5000")
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY", DEV_SECRET_KEY),
