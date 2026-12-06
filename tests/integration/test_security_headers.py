@@ -2,11 +2,12 @@ import re
 from pathlib import Path
 
 import pytest
-from flask import g
+from flask import Flask, g
 from flask.testing import FlaskClient
 from werkzeug.test import TestResponse
 
 from app import create_app
+from app.extensions import db
 from app.security import SIGNED_IN_AS, content_security_policy
 from tests.conftest import MakeUser, login_as
 
@@ -39,6 +40,9 @@ def test_other_responses_keep_their_own_caching(client: FlaskClient, make_user: 
     assert client.get("/").headers["Cache-Control"] == "private, max-age=60"
     assert "Cache-Control" not in client.get("/login").headers
     login_as(client, make_user())
+    g.pop("_login_user", None)  # requests in a test share g (AGENTS.md)
+    # Load the signed-in user first, so the static responses below see one in g.
+    assert client.get("/feed").headers["Cache-Control"] == "no-store"
     assert client.get("/static/css/app.css").headers["Cache-Control"] == "no-cache"
     assert client.get("/sw.js").headers["Cache-Control"] == "no-cache"
 
@@ -86,7 +90,9 @@ def test_signed_in_pages_carry_the_logins_name(client: FlaskClient, make_user: M
     assert "Max-Age=0" in gone
 
 
-def test_a_new_login_gets_a_new_name(client: FlaskClient, make_user: MakeUser) -> None:
+def test_another_account_or_a_reset_gets_another_name(
+    client: FlaskClient, make_user: MakeUser
+) -> None:
     alice, bob = make_user("alice"), make_user("bob")
     login_as(client, alice)
     first = marker_in(client.get("/profile"))
@@ -94,6 +100,26 @@ def test_a_new_login_gets_a_new_name(client: FlaskClient, make_user: MakeUser) -
     login_as(client, bob)
     g.pop("_login_user", None)
     assert marker_in(client.get("/profile")) != first
+    client.post("/logout")
+    # A password reset ends alice's sessions by bumping their version.
+    alice.end_sessions()
+    db.session.commit()
+    login_as(client, alice)
+    g.pop("_login_user", None)
+    assert marker_in(client.get("/profile")) != first
+
+
+def test_pages_rendered_at_once_agree_on_the_name(app: Flask, make_user: MakeUser) -> None:
+    # Two tabs opened together right after login get the same name (no race to store one).
+    user = make_user()
+    tabs = [app.test_client(), app.test_client()]
+    for tab in tabs:
+        login_as(tab, user)
+    names = []
+    for tab in tabs:
+        g.pop("_login_user", None)
+        names.append(marker_in(tab.get("/profile")))
+    assert names[0] == names[1]
 
 
 def test_photos_may_come_from_the_r2_origin() -> None:
