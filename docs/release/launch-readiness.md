@@ -75,7 +75,7 @@ Everything below ran locally (Windows 11, Python 3.12.10, Node 24) or in GitHub 
 | Python advisories | `pip-audit` on the environment and on `requirements.lock` | No known vulnerabilities |
 | Python static analysis | `bandit -r app -ll` | One medium (a fixed HTTPS address for the email API, not user input) and six low, all reviewed |
 | Workflow analysis | `zizmor --offline .github/workflows` | Four medium on `main`, none after #368 (zizmor's default persona) |
-| npm advisories | `npm audit --omit=dev` in `mobile/` | 0 in what ships. The dev-only Capacitor CLI has advisories, which don't reach the apps |
+| npm advisories | `npm audit` in `mobile/`, dev dependencies included | 0. The Capacitor CLI's `tar` 7 had advisories, never in what ships; an override moves it to 8 (#394) |
 | iOS build | `.github/workflows/ios.yml` (#374) | Unsigned Release archive on Xcode 26.6 with the iOS 26.5 SDK. Checks the bundle ID, the debug flag, export compliance, and Capacitor's privacy manifest |
 | Android build | `.github/workflows/android.yml` (#352) | Lint, debug APK, unsigned AAB. Target API 36, and no native libraries. #386 adds the age check's unit tests and checks the launcher and that `MainActivity` isn't exported. #387 signs the bundle with a throwaway key |
 | Every release PR | GitHub Actions | All green. #389, which combined them, passed `checks`, Android, and iOS before and after its review fixes, and 52 browser tests passed on it locally. After the merge, the full suite is 1335 tests at 99.94% coverage (#392) |
