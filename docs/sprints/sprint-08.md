@@ -81,3 +81,4 @@
 - 2026-12-06 (release): #385: Android release workflow (build via android.yml, sign-bundle.sh in app-store, artifact only), stacked on #386. Next: review. Blocked: owner's upload key.
 - 2026-12-06 (release): #382: launch-readiness report (merge order, findings, checks, store rules, owner list); release role in AGENTS.md. Next: Android age check. Blocked: none.
 - 2026-12-06 (release): #388: one PR (#389) merges all 23 release PRs in order, conflicts resolved, full suite green. Next: CI, then the owner merges with a merge commit. Blocked: none.
+- 2026-12-08 (release): #392: #389 merged and deployed; Privacy Policy drops Sentry (no DSN set); owner checks recorded (no fee; S1 needs no fix). Next: owner GitHub and email steps. Blocked: none.

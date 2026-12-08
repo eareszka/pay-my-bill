@@ -14,7 +14,7 @@ Everything to enter in Play Console for Yearnly's first Android release, mirrori
    - deletion without logging in (#369), whose page is the deletion link below
    - no chat anywhere in the app (#377)
 5. **Clear the demo data** once #360 is deployed, and create the reviewer account (App access, below).
-6. **The two read-only checks in Render:** `PLATFORM_FEE_RATE` is unset or 0, and whether `SENTRY_DSN` is set, which changes the Data safety answers.
+6. **The two read-only checks in Render:** `PLATFORM_FEE_RATE` is unset or 0, and whether `SENTRY_DSN` is set, which changes the Data safety answers. Done on 2026-12-08: neither is set, so there's no fee, and the crash and diagnostics row stays out (#392).
 7. **Test on phones** through internal testing first. The Android PR (#352) lists what only a device can show: back, offline, the keyboard, the photo picker, external links, staying logged in, and the icons.
 
 ## Store listing
@@ -35,7 +35,7 @@ Everything to enter in Play Console for Yearnly's first Android release, mirrori
 - **Phone screenshots:** 2 to 8 portrait images, 9:16, each side 320 to 3,840 px. Capture them from the internal test, or add an Android size to the e2e screenshot generator later.
 
 ## Data safety
-The app shows yearnly.app, so the site's data counts. Google counts "user data collected from a webview which has been opened from your app, if your app is in control of the code/behavior". Its service providers count as collected, not shared: Render, Neon, Cloudflare, Brevo, Stripe, Sentry, and GitHub (the Privacy Policy names them all). Nothing is shared with anyone else, and nothing is processed only ephemerally.
+The app shows yearnly.app, so the site's data counts. Google counts "user data collected from a webview which has been opened from your app, if your app is in control of the code/behavior". Its service providers count as collected, not shared: Render, Neon, Cloudflare, Brevo, Stripe, and GitHub (the Privacy Policy names them all). Sentry would join them only with `SENTRY_DSN` set. Nothing is shared with anyone else, and nothing is processed only ephemerally.
 
 | Data type | Required or optional | Purposes | What it is |
 |---|---|---|---|

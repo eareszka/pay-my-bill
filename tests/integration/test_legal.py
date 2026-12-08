@@ -1,4 +1,5 @@
 import pytest
+from flask import Flask
 from flask.testing import FlaskClient
 from sqlalchemy import func, select
 
@@ -26,12 +27,24 @@ def test_terms_promise_no_fee_on_any_gift(client: FlaskClient) -> None:
 
 def test_privacy_names_who_handles_data_and_for_how_long(client: FlaskClient) -> None:
     page = client.get("/privacy").get_data(as_text=True)
-    for company in ("Render", "Neon", "Cloudflare", "Brevo", "Stripe", "Sentry", "GitHub"):
+    for company in ("Render", "Neon", "Cloudflare", "Brevo", "Stripe", "GitHub"):
         assert f"<strong>{company}</strong>" in page
+    # Error reports are off without SENTRY_DSN, so the policy doesn't mention them (#392).
+    assert "Sentry" not in page
+    assert "error report" not in page
     for words in ("90 days", "7 days", "the month you joined", "in <strong>Settings</strong>"):
         assert words in page
     assert "an empty account record stays, with no name or email" in page
     assert 'href="/support#delete-account"' in page
+
+
+def test_privacy_names_sentry_while_error_reports_are_on(app: Flask, client: FlaskClient) -> None:
+    # A DSN set in Render turns error reports on, so the policy follows it (#392).
+    app.config["SENTRY_DSN"] = "https://key@o1.ingest.sentry.io/1"
+    page = client.get("/privacy").get_data(as_text=True)
+    assert "<strong>Sentry</strong> receives error reports." in page
+    assert "a report with technical details goes to Sentry" in page
+    assert "error reports: they age out on their own at Render, Neon, and Sentry" in page
 
 
 def test_footer_links_legal_pages(client: FlaskClient) -> None:

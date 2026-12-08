@@ -14,7 +14,7 @@ Everything to paste into App Store Connect for Yearnly's first iOS submission, p
 6. **Clear the demo data** once #360 is deployed (Actions → Demo data → clear), so reviewers see only real posts and the demo account's.
 7. **The demo account.** The owner creates it on production (see Review notes). The credentials go only into App Store Connect, never into this repo.
 8. **A TestFlight build** from Actions → iOS TestFlight after #366, with the age check (decision 5) once it lands. Test it on a phone first (`mobile/README.md`).
-9. **Two read-only checks in Render.** `PLATFORM_FEE_RATE` must be unset or 0, or the Terms are wrong. Whether `SENTRY_DSN` is set changes the App Privacy answers below.
+9. **Two read-only checks in Render.** `PLATFORM_FEE_RATE` must be unset or 0, or the Terms are wrong. Whether `SENTRY_DSN` is set changes the App Privacy answers below. Done on 2026-12-08: neither is set, so there's no fee, and Diagnostics stays out of the answers (#392).
 10. **App Store Connect settings:**
     - App Privacy, below;
     - the age rating, below, including Apple's updated questions (due January 12, 2027);
