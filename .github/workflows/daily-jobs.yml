@@ -18,6 +18,8 @@ jobs:
   remind:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # The live database, photos, and email: its secrets live in this environment (#366).
+    environment: production
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
@@ -36,12 +38,17 @@ jobs:
       - name: Check secrets
         run: |
           if [ -z "$DATABASE_URL" ] || [ -z "$BREVO_API_KEY" ]; then
-            echo "::warning::Set the DATABASE_URL and BREVO_API_KEY repository secrets to send reminders."
+            echo "::warning::Set the DATABASE_URL and BREVO_API_KEY secrets (production environment) to send reminders."
             echo "skip=1" >> "$GITHUB_ENV"
+          fi
+          if [ -z "$R2_BUCKET" ]; then
+            echo "::warning::Set the R2 secrets (production environment) to retry failed photo deletes."
           fi
       # Actions are pinned to a commit, not a movable tag (#177).
       - if: env.skip != '1'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - if: env.skip != '1'
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:

@@ -158,3 +158,27 @@ def test_the_app_hides_the_chat_preview(client: FlaskClient, make_user: MakeUser
     page = client.get(f"/posts/{post.id}", headers=app_ua).get_data(as_text=True)
     assert "action-chat" not in page
     assert "action-primary" in page
+
+
+def test_bio_refuses_objectionable_words(client: FlaskClient, make_user: MakeUser) -> None:
+    user = make_user()
+    login_as(client, user)
+    page = client.post("/profile", data={"state": "", "bio": "Just here to help. Free porn"})
+    assert "Some of that wording isn" in page.get_data(as_text=True)
+    assert user.bio is None
+
+
+def test_the_app_shows_chat_nowhere(client: FlaskClient, make_user: MakeUser) -> None:
+    # The post page, the feed card (also on Discover and profiles), the profile's action bar,
+    # and the how-it-works example card: the app's review answers say it has no chat (#377).
+    post = make_post(make_user("maria_g"))
+    login_as(client, make_user("dev_tom"))
+    chat = f"/posts/{post.id}/chat"
+    app_ua = {"User-Agent": "Mozilla/5.0 (iPhone) YearnlyApp"}
+    for page in (f"/posts/{post.id}", "/feed", "/u/maria_g", "/how/help"):
+        assert 'href="#i-chat"' in client.get(page).get_data(as_text=True)
+        in_app = client.get(page, headers=app_ua).get_data(as_text=True)
+        assert 'href="#i-chat"' not in in_app
+        assert chat not in in_app
+    assert client.get(chat).status_code == 200
+    assert client.get(chat, headers=app_ua).status_code == 404

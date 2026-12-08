@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import secrets
 import threading
+from collections.abc import Collection
 from pathlib import Path
 from typing import IO, Any, Protocol
 
@@ -26,6 +27,9 @@ MAX_EDGE = 1600
 WEBP_QUALITY = 80
 ACCEPTED_FORMATS = {"JPEG", "PNG", "WEBP"}
 PHOTO_ACCEPT = "image/jpeg,image/png,image/webp"
+# Caches may keep a photo a day at most, so a deleted or removed one soon stops showing (#367).
+PHOTO_MAX_AGE = 86400
+PHOTO_CACHE = f"public, max-age={PHOTO_MAX_AGE}"
 
 
 # A full-size decode can take a few hundred MB, so a gunicorn worker's threads
@@ -113,7 +117,7 @@ class R2Store:
             Key=key,
             Body=data,
             ContentType="image/webp",
-            CacheControl="public, max-age=31536000, immutable",
+            CacheControl=PHOTO_CACHE,
         )
 
     def delete(self, key: str) -> None:
@@ -183,10 +187,13 @@ def discard(key: str | None) -> None:
             current_app.logger.exception("Couldn't queue photo %s for a retry", key)
 
 
-def retry_deletes() -> tuple[int, int]:
-    """Try each queued photo delete again; returns (deleted, still waiting)."""
+def retry_deletes(keys: Collection[str] | None = None) -> tuple[int, int]:
+    """Retry queued photo deletes (all, or just these keys); returns (deleted, still waiting)."""
+    query = select(PhotoDelete).order_by(PhotoDelete.created_at)
+    if keys is not None:
+        query = query.where(PhotoDelete.key.in_(keys))
     deleted = waiting = 0
-    for pending in db.session.scalars(select(PhotoDelete).order_by(PhotoDelete.created_at)).all():
+    for pending in db.session.scalars(query).all():
         try:
             store().delete(pending.key)
         except Exception:  # still failing; it waits for the next run

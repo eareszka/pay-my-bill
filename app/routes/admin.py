@@ -1,19 +1,22 @@
 import click
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import joinedload
 from werkzeug.wrappers import Response
 
 from app import photos
+from app.accounts import anonymize
 from app.auth import admin_required
 from app.extensions import db
 from app.farm_flags import CLUSTER_SIZE, suspected_farms
 from app.forms import EmptyForm
 from app.mail import send_later
 from app.models import (
+    DELETED_EMAIL_DOMAIN,
     MAX_DB_INT,
     AdminAction,
+    PhotoDelete,
     Post,
     PostStatus,
     Reaction,
@@ -29,7 +32,15 @@ bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 
 def notify_admins(subject: str, body: str) -> None:
-    admins = db.session.scalars(select(User).where(User.is_admin.is_(True))).all()
+    # Not banned or deleted ones: accounts deleted before #360 kept the flag, and their
+    # placeholder addresses go nowhere.
+    admins = db.session.scalars(
+        select(User).where(
+            User.is_admin.is_(True),
+            User.banned_at.is_(None),
+            ~User.email.endswith(DELETED_EMAIL_DOMAIN),
+        )
+    ).all()
     link = site_url("admin.queue")
     for admin in admins:
         send_later(admin.email, subject, f"{body}\n\nReview it: {link}")
@@ -209,7 +220,9 @@ def ban_cluster(user_id: int) -> Response:
     if flag is None:
         abort(404)
     # Only the accounts the admin saw, never one that joined the cluster since.
-    seen = {int(id_) for id_ in request.args.get("ids", "").split(",") if id_.isdigit()}
+    # ASCII only: "²" passes isdigit() but not int() (#362).
+    ids = request.args.get("ids", "").split(",")
+    seen = {int(id_) for id_ in ids if id_.isascii() and id_.isdigit()}
     cluster = [u for u in flag.cluster if u.id in seen]
     targets = [u for u in (flag.donor, *cluster) if not u.is_admin and not u.is_banned]
     photo_keys = [key for user in targets for key in _ban(user)]
@@ -244,6 +257,10 @@ def grant_command(email: str) -> None:
     user = db.session.scalar(select(User).where(User.email == email.strip().lower()))
     if user is None:
         raise click.ClickException(f"No account uses {email}.")
+    if user.is_banned or user.is_deleted:
+        raise click.ClickException(
+            f"{user.username} is banned or deleted, so it can't be an admin."
+        )
     user.is_admin = True
     _log("grant admin", f"user {user.username}")
     db.session.commit()
@@ -263,5 +280,41 @@ def revoke_command(email: str) -> None:
     _log("revoke admin", f"user {user.username}")
     db.session.commit()
     click.echo(f"{user.username} is no longer an admin.")
+    _warn_if_no_admins()
+
+
+def _warn_if_no_admins() -> None:
     if not db.session.scalar(select(User.id).where(User.is_admin.is_(True))):
         click.echo("Warning: no admins are left, so nobody can open /admin.", err=True)
+
+
+@bp.cli.command("delete-account")
+@click.argument("email")
+def delete_account_command(email: str) -> None:
+    """Delete the account with this email as Settings would, for someone who can't log in."""
+    user = db.session.scalar(select(User).where(User.email == email.strip().lower()))
+    if user is None:
+        raise click.ClickException(f"No account uses {email}.")
+    prompt = f"Delete {user.username} for good?"
+    if user.is_banned:
+        prompt += " It's banned, so this frees its email for a new sign-up."
+    click.confirm(prompt, abort=True)
+    was_admin = user.is_admin
+    photo_keys = anonymize(user)
+    # Queued in the same commit, so the photos go even when this runs somewhere without the
+    # bucket's keys: the daily job deletes whatever waits in the queue (#149).
+    for key in photo_keys:
+        db.session.merge(PhotoDelete(key=key))
+    # The id, not the name, so the old username goes with the account.
+    _log("delete account on request", f"user {user.id}")
+    db.session.commit()
+    # Only this account's photos: the rest of the queue is the daily job's.
+    waiting = len(set(photo_keys))
+    if photo_keys and current_app.config["R2_BUCKET"]:
+        _, waiting = photos.retry_deletes(photo_keys)
+    click.echo(f"Deleted. The account is now {user.username}.")
+    if waiting:
+        click.echo(f"Photos still in storage: {waiting}. The daily job deletes them.")
+    # Deleting takes admin away (#360), so this can leave nobody to open /admin, as revoke can.
+    if was_admin:
+        _warn_if_no_admins()

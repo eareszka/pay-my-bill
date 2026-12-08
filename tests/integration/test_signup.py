@@ -94,6 +94,16 @@ def test_signup_invalid_input_rejected(client: FlaskClient, overrides: dict[str,
     assert user_count() == 0
 
 
+def test_signup_takes_no_email_a_reset_would_refuse(client: FlaskClient) -> None:
+    # Reset's limit is 240, so a longer email could sign up but never reset (#362).
+    domain = ".".join(["b" * 60, "c" * 60, "d" * 50, "com"])
+    email = f"{'a' * 64}@{domain}"
+    assert len(email) == 241
+    page = client.post("/signup", data={**FORM, "email": email}).get_data(as_text=True)
+    assert "Emails here are up to 240 characters." in page
+    assert user_count() == 0
+
+
 def test_signup_redirects_when_logged_in(client: FlaskClient, make_user: MakeUser) -> None:
     login_as(client, make_user())
     assert client.get("/signup").status_code == 302
@@ -417,3 +427,21 @@ def test_logins_typed_as_the_marker_do_not_use_up_emails(
     g.pop("_login_user", None)
     login_as(client, user)
     assert b"new verification link" in client.post("/verify/resend", follow_redirects=True).data
+
+
+@pytest.mark.parametrize(
+    ("username", "message"),
+    [
+        ("support_team", "That username is reserved."),
+        ("yearn1y", "That username is reserved."),
+        ("porno_king", "That username isn"),
+        ("___", "Use at least one letter or number."),
+    ],
+)
+def test_signup_refuses_staff_like_and_objectionable_names(
+    client: FlaskClient, username: str, message: str
+) -> None:
+    # Staff look-alikes and the objectionable word list (#355).
+    resp = client.post("/signup", data={**FORM, "username": username})
+    assert message in resp.get_data(as_text=True)
+    assert user_count() == 0

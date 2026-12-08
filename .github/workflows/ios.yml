@@ -1,0 +1,106 @@
+# Builds and checks the iOS shell in mobile/ios on pull requests that touch mobile/ (#373).
+# No secrets and no upload. The archive is signed ad hoc, like TestFlight's, so the checks read the
+# entitlements the App Store export keeps. TestFlight uploads stay in ios-testflight.yml.
+name: iOS
+
+on:
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      # Actions are pinned to a commit, not a movable tag (#177).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      # The same Xcode as TestFlight builds: the newest stable Xcode 26, never a beta (#366).
+      - name: Pick Xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_26.*.app | grep -E '/Xcode_26\.[0-9]+(\.[0-9]+)?\.app$' | sort -t. -k2,2n -k3,3n | tail -1)
+          [ -n "$xcode" ] || { echo "::error::No stable Xcode 26 on this runner"; exit 1; }
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install and sync Capacitor
+        run: |
+          npm ci
+          npm audit --omit=dev
+          npx cap sync ios
+
+      - name: The committed project matches a fresh sync
+        run: |
+          git diff --exit-code -- ios/
+          untracked="$(git status --porcelain --untracked-files=all -- ios/)"
+          if [ -n "$untracked" ]; then
+            echo "::error::cap sync made files that are neither committed nor ignored:"
+            echo "$untracked"
+            exit 1
+          fi
+
+      # The same signing settings as ios-testflight.yml's archive. Ad-hoc signing never contacts
+      # Apple, so a placeholder team stands in for the real one (#380).
+      - name: Archive, signed ad hoc
+        run: |
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/Yearnly.xcarchive" \
+            DEVELOPMENT_TEAM=AAAAAAAAAA \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY=- \
+            PROVISIONING_PROFILE_SPECIFIER= \
+            CODE_SIGNING_REQUIRED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            -quiet
+
+      # What App Review and the upload look at, read from the built app (#373).
+      - name: Check the release build
+        run: |
+          app="$RUNNER_TEMP/Yearnly.xcarchive/Products/Applications/App.app"
+          read_key() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Info.plist" 2>/dev/null || true; }
+          bundle="$(read_key CFBundleIdentifier)"
+          sdk="$(read_key DTSDKName)"
+          echo "Bundle $bundle, version $(read_key CFBundleShortVersionString), SDK $sdk, Xcode $(read_key DTXcode)"
+          [ "$bundle" = "app.yearnly.ios" ] || { echo "::error::Bundle ID is $bundle"; exit 1; }
+          case "$sdk" in
+            iphoneos26.*) ;;
+            *) echo "::error::Built with $sdk; App Store uploads need the iOS 26 SDK"; exit 1 ;;
+          esac
+          # Capacitor turns on Web Inspector and debug logs when this is "true" (Debug only).
+          [ "$(read_key CAPACITOR_DEBUG)" != "true" ] || { echo "::error::CAPACITOR_DEBUG is true in a Release build"; exit 1; }
+          [ "$(read_key ITSAppUsesNonExemptEncryption)" = "false" ] || { echo "::error::Export compliance key changed"; exit 1; }
+          # Apple lists Capacitor among SDKs that must ship a privacy manifest (ITMS-91061).
+          manifests="$(find "$app" -name PrivacyInfo.xcprivacy)"
+          echo "Privacy manifests:"
+          echo "${manifests:-none}" | sed "s|$app/||"
+          echo "$manifests" | grep -q '/Capacitor\.framework/PrivacyInfo\.xcprivacy$' || { echo "::error::No privacy manifest in Capacitor.framework"; exit 1; }
+          # The age check's framework is iOS 26 only. Linked weakly, the app still opens on iOS 15 to 25 (#380).
+          otool -l "$app/App" | grep -A3 "cmd LC_LOAD_WEAK_DYLIB" | grep -q "/DeclaredAgeRange.framework/" || { echo "::error::DeclaredAgeRange isn't linked weakly"; exit 1; }
+          # Asking for the age range needs this entitlement in the signed app. The App Store export
+          # re-signs with the archive's entitlements, so an archive without it ships without it (ADR 0024).
+          codesign -d --entitlements - --xml "$app" > "$RUNNER_TEMP/entitlements.plist" 2>/dev/null || true
+          entitlement="$(/usr/libexec/PlistBuddy -c "Print :com.apple.developer.declared-age-range" "$RUNNER_TEMP/entitlements.plist" 2>/dev/null || true)"
+          [ "$entitlement" = "true" ] || { echo "::error::The signed app lacks the Declared Age Range entitlement"; exit 1; }

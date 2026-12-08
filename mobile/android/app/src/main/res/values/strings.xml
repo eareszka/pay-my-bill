@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Yearnly</string>
+    <string name="title_activity_main">Yearnly</string>
+    <string name="package_name">app.yearnly.android</string>
+    <string name="custom_url_scheme">app.yearnly.android</string>
+    <string name="age_check_checking">Checking your age range</string>
+    <string name="age_check_underage">Yearnly is for adults 18 and over. Your Google Play age range is under 18, so the app can\'t open.</string>
+    <string name="age_check_verify">Google Play needs to confirm your age before Yearnly can open. Open the Play Store and follow its steps, then tap Try again.</string>
+    <string name="age_check_unconfirmed">We couldn\'t confirm your age. Yearnly is for adults 18 and over, so where the law requires it, the app gets your age range from Google Play first. It gets a range, not your birthday, and the range stays on this phone. Check your connection and your age settings in the Play Store, then tap Try again.</string>
+    <string name="age_check_try_again">Try again</string>
+</resources>

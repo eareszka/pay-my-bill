@@ -15,9 +15,20 @@ htmlcov/
 
 # App
 .env
+.env.*
+!.env.example
 *.db
 instance/
 uploads/
+
+# Signing keys and store credentials: never committed (#366)
+*.jks
+*.keystore
+keystore.properties
+*.p8
+*.p12
+*.pem
+*.mobileprovision
 
 # OS / editor
 .DS_Store

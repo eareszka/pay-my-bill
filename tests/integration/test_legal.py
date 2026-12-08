@@ -16,6 +16,24 @@ def test_legal_pages_render(client: FlaskClient, path: str, heading: bytes) -> N
     assert b"never holds" in resp.data or b"never see" in resp.data
 
 
+def test_terms_promise_no_fee_on_any_gift(client: FlaskClient) -> None:
+    # The Terms once said both "a small fee on card gifts" and "no fee" (ADR 0019).
+    page = client.get("/terms").get_data(as_text=True)
+    assert "takes no cut of any gift" in page
+    assert "fee on card gifts" not in page
+    assert "Card gifts and the tip are on the website only" in page
+
+
+def test_privacy_names_who_handles_data_and_for_how_long(client: FlaskClient) -> None:
+    page = client.get("/privacy").get_data(as_text=True)
+    for company in ("Render", "Neon", "Cloudflare", "Brevo", "Stripe", "Sentry", "GitHub"):
+        assert f"<strong>{company}</strong>" in page
+    for words in ("90 days", "7 days", "the month you joined", "in <strong>Settings</strong>"):
+        assert words in page
+    assert "an empty account record stays, with no name or email" in page
+    assert 'href="/support#delete-account"' in page
+
+
 def test_footer_links_legal_pages(client: FlaskClient) -> None:
     resp = client.get("/rules")
     assert b'href="/terms"' in resp.data
@@ -46,6 +64,17 @@ def test_support_page_is_public(client: FlaskClient) -> None:
     assert 'href="mailto:support@yearnly.app"' in page
     for href in ("/rules", "/terms", "/privacy", "/reset"):
         assert f'href="{href}"' in page
+
+
+def test_support_explains_deleting_an_account(client: FlaskClient) -> None:
+    # Google Play's deletion link: the steps, a way to ask without the app, what's kept (#369).
+    page = client.get("/support").get_data(as_text=True)
+    assert '<h2 id="delete-account">Delete your Yearnly account</h2>' in page
+    assert 'href="#delete-account"' in page
+    assert 'href="mailto:support@yearnly.app?subject=Delete%20my%20account"' in page
+    kept = "An empty account record stays as well, with no name or email"
+    for words in ("<strong>Settings</strong>", "What's deleted:", "What's kept:", kept, "/privacy"):
+        assert words in page
 
 
 def test_footer_links_to_support(client: FlaskClient) -> None:

@@ -57,3 +57,27 @@
 - 2026-12-05: Owner rejected phase 1 as a reskin; rebuild decided on #320 (feed-first, bell, Discover search). #322: scrolling feed, post page, viewer, ADR 0021. Next: #334. Blocked: none.
 - 2026-12-05 (later): #334: Activity under a bell (to confirm, updates owed, gift news, your gifts) and Discover with search; gifts leave the profile. #322: Show less gets a 204 from the server, not a redirect (e2e request check). The owner asked to merge slices 1 and 2 to carry on from another device; the handoff is on #320. Next: #334's code review, design review, and phone check, then #324. Blocked: none.
 - 2026-12-05 (evening): #324: Orb profile, Settings as grouped rows, Leaders with segmented controls and a pinned rank, Report and gift answer as detail screens. Next: PR, review. Blocked: none.
+- 2026-12-06 (release): #340: DB pool checks connections (pre-ping, recycle) so the first request after Neon idles doesn't 500. Next: error-report trimming. Blocked: none.
+- 2026-12-06 (release): #342: error reports drop frame variables and breadcrumbs; link tokens cut from log lines too. Next: amount input limits. Blocked: none.
+- 2026-12-06 (release): #343: amount inputs capped at 9 digits before parsing; odd tip choices get the tip message, not a 500. Next: signed-in page caching. Blocked: none.
+- 2026-12-06 (release): #344: signed-in responses send Cache-Control: no-store unless they set their own. Next: reset email cap. Blocked: none.
+- 2026-12-06 (release): #345: reset emails capped at 3 per account an hour from any network; same reply past the cap. Next: gift-claim cap. Blocked: none.
+- 2026-12-06 (release): #346: 20 app-gift claims per giver per 24 hours (owner's pick); card gifts exempt. Next: word filter + reserved names. Blocked: none.
+- 2026-12-06 (release): #355: objectionable-word filter (posts held; updates, bios, names refused), staff-like usernames refused. List awaits owner review. Next: payouts off in apps.
+- 2026-12-06 (release): #358: Stripe payout setup hidden in the apps (owner's pick), ADR 0022 amended. Next: demo-clear and deletion fixes.
+- 2026-12-06 (release): #360: demo clear removes blocks on demo accounts; deletion drops the admin flag. Next: hardening batch (S15). Blocked: none.
+- 2026-12-06 (release): #362: input hardening (feed id bounds, report page follows blocks, Back stays on site, signup email cap 240, ASCII digits). Next: route guard tests. Blocked: none.
+- 2026-12-06 (release): #367: photos cached a day at most, so removed ones stop showing; cache-rule step added to #289. Next: legal copy, store packs. Blocked: none.
+- 2026-12-06 (release): #364: route guard tests from the URL map (logged out, non-admin, not the poster); six guard mutations all caught. Next: workflow hygiene. Blocked: none.
+- 2026-12-06 (release): #366: CI hygiene (environments, key scope, persist-credentials, Xcode 26.6 pin, .gitignore); zizmor clean. Next: launch-readiness report. Blocked: owner environment setup.
+- 2026-12-06 (release): #373: iOS build check on mobile PRs (unsigned archive; SDK, debug flag, privacy manifest). Next: age check. Blocked: none.
+- 2026-12-06 (release): #380: iOS age check before the site loads (Declared Age Range, gate at 18), ADR 0024. Next: launch-readiness report. Blocked: device test (owner).
+- 2026-12-06 (release): #369: /support explains deleting an account, with an email route; admin delete-account command. Next: Terms and Privacy copy. Blocked: none.
+- 2026-12-06 (release): #371: Terms drop the card-gift fee line; Privacy names processors, cookies, retention, deletion. Next: store packs. Blocked: legal sign-off (PB-39).
+- 2026-12-06 (release): #377: no Chat button on feed cards or profiles in the apps; the chat route 404s there. Next: #375 review fixes. Blocked: none.
+- 2026-12-06 (release): #372: App Store pack updated (privacy, age rating, review notes); new Google Play pack. Next: iOS age check. Blocked: owner console steps.
+- 2026-12-06 (release): #347: Android shell (app.yearnly.android), ADR 0023, CI build check on mobile/ PRs; draft PR open. Next: owner review, device test, signing story. Blocked: none.
+- 2026-12-06 (release): #384: Android age check (Play Age Signals) before the site loads, unit-tested on Google's fake; stacked on #352, after #381. Next: review, #385. Blocked: none.
+- 2026-12-06 (release): #385: Android release workflow (build via android.yml, sign-bundle.sh in app-store, artifact only), stacked on #386. Next: review. Blocked: owner's upload key.
+- 2026-12-06 (release): #382: launch-readiness report (merge order, findings, checks, store rules, owner list); release role in AGENTS.md. Next: Android age check. Blocked: none.
+- 2026-12-06 (release): #388: one PR (#389) merges all 23 release PRs in order, conflicts resolved, full suite green. Next: CI, then the owner merges with a merge commit. Blocked: none.

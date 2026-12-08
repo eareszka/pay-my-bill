@@ -35,7 +35,13 @@ def anonymize(user: User) -> list[str]:
     """Scrub an account. Returns photo keys to discard once the change commits."""
     photo_keys = [key for post in list(user.posts) for key in delete_post(post)]
     # Every throttle row that names the account, so its email doesn't outlive it (#169).
-    identifiers = (user.username, user.email, f"reset:{user.email}", f"verify:{user.id}")
+    identifiers = (
+        user.username,
+        user.email,
+        f"reset:{user.email}",
+        f"reset-sent:{user.id}",
+        f"verify:{user.id}",
+    )
     db.session.execute(delete(LoginAttempt).where(LoginAttempt.identifier.in_(identifiers)))
     db.session.execute(delete(Reaction).where(Reaction.user_id == user.id))
     db.session.execute(
@@ -49,4 +55,6 @@ def anonymize(user: User) -> list[str]:
     user.city = user.state = user.bio = None
     user.cashapp_handle = user.venmo_handle = user.paypal_handle = None
     user.show_less = None
+    # Admin notices would keep going to the placeholder address (#360).
+    user.is_admin = False
     return photo_keys

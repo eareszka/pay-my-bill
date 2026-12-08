@@ -11,6 +11,8 @@ from app.extensions import db
 from app.models import Post, PostKind, User
 from tests.conftest import MakeUser, login_as
 
+APP_UA = {"User-Agent": "Mozilla/5.0 (iPhone) YearnlyApp"}
+
 
 @pytest.fixture
 def stripe_on(app: Flask) -> None:
@@ -228,3 +230,38 @@ def test_refresh_link_never_creates_an_account(
 def test_refresh_is_404_without_stripe(client: FlaskClient, make_user: MakeUser) -> None:
     login_as(client, make_user("alice", stripe_account_id="acct_1"))
     assert client.get("/stripe/connect/refresh").status_code == 404
+
+
+@pytest.mark.usefixtures("stripe_on")
+def test_payout_setup_is_web_only(
+    client: FlaskClient, make_user: MakeUser, fake_client: MagicMock
+) -> None:
+    # Like card gifts, payout setup stays out of the apps (ADR 0022, #358).
+    login_as(client, make_user("alice", stripe_account_id="acct_123"))
+    fake_client.v1.accounts.retrieve.return_value = account(charges=False)
+    settings = client.get("/profile", headers=APP_UA).get_data(as_text=True)
+    assert "Card and Apple Pay gifts" not in settings
+    fake_client.v1.accounts.retrieve.assert_not_called()
+    assert client.post("/stripe/connect", headers=APP_UA).status_code == 404
+    assert client.get("/stripe/connect/refresh", headers=APP_UA).status_code == 404
+    assert client.get("/stripe/connect/done", headers=APP_UA).status_code == 404
+    assert client.post("/stripe/dashboard", headers=APP_UA).status_code == 404
+    fake_client.v2.core.accounts.create.assert_not_called()
+    fake_client.v2.core.account_links.create.assert_not_called()
+    fake_client.v1.accounts.login_links.create.assert_not_called()
+    # The web is unchanged.
+    assert "Card and Apple Pay gifts" in client.get("/profile").get_data(as_text=True)
+    assert client.post("/stripe/dashboard").status_code == 302
+
+
+@pytest.mark.usefixtures("stripe_on")
+def test_posting_with_no_way_to_be_paid_asks_for_a_handle_in_the_app(
+    client: FlaskClient, make_user: MakeUser
+) -> None:
+    login_as(client, make_user("alice"))
+    in_app = client.get("/posts/new", headers=APP_UA, follow_redirects=True)
+    page = in_app.get_data(as_text=True)
+    assert "Add a Cash App, Venmo, or PayPal handle so people can pay you." in page
+    assert "Connect Stripe" not in page
+    on_web = client.get("/posts/new", follow_redirects=True).get_data(as_text=True)
+    assert "Connect Stripe or add a Cash App, Venmo, or PayPal handle" in on_web

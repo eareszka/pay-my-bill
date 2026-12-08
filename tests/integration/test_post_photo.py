@@ -222,6 +222,7 @@ def test_media_serves_local_photos_only(app: Flask, client: FlaskClient, poster:
     resp = client.get(f"/media/{post.photo_key}")
     assert resp.status_code == 200
     assert resp.mimetype == "image/webp"
+    assert resp.cache_control.max_age == 86400  # a day, as R2 uploads say (#367)
     assert client.get("/media/posts/" + "0" * 32 + ".webp").status_code == 404
     assert client.get("/media/../instance/secret.webp").status_code == 404
     assert client.get("/media/posts/abc.png").status_code == 404

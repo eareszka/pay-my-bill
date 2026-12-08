@@ -17,6 +17,8 @@ jobs:
   testflight:
     runs-on: macos-26
     timeout-minutes: 45
+    # Its secrets live in this environment, which can ask the owner to approve each run (#366).
+    environment: app-store
     defaults:
       run:
         working-directory: mobile
@@ -26,18 +28,31 @@ jobs:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      # The newest stable Xcode 26 on the runner, never a beta, so an image update can't swap
+      # the SDK major or break the step. Uploads need the iOS 26 SDK; move to Xcode 27 before
+      # Apple requires the iOS 27 SDK (#366).
+      - name: Pick Xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_26.*.app | grep -E '/Xcode_26\.[0-9]+(\.[0-9]+)?\.app$' | sort -t. -k2,2n -k3,3n | tail -1)
+          [ -n "$xcode" ] || { echo "::error::No stable Xcode 26 on this runner"; exit 1; }
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: mobile/package-lock.json
 
+      # The key itself reaches only the steps that need it, never npm's install scripts (#366).
       - name: Check secrets
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          for name in ASC_KEY_ID ASC_ISSUER_ID APPLE_TEAM_ID; do
+          for name in ASC_KEY_ID ASC_ISSUER_ID APPLE_TEAM_ID ASC_KEY_P8; do
             [ -n "${!name}" ] || { echo "::error::Missing secret $name"; exit 1; }
           done
-          [ -n "${{ secrets.ASC_KEY_P8 }}" ] || { echo "::error::Missing secret ASC_KEY_P8"; exit 1; }
 
       - name: Install and sync Capacitor
         run: |
@@ -45,14 +60,17 @@ jobs:
           npx cap sync ios
 
       - name: Write the API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           mkdir -p "$RUNNER_TEMP/asc"
-          printf '%s' "${{ secrets.ASC_KEY_P8 }}" > "$RUNNER_TEMP/asc/AuthKey.p8"
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey.p8"
           echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey.p8" >> "$GITHUB_ENV"
 
       - name: Archive
-        # Built unsigned: signing here would ask for a development profile, which needs a
-        # registered device. The export step signs it for the App Store instead.
+        # Signed ad hoc, not with a certificate: that would ask for a development profile, which
+        # needs a registered device. The export signs it for the App Store with the entitlements
+        # signed into the archive, and an unsigned archive has none (#380). ios.yml archives the same way.
         run: |
           xcodebuild -version
           xcodebuild archive \
@@ -62,12 +80,16 @@ jobs:
             -destination "generic/platform=iOS" \
             -archivePath "$RUNNER_TEMP/Yearnly.xcarchive" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY=- \
+            PROVISIONING_PROFILE_SPECIFIER= \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}"
 
-      - name: Upload to TestFlight
+      # Exported once here and checked, so a build missing the age check's entitlement, or one
+      # that's debuggable, never reaches TestFlight (#380). The upload then exports it again.
+      - name: Export and check the signed app
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
@@ -75,7 +97,7 @@ jobs:
           <plist version="1.0">
           <dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>export</string>
             <key>teamID</key><string>${APPLE_TEAM_ID}</string>
             <key>signingStyle</key><string>automatic</string>
             <key>manageAppVersionAndBuildNumber</key><false/>
@@ -86,6 +108,25 @@ jobs:
             -archivePath "$RUNNER_TEMP/Yearnly.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          mkdir "$RUNNER_TEMP/ipa"
+          unzip -q "$RUNNER_TEMP"/export/*.ipa -d "$RUNNER_TEMP/ipa"
+          codesign -d --entitlements - --xml "$RUNNER_TEMP/ipa/Payload/App.app" > "$RUNNER_TEMP/exported.plist" 2>/dev/null || true
+          read_ent() { /usr/libexec/PlistBuddy -c "Print :$1" "$RUNNER_TEMP/exported.plist" 2>/dev/null || true; }
+          [ "$(read_ent com.apple.developer.declared-age-range)" = "true" ] || { echo "::error::The exported app lacks the Declared Age Range entitlement"; exit 1; }
+          [ "$(read_ent get-task-allow)" != "true" ] || { echo "::error::The exported app is debuggable"; exit 1; }
+          echo "The exported app has the age-range entitlement and isn't debuggable."
+
+      - name: Upload to TestFlight
+        run: |
+          plutil -replace destination -string upload "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Yearnly.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/upload" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \

@@ -3,11 +3,25 @@
 import logging
 import os
 from datetime import datetime, timedelta
+from types import TracebackType
 from typing import Any
 
 from dotenv import load_dotenv
 from flask import Flask, request
 from werkzeug.middleware.proxy_fix import ProxyFix
+
+from app.urls import without_tokens
+
+
+class Yearnly(Flask):
+    def log_exception(
+        self,
+        exc_info: tuple[type, BaseException, TracebackType] | tuple[None, None, None],
+    ) -> None:
+        # Flask logs the raw path, and a one-tap link's path holds its token (#342).
+        self.logger.error(
+            f"Exception on {without_tokens(request.path)} [{request.method}]", exc_info=exc_info
+        )
 
 
 def database_url(raw: str) -> str:
@@ -51,7 +65,7 @@ def format_date(value: datetime) -> str:
 
 def create_app(config: dict[str, Any] | None = None) -> Flask:
     load_dotenv()
-    app = Flask(__name__)
+    app = Yearnly(__name__)
     app_url = os.environ.get("APP_URL", "http://localhost:5000")
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY", DEV_SECRET_KEY),
@@ -98,8 +112,13 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         app.config.update(config)
     if not is_development(app):
         check_production(app.config)
+        engine = app.config.setdefault("SQLALCHEMY_ENGINE_OPTIONS", {})
         # Database errors in logs and error reports show no row values, like emails (#259).
-        app.config.setdefault("SQLALCHEMY_ENGINE_OPTIONS", {})["hide_parameters"] = True
+        engine["hide_parameters"] = True
+        # Neon closes connections when it suspends after a few idle minutes, so check each
+        # pooled one before use and retire it sooner, instead of failing a request (#340).
+        engine["pool_pre_ping"] = True
+        engine["pool_recycle"] = 280
         from app import monitoring
 
         monitoring.init(app.config["SENTRY_DSN"], environment=app.config["APP_URL"])
@@ -184,9 +203,9 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         in_app_shell=stripe_pay.in_app_shell,
         PENDING_GIFT_DAYS=models.PENDING_GIFT_DAYS,
         ReactionKind=models.ReactionKind,
-        LEGAL_UPDATED="November 12, 2026",
+        LEGAL_UPDATED="December 6, 2026",
         CONTACT_EMAIL=app.config["CONTACT_EMAIL"],
-        stripe_enabled=stripe_pay.enabled,
+        card_gifts_on=stripe_pay.card_gifts_on,
         back_link=back_link,
     )
     return app

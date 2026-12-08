@@ -1,3 +1,5 @@
+import logging
+
 import pytest
 from flask.testing import FlaskClient
 from sqlalchemy import select
@@ -185,3 +187,19 @@ def test_limit_text_uses_constant(client: FlaskClient, poster: User) -> None:
     for n in range(MAX_OPEN_POSTS):
         client.post("/posts/new", data=with_photo({**FORM, "title": f"Post number {n}"}))
     assert f"You already have {MAX_OPEN_POSTS} open posts".encode() in client.get("/posts/new").data
+
+
+def test_objectionable_post_goes_to_review(
+    client: FlaskClient, poster: User, make_user: MakeUser, caplog: pytest.LogCaptureFixture
+) -> None:
+    # App Store guideline 1.2's filter (#355): held for review like a fundraising post.
+    make_user("admin", is_admin=True)
+    with caplog.at_level(logging.INFO):
+        resp = client.post(
+            "/posts/new",
+            data=with_photo({**FORM, "body": "Need a new battery to get to work. kys"}),
+            follow_redirects=True,
+        )
+    assert b"after a quick review" in resp.data
+    assert posts()[0].status is PostStatus.PENDING_REVIEW
+    assert "matched the objectionable word list" in caplog.text

@@ -47,6 +47,21 @@ def test_production_starts_with_real_settings(monkeypatch: pytest.MonkeyPatch) -
     assert create_app().config["SECRET_KEY"] == REAL_KEY
 
 
+def test_production_checks_pooled_connections(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A suspended database closes idle connections, so none is handed out unchecked (#340).
+    deployed(monkeypatch, "production", SECRET_KEY=REAL_KEY, APP_URL="https://pay.example")
+    assert create_app().config["SQLALCHEMY_ENGINE_OPTIONS"] == {
+        "hide_parameters": True,
+        "pool_pre_ping": True,
+        "pool_recycle": 280,
+    }
+
+
+def test_development_pool_is_unchanged(monkeypatch: pytest.MonkeyPatch) -> None:
+    deployed(monkeypatch, "development")
+    assert "pool_pre_ping" not in create_app().config.get("SQLALCHEMY_ENGINE_OPTIONS", {})
+
+
 @pytest.mark.parametrize("flask_env", ["development", " Development "])
 def test_development_keeps_the_fallback(monkeypatch: pytest.MonkeyPatch, flask_env: str) -> None:
     deployed(monkeypatch, flask_env)

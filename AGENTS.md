@@ -16,13 +16,14 @@ The owner runs one Claude Code session per role and tells each session its role 
 | **ui** | `agent:ui` issues: Impeccable design, the look and motion in templates, CSS, and JS, and finish reviews | Models, migrations, or business rules |
 | **todo** | Turns each of the owner's testing notes into a GitHub issue: a short title, what happened, and where (page, device). Adds a lane label only when the owner names one | Code or branches |
 | **coordinator** | Triage of unlabeled issues (lane, type, priority), sprint planning with the owner, keeping this file and the sprint file short, `/code-review` on PRs | Feature code |
+| **release** | `agent:release` issues: security review and fixes, release CI, the app shells in `mobile/`, the store packs, and the launch evidence (`docs/release/launch-readiness.md`) | Merging (the owner merges release PRs), deploying, store submissions, or live settings; Impeccable design work |
 
 - **Full-stack stories:** main owns the branch, builds the working version with tests, and comments `ready for ui` on the PR. ui adds design commits on the same branch and comments `ui done`. main merges once CI is green and the owner approves. Only the agent named in the latest handoff comment pushes to the branch.
 - **Before starting:** pull `main`, then check open PRs and your label. Don't touch another agent's branch unless it was handed to you. Comment on its PR instead.
 - **Own worktree:** check out branches only in your own worktree (`git worktree add ../pmb-<role> <branch>`). The shared repo directory stays on `main`.
 - **Messages:** session names change on every restart, so start each message with the role it's from and the role it's for (`ui → main:`).
 - **Owner decisions go on the issue as a comment.** The latest comment wins.
-- **Status lives in GitHub and the sprint file, not here.** This file holds rules and lasting facts only. Untriaged issues: `gh issue list --search "-label:agent:main -label:agent:ui"`.
+- **Status lives in GitHub and the sprint file, not here.** This file holds rules and lasting facts only. Untriaged issues: `gh issue list --search "-label:agent:main -label:agent:ui -label:agent:release"`.
 
 ## Reading by role
 - **Everyone:** this file, `docs/process.md`, and the current sprint, `docs/sprints/sprint-08.md` (acceptance criteria are in the `docs/backlog/` file it links).
@@ -31,9 +32,10 @@ The owner runs one Claude Code session per role and tells each session its role 
    - 0002: link-out payments (Cash App, Venmo, PayPal). 0014 and 0016: card gifts through Stripe Connect with a 1% fee (0014 is Proposed until Stripe approves the platform)
    - 0004: **only recipient-confirmed donations count** toward XP, badges, streaks, leaderboards, and post progress
    - 0006: money is integer cents · 0010: XP per person helped (amount-blind) · 0013: the top of the board rewards follow-through
-   - 0015: post photos in R2 · 0020: up to 5 photos per post, the first required · 0017: the product name is Yearnly · 0018: Show less moves a category later in your stack · 0019: no platform fee; an optional tip on the web only (amends 0016) · 0021: the feed is a scrolling list, cut by a cursor (amends 0013 and 0018) · 0022: inside the app, no card gifts and a 90-day login
+   - 0015: post photos in R2 · 0020: up to 5 photos per post, the first required · 0017: the product name is Yearnly · 0018: Show less moves a category later in your stack · 0019: no platform fee; an optional tip on the web only (amends 0016) · 0021: the feed is a scrolling list, cut by a cursor (amends 0013 and 0018) · 0022: inside the app, no card gifts and a 90-day login · 0023: native shells for iOS and Android around the live site (Proposed; supersedes 0001's "not native") · 0024: a native age check in both apps where a law makes the store share ages (Proposed)
 - **ui:** `PRODUCT.md`, `DESIGN.md`, and the `.impeccable/surfaces/` brief for the screen you're working on.
 - **coordinator:** `docs/backlog/product-backlog.md`, `docs/roadmap.md`, and `docs/sprints/velocity.md`.
+- **release:** `docs/release/launch-readiness.md`, `docs/threat-model.md`, `docs/app-store/README.md`, and `mobile/README.md`.
 
 ## Stack and commands
 - Python 3.12, Flask app factory in `app/__init__.py`, blueprints in `app/routes/`
@@ -83,5 +85,6 @@ flask --app app run
 - **`main` is protected:** changes only land through a PR, the `checks` CI job must pass with the branch up to date, and force-pushes and deletion are blocked, admins included. Merged branches delete themselves. The repo is public, so never commit secrets (gitleaks runs in pre-commit).
 - **Projects board:** https://github.com/users/eareszka/projects/4, with columns Backlog → Ready → In Progress → In Review → Done.
 - **Staging is live** on Render at https://yearnly.app (ADR 0005 and 0017, `render.yaml`; the onrender.com address still works) and auto-deploys from `main`. DNS lives in Cloudflare: an A record for `@` and a `www` CNAME to Render, grey-clouded, plus Email Routing (`support@` forwards to the owner) and Brevo's DKIM, DMARC, and `em.` tracking records. Mail goes out as `Yearnly <no-reply@yearnly.app>` through Brevo's HTTPS API, because Render's free tier blocks SMTP. The database is Neon's free Postgres, with `DATABASE_URL` set in the Render dashboard (#33).
-- **Admin:** `flask --app app admin grant <email>` / `admin revoke <email>`; the queue is at `/admin`. Results-update reminders: `flask --app app posts remind`.
-- **iOS shell (#193):** `mobile/` is a Capacitor 8 project (`app.yearnly.ios`) that loads https://yearnly.app. Ship with Actions → **iOS TestFlight** (secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`). After changing `capacitor.config.json`, run `npx cap sync ios` in `mobile/` and commit `ios/`.
+- **Actions secrets** live in GitHub environments: `production` for the daily jobs and demo data, `app-store` for TestFlight (#366).
+- **Admin:** `flask --app app admin grant <email>` / `admin revoke <email>`; the queue is at `/admin`. A deletion asked for by email: `admin delete-account <email>` (#369). Results-update reminders: `flask --app app posts remind`.
+- **App shells (#193, #347):** `mobile/` is a Capacitor 8 project (`app.yearnly.ios`, `app.yearnly.android`) that loads https://yearnly.app. Ship iOS with Actions → **iOS TestFlight** (secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID` in the `app-store` environment; Xcode 26.6); the **Android** workflow builds every PR that touches `mobile/`. After changing `capacitor.config.json`, run `npx cap sync` in `mobile/` and commit `ios/` and `android/`.

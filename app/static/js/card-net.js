@@ -9,7 +9,7 @@ function cents(value) {
 
 function update() {
   // The same pattern as the server's parse_dollars, so it never estimates a refused amount.
-  const match = /^\$?\s*(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d{1,2}))?$/.exec(input.value.trim());
+  const match = /^\$?\s*(\d{1,3}(?:,\d{3}){0,2}|\d{1,9})(?:\.(\d{1,2}))?$/.exec(input.value.trim());
   const paid = match
     ? Number(match[1].replaceAll(",", "")) * 100 + Number((match[2] || "0").padEnd(2, "0"))
     : NaN;
