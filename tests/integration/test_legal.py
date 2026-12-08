@@ -26,8 +26,11 @@ def test_terms_promise_no_fee_on_any_gift(client: FlaskClient) -> None:
 
 def test_privacy_names_who_handles_data_and_for_how_long(client: FlaskClient) -> None:
     page = client.get("/privacy").get_data(as_text=True)
-    for company in ("Render", "Neon", "Cloudflare", "Brevo", "Stripe", "Sentry", "GitHub"):
+    for company in ("Render", "Neon", "Cloudflare", "Brevo", "Stripe", "GitHub"):
         assert f"<strong>{company}</strong>" in page
+    # Error reports are off (no SENTRY_DSN), so the policy names no error tracker (#392).
+    assert "Sentry" not in page
+    assert "error tracker" not in page
     for words in ("90 days", "7 days", "the month you joined", "in <strong>Settings</strong>"):
         assert words in page
     assert "an empty account record stays, with no name or email" in page

@@ -1,23 +1,22 @@
 # Launch readiness
 
-**As of:** 2026-12-06 · **By:** the release role (security review and release engineering) · **Issue:** #382
+**As of:** 2026-12-08 · **By:** the release role (security review and release engineering) · **Issues:** #382, updated in #392
 
 The owner's goals: launch yearnly.app, submit the iOS app to the App Store, and publish an Android app on Google Play once the evidence supports it. This page says where each stands, what was checked and how, and what's left. Merging to `main` deploys to Render, so merging is deploying, and the owner merges the release PRs.
 
 The repo is public, so findings that are still open or accepted get only an ID and a status here. The owner has the details in the release plan.
 
 ## Where things stand
-- **Website:** ready once the release PRs below are merged and the owner's read-only checks are done. Nothing P0 is open. One live error (W1) has a fix waiting in #341.
+- **Website:** live with every release fix (#389, deployed 2026-12-08), and nothing P0 is open. The error on the first request after the site idles (W1) is gone. Before announcing the site, the owner's steps 3 to 7 below remain: GitHub settings, email and DNS, hosting, clearing the demo data, and the legal sign-off.
 - **iOS:** not ready to submit. It needs:
-  - the release PRs merged;
   - a TestFlight build with the age check, tested on a phone;
   - the legal review, the reviewer account, and the App Store Connect settings (`docs/app-store/README.md`).
 
   The biggest risk is Guideline 4.2, since the app shows the website. Push notifications (#261) are the fallback.
-- **Android:** the shell (#352), the age check (#386), and the signed release bundle (#387) are ready, and their CI checks pass. Still to come: the owner's account checks, the upload key, and a closed test of 14 days with 12 testers (`docs/play-store/README.md`, added by #376).
+- **Android:** the shell (#352), the age check (#386), and the signed release bundle (#387) are merged, and their CI checks pass. Still to come: the owner's account checks, the upload key, and a closed test of 14 days with 12 testers (`docs/play-store/README.md`, added by #376).
 
-## Merge order
-All 23 release PRs land together in **#389**. It merges each PR's head in the order below, with the conflicts between them already resolved, and CI runs on the whole set. Merge #389 with **Create a merge commit**, not squash: GitHub then marks each included PR as merged, and Render deploys once.
+## How the release PRs landed
+All 23 release PRs landed together in **#389**, merged with a merge commit on 2026-12-08 and deployed once. GitHub marked each included PR merged and closed its issue. #389 merged each PR's head in the order below, with the conflicts between them resolved, and CI ran on the whole set.
 
 The order inside #389, and why:
 1. **#341** first: it fixes the live error on the first request after the site idles.
@@ -31,28 +30,30 @@ The order inside #389, and why:
 9. **#383**, this report.
 
 ## Findings
+Everything marked Live shipped in #389 on 2026-12-08.
+
 | ID | What | Severity | Status | Where |
 |---|---|---|---|---|
-| W1 | Database connections after the site idles | High | Fix ready | #341 |
-| S8 | What error reports and logs may contain | Medium | Fix ready | #348 |
-| S13 | Bounds on amount inputs | Medium | Fix ready | #349 |
-| S14 | Signed-in pages kept by the browser | Low to medium | Fix ready | #350 |
-| S2 | Password-reset email volume | Medium | Fix ready | #353 |
-| S3 | Gift-claim volume, capped at 20 a day | Medium | Fix ready | #354 |
-| R4 | A filter for objectionable material (Guideline 1.2) and reserved usernames | Release | Fix ready | #357 |
-| S15 | Input hardening on feed links, reports, Back, and sign-up email | Low | Fix ready | #363 |
-| W2, S6 | Clearing demo data; deleted admins | Medium | Fix ready | #361 |
-| S4 | Photo cache lifetime | Medium | Fix ready; the photo domain's cache rule is the owner's (#289) | #370 |
-| S5, S9, S12 | CI secrets, environments, ignore rules | Medium | Ready; the environments are the owner's | #368 |
-| S1 | A configuration check | Medium | Needs the owner's read-only query | none yet |
+| W1 | Database connections after the site idles | High | Live; passed its recheck after the deploy | #341 |
+| S8 | What error reports and logs may contain | Medium | Live | #348 |
+| S13 | Bounds on amount inputs | Medium | Live | #349 |
+| S14 | Signed-in pages kept by the browser | Low to medium | Live | #350 |
+| S2 | Password-reset email volume | Medium | Live | #353 |
+| S3 | Gift-claim volume, capped at 20 a day | Medium | Live | #354 |
+| R4 | A filter for objectionable material (Guideline 1.2) and reserved usernames | Release | Live | #357 |
+| S15 | Input hardening on feed links, reports, Back, and sign-up email | Low | Live; whether the person who blocked can still report the post is the owner's call (#390) | #363 |
+| W2, S6 | Clearing demo data; deleted admins | Medium | Live; clearing the demo data is the owner's | #361 |
+| S4 | Photo cache lifetime | Medium | Live; the photo domain's cache rule is the owner's (#289) | #370 |
+| S5, S9, S12 | CI secrets, environments, ignore rules | Medium | Live; the environments are the owner's | #368 |
+| S1 | A configuration check | Medium | No fix needed: the owner's check on 2026-12-08 showed the site sees each visitor's own address | none |
 | S10, S11 | Email settings | Low | The owner's (Brevo and DNS) | none |
 | R1 | Repository security settings | Release | The owner's (GitHub settings) | none |
-| W5a | Deleting an account without logging in | Medium | Ready | #375 |
-| W5b | Terms and Privacy match the app | Medium | Ready; the legal review is the owner's | #379 |
-| R5 | Store privacy answers match what the app collects | Release | Ready | #376 |
-| R8 | Chat buttons in the apps | Release | Fix ready | #378 |
+| W5a | Deleting an account without logging in | Medium | Live | #375 |
+| W5b | Terms and Privacy match the app | Medium | Live; the legal review is the owner's | #379, #392 |
+| R5 | Store privacy answers match what the app collects | Release | Ready; no diagnostics, since error reports are off | #376, #392 |
+| R8 | Chat buttons in the apps | Release | Live | #378 |
 | R7 | Capacitor's privacy manifest reaches the iOS app | Release | Verified in CI | #374 |
-| G1 | Route guards: every route's login, owner, and admin check is tested | Test | Ready | #365 |
+| G1 | Route guards: every route's login, owner, and admin check is tested | Test | Live | #365 |
 | R3 | Guideline 4.2 (minimum functionality) | High risk | Accepted; push (#261) is the fallback | none |
 | R6 | Guidelines 3.2.1(vii) and 5.1.1(ix) | Risk | Explained in the review notes; an LLC developer account is the fallback | #376 |
 | W3 | Photos on the R2 development URL | Medium | #289 (main lane) | none |
@@ -77,22 +78,22 @@ Everything below ran locally (Windows 11, Python 3.12.10, Node 24) or in GitHub 
 | npm advisories | `npm audit --omit=dev` in `mobile/` | 0 in what ships. The dev-only Capacitor CLI has advisories, which don't reach the apps |
 | iOS build | `.github/workflows/ios.yml` (#374) | Unsigned Release archive on Xcode 26.6 with the iOS 26.5 SDK. Checks the bundle ID, the debug flag, export compliance, and Capacitor's privacy manifest |
 | Android build | `.github/workflows/android.yml` (#352) | Lint, debug APK, unsigned AAB. Target API 36, and no native libraries. #386 adds the age check's unit tests and checks the launcher and that `MainActivity` isn't exported. #387 signs the bundle with a throwaway key |
-| Every release PR | GitHub Actions | All green when this page was written, except #381 and this PR (#383), whose checks were still running |
+| Every release PR | GitHub Actions | All green. #389, which combined them, passed `checks`, Android, and iOS before and after its review fixes, and 52 browser tests passed on it locally. After the merge, the full suite is 1335 tests at 99.94% coverage (#392) |
 
 **Live checks of yearnly.app** (GET, HEAD, and DNS only, logged out, 2026-12-06):
 - HTTPS with HSTS. The certificate (Google Trust Services) is valid until February 12, 2027.
 - `http://` and `www.` redirect to `https://yearnly.app`.
 - Cookies are `Secure`, `HttpOnly`, and `SameSite=Lax`. The content security policy allows scripts from the site only.
 - SPF, both Brevo DKIM keys, and a DMARC record are published (S11 is about the DMARC policy).
-- The first request after the site had idled returned an error, and the next nine didn't (W1, fixed by #341). This gets checked again after #341 deploys.
+- The first request after the site had idled returned an error, and the next nine didn't (W1, fixed by #341).
+
+**After #389 deployed** (same rules, 2026-12-08):
+- Render's deploy of the merge commit succeeded at 05:41 UTC. `/`, `/privacy`, `/support`, and `/health` returned 200, with HSTS, the content security policy, `X-Frame-Options: DENY`, `nosniff`, and `Referrer-Policy: same-origin`.
+- W1: after 8 minutes with no requests from us, the first `GET /` returned 200 in 1.2 seconds, and the next in 0.4 seconds. One passing check can't rule out errors for other visitors, and the first error's trace was never read (error reports are off), so its cause is inferred from the timing. Render's logs would show any repeat.
 
 ## Not verified yet
 | Item | Evidence still needed | Who |
 |---|---|---|
-| W1's cause | The error's trace in Sentry or Render's logs; then one request after idling, once #341 is live | Owner, then release |
-| S1 | The read-only database query in the release plan | Owner |
-| The no-fee promise | `PLATFORM_FEE_RATE` unset or 0 in Render | Owner |
-| Error reports in the privacy answers | Whether `SENTRY_DSN` is set in Render | Owner |
 | The iOS age check | TestFlight on a phone, with Apple Accounts the law does and doesn't cover | Owner |
 | The Declared Age Range capability | Whether automatic signing adds it; if not, the developer portal | Owner |
 | The Android shell on devices | The device list in #352, through Play's internal testing | Owner |
@@ -139,12 +140,12 @@ Sources: developer.apple.com/app-store/review/guidelines, /news/upcoming-require
 Sources: developer.android.com/google/play/requirements/target-sdk and Play Console Help answers 14151465, 13327111, 10144311, 9876937, 9858738, 13849271, 9888379, 14115180, 9867159, and 10787469.
 
 ## Owner checklist
-1. **Read-only checks:** W1's trace, `PLATFORM_FEE_RATE`, whether `SENTRY_DSN` is set, and the S1 query.
-2. **Merge #389** with **Create a merge commit**, not squash. That one deploy carries every release PR.
-3. **GitHub, right after #368:** give the `production` and `app-store` environments their rules (main only, with `app-store` needing your approval), move the secrets into them, and change the repository security settings listed in the release plan.
+1. **Read-only checks:** done on 2026-12-08. `PLATFORM_FEE_RATE` and `SENTRY_DSN` are both unset, and the S1 check needed no fix.
+2. **Merge #389:** done on 2026-12-08.
+3. **GitHub, now that #368 is live:** give the `production` and `app-store` environments their rules (main only, with `app-store` needing your approval), move the secrets into them, and change the repository security settings listed in the release plan.
 4. **Email and DNS:** the Brevo and DNS changes in the release plan.
 5. **Hosting:** Render's Starter plan; one Neon test restore; the photo domain and its cache rule (#289).
-6. **Data:** clear the demo data after #361 deploys (Actions → Demo data → clear), and never reseed. Create the reviewer account on production; its password goes only into App Store Connect and Play Console.
+6. **Data:** now that #361 is live, clear the demo data (Actions → Demo data → clear), and never reseed. Create the reviewer account on production; its password goes only into App Store Connect and Play Console.
 7. **Legal:** sign off the Terms and Privacy Policy (PB-39), or decide to launch with the draft line. Sign off ADR 0024's reading (#381) too, including its trade-off: the apps open when the store can't say whether the law applies.
 8. **Apple:** run iOS TestFlight and test the age check on a phone. In App Store Connect, set App Privacy, the age rating, US-only availability, and non-trader DSA status, add the review notes, then submit.
 9. **Google:** check the account type; make and back up the upload key and add it to the `app-store` secrets (`mobile/README.md`, #387); create the app; run **Android release** and upload its bundle; save the upload certificate's SHA-256 as the `app-store` variable `ANDROID_UPLOAD_CERT_SHA256`, so later runs refuse any other key; run the closed test; fill in every declaration; then apply for production.
