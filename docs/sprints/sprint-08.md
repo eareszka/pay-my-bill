@@ -82,3 +82,4 @@
 - 2026-12-06 (release): #382: launch-readiness report (merge order, findings, checks, store rules, owner list); release role in AGENTS.md. Next: Android age check. Blocked: none.
 - 2026-12-06 (release): #388: one PR (#389) merges all 23 release PRs in order, conflicts resolved, full suite green. Next: CI, then the owner merges with a merge commit. Blocked: none.
 - 2026-12-08 (release): #392: #389 merged and deployed; Privacy Policy drops Sentry (no DSN set); owner checks recorded (no fee; S1 needs no fix). Next: owner GitHub and email steps. Blocked: none.
+- 2026-12-08 (release): #394: tar 8 override in mobile/ clears 18 Dependabot alerts (dev-only CLI); templates unpack byte for byte the same. Next: Daily jobs check at 15:00 UTC. Blocked: none.

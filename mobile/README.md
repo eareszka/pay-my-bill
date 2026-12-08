@@ -46,3 +46,5 @@ npm ci
 npm run sync
 ```
 `npm run sync` runs `cap sync` for both platforms. Commit what changes under `ios/` and `android/`. For a new public version, bump `MARKETING_VERSION` in the Xcode project and `versionName` in `android/app/build.gradle`.
+
+`package.json` overrides `tar` to 8.1.5 (#394). The Capacitor CLI still asks for `tar` 7, whose security fixes are only in 8, and uses it only to unpack its own templates, which come out byte for byte the same. Drop the override once `@capacitor/cli` asks for `tar` 8 or later.
