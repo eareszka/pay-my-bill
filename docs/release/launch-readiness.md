@@ -94,6 +94,7 @@ Everything below ran locally (Windows 11, Python 3.12.10, Node 24) or in GitHub 
 ## Not verified yet
 | Item | Evidence still needed | Who |
 |---|---|---|
+| W1's cause | The first error's trace in Render's logs (2026-12-06), if Render still has them. Optional, since the recheck after #341 passed | Owner |
 | The iOS age check | TestFlight on a phone, with Apple Accounts the law does and doesn't cover | Owner |
 | The Declared Age Range capability | Whether automatic signing adds it; if not, the developer portal | Owner |
 | The Android shell on devices | The device list in #352, through Play's internal testing | Owner |
@@ -140,7 +141,7 @@ Sources: developer.apple.com/app-store/review/guidelines, /news/upcoming-require
 Sources: developer.android.com/google/play/requirements/target-sdk and Play Console Help answers 14151465, 13327111, 10144311, 9876937, 9858738, 13849271, 9888379, 14115180, 9867159, and 10787469.
 
 ## Owner checklist
-1. **Read-only checks:** done on 2026-12-08. `PLATFORM_FEE_RATE` and `SENTRY_DSN` are both unset, and the S1 check needed no fix.
+1. **Read-only checks:** done on 2026-12-08, except W1's trace. `PLATFORM_FEE_RATE` and `SENTRY_DSN` are both unset, and the S1 check needed no fix. W1's trace is optional now (Not verified yet).
 2. **Merge #389:** done on 2026-12-08.
 3. **GitHub, now that #368 is live:** give the `production` and `app-store` environments their rules (main only, with `app-store` needing your approval), move the secrets into them, and change the repository security settings listed in the release plan.
 4. **Email and DNS:** the Brevo and DNS changes in the release plan.
