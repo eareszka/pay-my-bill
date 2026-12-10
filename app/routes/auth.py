@@ -18,7 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.wrappers import Response
 
-from app import show_less, stripe_pay
+from app import push, show_less, stripe_pay
 from app.auth import (
     LOGIN_WINDOW,
     SIGNUP_WINDOW,
@@ -280,6 +280,7 @@ def reset_password(token: str) -> str | Response:
         # Logs out everyone, including whoever signed up with this email before
         # its owner claimed it (#130).
         user.end_sessions()
+        push.forget_everywhere(user)
         # The link came through their inbox, which proves the email. Whoever
         # set the account up before that may not be them, so their payment
         # handles and region go (#133).
@@ -316,6 +317,10 @@ def reset_password(token: str) -> str | Response:
 
 @bp.post("/logout")
 def logout() -> Response:
+    # The app sends its push token, so a shared phone stops getting this account's pushes.
+    token = request.form.get("push_token", "")
+    if current_user.is_authenticated and push.valid_token(token):
+        push.forget(current_user, token)
     logout_user()
     # Nothing from this visit (a saved way back, the CSRF token) carries over to
     # whoever uses the browser next (#171).

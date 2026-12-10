@@ -55,6 +55,19 @@
       </div>
     </section>
   {% endif %}
+  {% if in_app_shell() %}
+    <section class="settings-group" id="push" aria-labelledby="push-title">
+      <h2 class="settings-heading" id="push-title">Notifications</h2>
+      <div class="group">
+        <p class="hint">{{ "We'll ping you when someone sends you a gift, when gifts wait for you to confirm, and when a results update is due." if current_user.push_on else "Push notifications are off. You'll still get emails." }}</p>
+        <form method="post" action="{{ url_for('push.settings') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="push_on" value="{{ '0' if current_user.push_on else '1' }}">
+          <button type="submit" class="btn btn-secondary">{{ "Turn off push notifications" if current_user.push_on else "Turn on push notifications" }}</button>
+        </form>
+      </div>
+    </section>
+  {% endif %}
   <section class="settings-group" id="less" aria-labelledby="less-title">
     <h2 class="settings-heading" id="less-title">Showing you less</h2>
     {% if less %}
@@ -108,6 +121,7 @@
       <li>
         <form method="post" action="{{ url_for('auth.logout') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if in_app_shell() %}<input type="hidden" name="push_token" value="" data-push-token>{% endif %}
           <button type="submit" class="settings-row"><svg class="icon" aria-hidden="true"><use href="#i-login"/></svg><span class="settings-row-label">Log out</span></button>
         </form>
       </li>

@@ -101,6 +101,12 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         R2_BUCKET=os.environ.get("R2_BUCKET", ""),
         R2_PUBLIC_URL=os.environ.get("R2_PUBLIC_URL", ""),
         PHOTO_DIR=os.environ.get("PHOTO_DIR", ""),
+        # Push notifications to the iOS app, off until the APNs key is set (ADR 0025, #261).
+        APNS_KEY_ID=os.environ.get("APNS_KEY_ID", ""),
+        APNS_TEAM_ID=os.environ.get("APNS_TEAM_ID", ""),
+        APNS_KEY_P8=os.environ.get("APNS_KEY_P8", ""),
+        APNS_TOPIC=os.environ.get("APNS_TOPIC") or "app.yearnly.ios",
+        APNS_SANDBOX=os.environ.get("APNS_SANDBOX", "0") == "1",
         # Unhandled errors go to Sentry when set (#259).
         SENTRY_DSN=os.environ.get("SENTRY_DSN", ""),
         # Forms are small; the photo upload raises its own limit (#155).
@@ -168,6 +174,7 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
     from app.routes.main import bp as main_bp
     from app.routes.posts import bp as posts_bp
     from app.routes.profile import bp as profile_bp
+    from app.routes.push import bp as push_bp
     from app.routes.reports import bp as reports_bp
     from app.routes.stripe_connect import bp as stripe_bp
 
@@ -184,6 +191,7 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
     app.register_blueprint(admin_bp)
     app.register_blueprint(stripe_bp)
     app.register_blueprint(card_bp)
+    app.register_blueprint(push_bp)
 
     from app import stripe_pay
     from app.money import format_cents
@@ -204,7 +212,7 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         PENDING_GIFT_DAYS=models.PENDING_GIFT_DAYS,
         ReactionKind=models.ReactionKind,
         TERMS_UPDATED="December 6, 2026",
-        PRIVACY_UPDATED="December 8, 2026",
+        PRIVACY_UPDATED="December 10, 2026",
         CONTACT_EMAIL=app.config["CONTACT_EMAIL"],
         card_gifts_on=stripe_pay.card_gifts_on,
         back_link=back_link,

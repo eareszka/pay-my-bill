@@ -104,3 +104,5 @@ jobs:
           codesign -d --entitlements - --xml "$app" > "$RUNNER_TEMP/entitlements.plist" 2>/dev/null || true
           entitlement="$(/usr/libexec/PlistBuddy -c "Print :com.apple.developer.declared-age-range" "$RUNNER_TEMP/entitlements.plist" 2>/dev/null || true)"
           [ "$entitlement" = "true" ] || { echo "::error::The signed app lacks the Declared Age Range entitlement"; exit 1; }
+          aps="$(/usr/libexec/PlistBuddy -c "Print :aps-environment" "$RUNNER_TEMP/entitlements.plist" 2>/dev/null || true)"
+          [ -n "$aps" ] || { echo "::error::The signed app lacks the push notifications entitlement (#261)"; exit 1; }

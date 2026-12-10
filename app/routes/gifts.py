@@ -18,8 +18,9 @@ from sqlalchemy import Select, func, select, update
 from sqlalchemy.orm import contains_eager, joinedload
 from werkzeug.wrappers import Response
 
+from app import push
 from app.auth import login_required, verified_required
-from app.blocks import viewer_apart
+from app.blocks import apart, viewer_apart
 from app.extensions import db
 from app.forms import GiftForm
 from app.mail import send_email, send_later
@@ -122,6 +123,14 @@ def send_gift_notice(donation: Donation) -> None:
         f"Or see them in Activity: {site_url('gifts.index')}"
     )
     send_later(post.user.email, f"{donation.donor.username} sent you a gift", body)
+    if not apart(post.user, donation.donor_id):
+        push.notify_later(
+            post.user_id,
+            f"{donation.donor.username} sent you a gift",
+            f"{format_cents(donation.amount_cents)} via {donation.method.label}. "
+            "Check, then confirm it in Activity.",
+            "/activity",
+        )
 
 
 @bp.post("/posts/<int:post_id>/gifts")
@@ -177,6 +186,7 @@ def create(post_id: int) -> Response | tuple[str, int]:
     db.session.add(donation)
     db.session.commit()
     send_gift_notice(donation)
+    push.ask_for_push()
     flash(
         f"Thanks! Your gift counts once {post.user.username} confirms it came through.", "success"
     )
@@ -402,6 +412,12 @@ def send_reminders() -> int:
         )
         db.session.commit()
         sent += 1
+        push.notify_safely(
+            poster_id,
+            "Gifts waiting for you to confirm",
+            "Check your payment app, then confirm each one in Activity.",
+            "/activity",
+        )
     return sent
 
 

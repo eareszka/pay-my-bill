@@ -19,6 +19,9 @@
   {% if current_user.is_authenticated %}{# Back can't bring this page out of the page cache once its login ends (#344). #}
   <meta name="signed-in-as" content="{{ signed_in_marker() }}">
   <script src="{{ url_for('static', filename='js/signed-in.js') }}" defer></script>
+  {% if in_app_shell() %}{# Asks once, right after a gift or a post (#261). #}
+  <script src="{{ url_for('static', filename='js/push.js') }}" data-csrf="{{ csrf_token() }}" data-ask="{{ '1' if session.pop('push_ask', False) else '' }}" defer></script>
+  {% endif %}
   {% endif %}
   <script src="{{ url_for('static', filename='js/pwa.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/pill.js') }}"></script>

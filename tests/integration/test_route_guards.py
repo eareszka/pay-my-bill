@@ -47,6 +47,8 @@ SELF_POSTS = frozenset(
         "profile.delete_account",
         "profile.edit",
         "profile.unblock",
+        "push.add_device",
+        "push.settings",
         "reports.user",
         "stripe.connect",
         "stripe.dashboard",

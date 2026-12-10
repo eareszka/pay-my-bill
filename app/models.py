@@ -207,6 +207,8 @@ class User(Base):
     banned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     stripe_account_id: Mapped[str | None] = mapped_column(String(64), unique=True)
     stripe_ready: Mapped[bool] = mapped_column(default=False, server_default="0")
+    # The app's push notifications; the Settings switch turns them off (#261).
+    push_on: Mapped[bool] = mapped_column(default=True, server_default="1")
     # Part of the session's user id, so raising it ends every existing session (#130).
     session_version: Mapped[int] = mapped_column(default=0, server_default="0")
     # When the owner last saw their gift news; None (accounts from before #80) shows none.
@@ -509,6 +511,18 @@ class Block(Base):
     blocker_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     blocked_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class PushDevice(Base):
+    """An iPhone that gets this user's push notifications (#261, ADR 0025)."""
+
+    __tablename__ = "push_devices"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token: Mapped[str] = mapped_column(String(200), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class PhotoDelete(Base):
