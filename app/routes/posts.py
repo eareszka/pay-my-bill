@@ -17,7 +17,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import joinedload
 from werkzeug.wrappers import Response
 
-from app import format_date, is_development, photos, stripe_pay
+from app import format_date, is_development, photos, push, stripe_pay
 from app.accounts import delete_post
 from app.auth import login_required, verified_required
 from app.blocks import viewer_apart
@@ -181,6 +181,7 @@ def new() -> str | Response | tuple[str, int]:
         )
         db.session.add(post)
         db.session.commit()
+        push.ask_for_push()
         if reason:
             notify_admins(
                 "A post is waiting for review",
@@ -574,6 +575,12 @@ def send_update_reminders() -> int:
         reminded.update_reminders_sent = due
         db.session.commit()
         sent += 1
+        push.notify_safely(
+            reminded.user_id,
+            "Your results update is due soon",
+            f'Tell everyone who chipped in on "{reminded.title}" how it went.',
+            f"/posts/{post_id}#update",
+        )
     return sent
 
 

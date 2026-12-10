@@ -91,7 +91,7 @@ The app shows yearnly.app, so everything the site collects counts. Apple: "Data 
 | User Content: Other User Content | Yes | App Functionality | Posts, results updates, reports, and the bio |
 | Identifiers: User ID | Yes | App Functionality | Username and account ID |
 | Usage Data: Product Interaction | Yes | App Functionality, Product Personalization | Reactions, and the categories moved later with Show less, which reorder the feed |
-| Identifiers: Device ID | Yes | App Functionality | The IP address of each login, sign-up, and reset attempt, kept 7 days to stop password guessing (see below) |
+| Identifiers: Device ID | Yes | App Functionality | The IP address of each login, sign-up, and reset attempt, kept 7 days to stop password guessing (see below), and the app's push token if notifications are allowed (#261) |
 | Financial Info: Other Financial Info | Yes | App Functionality | Cash App, Venmo, and PayPal handles, and gift records (amount, payment app, status) |
 | Diagnostics: Crash Data and Other Diagnostic Data | No | App Functionality | Only if `SENTRY_DSN` is set in Render. Error reports, with the account, cookies, and request contents removed (#342) |
 
@@ -126,6 +126,8 @@ What the app is: people post small personal wants and needs, up to $1,000, and o
 Payments (3.2.1(vii) and 3.1.1): gifts go from one person to another in the giver's own payment app. Tapping a pay button on a post opens that app, and Yearnly never receives or holds the money. Yearnly takes no fee on any gift, so the whole gift goes to the receiver. The app has no card payments, tips, or payout setup. Nothing is unlocked by paying. XP, levels, and badges count people helped, not dollars, and are earned only when the receiver confirms a gift.
 
 User-generated content (1.2): every post has "Report this post", and every profile has "Report <name>". Reports go to an admin queue. Users can block anyone from their profile or post. New posts with slurs or business-fundraising language are held until an admin approves them. Usernames, bios, cities, and results updates with slurs are refused. One account can record at most 20 gifts a day. The Community Rules are linked from every page. Contact: support@yearnly.app.
+
+Notifications (4.2 and 4.5.4): the app is more than the website. After you record a gift or publish a post, it offers push notifications: a gift sent to you, gifts waiting for you to confirm, and a results update that's due. Tapping one opens that page. Settings has an off switch, and logging out stops them on that phone. They're never ads or marketing.
 
 Account deletion (5.1.1(v)): tap your username in the bottom bar, then the Settings gear, then Delete account. It removes the profile, handles, and photos, and scrubs posts.
 

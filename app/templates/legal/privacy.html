@@ -11,6 +11,7 @@
       <li><strong>Profile:</strong> your Cash App, Venmo, or PayPal handles, and an optional city, state, and short bio.</li>
       <li><strong>What you post:</strong> posts and their photos, results updates, reactions, who you block (only you see it), the gifts you record (with an optional name on your payment app, which only the person you paid sees), and reports. We strip a photo's hidden details, like where it was taken, before we store it.</li>
       <li><strong>Card gifts</strong> (website only): if you take them, your Stripe account's ID and whether it's ready, and for each card gift, Stripe's payment IDs and its fee. Card and bank details stay with Stripe.</li>
+      <li><strong>Notifications</strong> (iPhone app only): if you allow them, a push token Apple gives your phone, so we can tell you about gifts and results updates. Turn them off in Settings, or in your phone's settings.</li>
       <li><strong>Security:</strong> each login, sign-up, and password-reset attempt, with the IP address it came from, kept for 7 days to stop password guessing and spam.</li>
       {% if config.SENTRY_DSN %}
       <li><strong>Errors:</strong> when something breaks, a report with technical details goes to Sentry. We remove your account, cookies, and anything you typed before it's sent.</li>
@@ -29,6 +30,7 @@
       <li><strong>Neon</strong> hosts the database and its backups.</li>
       <li><strong>Cloudflare</strong> runs our domain name, stores post photos, and forwards email sent to support.</li>
       <li><strong>Brevo</strong> sends our emails.</li>
+      <li><strong>Apple</strong> delivers push notifications to the iPhone app. It gets the push token and the notification's text.</li>
       <li><strong>Stripe</strong> processes card gifts and recipients' payouts.</li>
       {% if config.SENTRY_DSN %}
       <li><strong>Sentry</strong> receives error reports.</li>
@@ -38,6 +40,7 @@
     <h2>How long we keep it</h2>
     <ul class="rules">
       <li>Your account, profile, and posts: until you delete them. After that, an empty account record stays, with no name or email: only its dates and any ban.</li>
+      <li>Push tokens: until you log out of the app, delete your account, or Apple tells us the token stopped working.</li>
       <li>Login, sign-up, and reset attempts: 7 days.</li>
       <li>Gift records: for good, so the people on both sides keep their credit. Once you delete your account, they no longer carry your name or details.</li>
       <li>Reports, and a log of what admins did: kept for safety.</li>

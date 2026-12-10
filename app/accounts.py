@@ -10,6 +10,7 @@ from app.models import (
     LoginAttempt,
     Post,
     PostStatus,
+    PushDevice,
     Reaction,
     User,
 )
@@ -44,6 +45,7 @@ def anonymize(user: User) -> list[str]:
     )
     db.session.execute(delete(LoginAttempt).where(LoginAttempt.identifier.in_(identifiers)))
     db.session.execute(delete(Reaction).where(Reaction.user_id == user.id))
+    db.session.execute(delete(PushDevice).where(PushDevice.user_id == user.id))
     db.session.execute(
         delete(Block).where(or_(Block.blocker_id == user.id, Block.blocked_id == user.id))
     )

@@ -117,8 +117,9 @@ jobs:
           codesign -d --entitlements - --xml "$RUNNER_TEMP/ipa/Payload/App.app" > "$RUNNER_TEMP/exported.plist" 2>/dev/null || true
           read_ent() { /usr/libexec/PlistBuddy -c "Print :$1" "$RUNNER_TEMP/exported.plist" 2>/dev/null || true; }
           [ "$(read_ent com.apple.developer.declared-age-range)" = "true" ] || { echo "::error::The exported app lacks the Declared Age Range entitlement"; exit 1; }
+          [ "$(read_ent aps-environment)" = "production" ] || { echo "::error::The exported app can't get push notifications (aps-environment isn't production)"; exit 1; }
           [ "$(read_ent get-task-allow)" != "true" ] || { echo "::error::The exported app is debuggable"; exit 1; }
-          echo "The exported app has the age-range entitlement and isn't debuggable."
+          echo "The exported app has the age-range and push entitlements and isn't debuggable."
 
       - name: Upload to TestFlight
         run: |

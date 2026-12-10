@@ -12,6 +12,10 @@ Capacitor wrappers that open https://yearnly.app full-screen as native iOS (#193
 - **Back:** a swipe from the left edge goes back a page (`MainViewController` in `SceneDelegate.swift`).
 - **Offline page:** only when a load fails. Capacitor iOS doesn't look at status codes, so a 5xx page from the host shows as sent, unlike on Android.
 - **Photos:** `Info.plist` holds the camera and photo library reasons. Without them iOS closes the app when someone takes a photo.
+- **Push notifications (ADR 0025, #261):** `@capacitor/push-notifications`, iOS only. `capacitor.config.json` keeps it out of Android with `android.includePlugins: []`. `AppDelegate.swift` hands the device token to the plugin, and `App.entitlements` has `aps-environment` (the App Store export makes it `production`; both iOS workflows check it). The site's `app/static/js/push.js` does the rest through the Capacitor bridge: it offers push once, right after a gift or a post, posts the token to `/push/devices`, and opens a tapped notification's page. The server sends nothing until the `APNS_*` secrets are set:
+  1. developer.apple.com → Certificates, IDs & Profiles → Keys → **+**. Name it, tick **Apple Push Notifications service (APNs)**, choose Sandbox & Production, and download the `.p8` (only once). Note its Key ID.
+  2. Render → Environment: `APNS_KEY_ID`, `APNS_TEAM_ID` (the same as `APPLE_TEAM_ID`), and `APNS_KEY_P8` (the whole file). Add the same three to GitHub's `production` environment, so the daily reminders push too.
+  3. Builds you run from Xcode get sandbox tokens. Test those against a local server with `APNS_SANDBOX=1`.
 - **Icon:** `ios/App/App/Assets.xcassets/AppIcon.appiconset` holds the 1024 deck icon (DESIGN.md → App Icon). The launch screen is plain void.
 
 ### Ship a TestFlight build

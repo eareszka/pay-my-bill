@@ -19,6 +19,8 @@ dependencies = [
     "stripe>=16.0",
     "pillow>=11.0",
     "boto3>=1.35",
+    "httpx[http2]>=0.28",
+    "pyjwt[crypto]>=2.10",
 ]
 
 [project.optional-dependencies]

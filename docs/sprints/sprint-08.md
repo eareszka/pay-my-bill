@@ -8,7 +8,7 @@
 | PB-48 Photos on our own domain | #289 | main + owner | 1 | Steps in README; waiting on the owner |
 | PB-44 Share an ask | #288 | main → ui | 2 | Removed for now by the owner (#298) |
 | PB-20 Photo on a results update | #69 | main → ui | 2 | Done (#293) |
-| PB-52 Push notifications in the iOS app (from Sprint 7) | #261 | main → ui | 8 | Blocked: APNs key from the owner's Apple account |
+| PB-52 Push notifications in the iOS app (from Sprint 7) | #261 | release | 8 | In review; the owner adds the APNs key after merge |
 | Bubble tails flicker (from Sprint 6) | #225 | ui | — | Waiting on the owner's phone recheck |
 | Post sheet: full-screen photo, emoji pills, round Chip in (owner's ask) | #295 | ui | — | Done (#296) |
 | Log in title flickers, space above it | #297 | ui | — | Done (#300) |
@@ -84,3 +84,4 @@
 - 2026-12-08 (release): #392: #389 merged and deployed; Privacy Policy drops Sentry (no DSN set); owner checks recorded (no fee; S1 needs no fix). Next: owner GitHub and email steps. Blocked: none.
 - 2026-12-08 (release): #394: tar 8 override in mobile/ clears 18 Dependabot alerts (dev-only CLI); templates unpack byte for byte the same. Next: Daily jobs check at 15:00 UTC. Blocked: none.
 - 2026-12-09 (release): #396: App Store screenshots taken with the app user agent (no Chat button), regenerated in the Orb look. Next: App Store Connect setup. Blocked: none.
+- 2026-12-10 (release): #261: iOS push straight to APNs (gift, waiting gifts, update due), asked after a gift or post, off switch in Settings. Next: owner APNs key + secrets. Blocked: none.
