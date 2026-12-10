@@ -171,7 +171,7 @@ def test_a_failed_push_is_logged_not_raised(
 
     apple.reply = boom
     push.notify_safely(poster.id, "Hi", "There", "/")
-    assert "Could not push 'Hi'" in caplog.text
+    assert "Push not sent: ConnectError" in caplog.text
 
 
 def test_a_gift_pushes_to_the_poster(
@@ -335,3 +335,46 @@ def test_the_website_never_loads_push(client: FlaskClient, post: Post, donor: Us
     login_as(client, donor)
     client.post(f"/posts/{post.id}/gifts", data={"amount": "5", "method": "venmo"})
     assert b"js/push.js" not in client.get("/feed").data
+
+
+def test_one_phones_network_error_doesnt_stop_the_others(
+    app: Flask, apple: Apple, poster: User
+) -> None:
+    third = "c3" * 32
+    db.session.add_all(
+        [
+            PushDevice(user_id=poster.id, token=OTHER_TOKEN),
+            PushDevice(user_id=poster.id, token=third),
+        ]
+    )
+    db.session.commit()
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        if TOKEN in str(request.url):
+            return httpx.Response(410, json={"reason": "Unregistered"})
+        if OTHER_TOKEN in str(request.url):
+            raise httpx.ReadTimeout("slow")
+        return httpx.Response(200)
+
+    apple.reply = reply
+    assert push.notify(poster.id, "Hi", "There", "/") == 1
+    assert sorted(t for _, t in devices()) == sorted([OTHER_TOKEN, third])
+
+
+def test_a_phone_idle_past_the_login_gets_none(app: Flask, apple: Apple, poster: User) -> None:
+    [device] = db.session.scalars(select(PushDevice))
+    device.last_seen_at = utcnow() - timedelta(days=91)
+    db.session.commit()
+    assert push.notify(poster.id, "Hi", "There", "/") == 0
+    assert apple.sent == []
+
+
+def test_a_password_reset_forgets_every_phone(client: FlaskClient, poster: User) -> None:
+    from app.tokens import RESET_PASSWORD, make_token, password_digest
+
+    token = make_token(poster.id, password_digest(poster.password_hash), RESET_PASSWORD)
+    client.post(
+        f"/reset/{token}",
+        data={"password": "a-new-long-pass-123", "confirm": "a-new-long-pass-123"},
+    )
+    assert devices() == []

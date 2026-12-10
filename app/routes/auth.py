@@ -280,6 +280,7 @@ def reset_password(token: str) -> str | Response:
         # Logs out everyone, including whoever signed up with this email before
         # its owner claimed it (#130).
         user.end_sessions()
+        push.forget_everywhere(user)
         # The link came through their inbox, which proves the email. Whoever
         # set the account up before that may not be them, so their payment
         # handles and region go (#133).

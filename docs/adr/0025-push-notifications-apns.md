@@ -19,6 +19,8 @@ A server sends iOS pushes through Apple's push service (APNs), either directly o
   - A token belongs to whoever is logged in, so a shared phone follows the account.
   - Logging out removes that phone's token, and deleting an account removes all of them.
   - A token Apple calls dead (410, `BadDeviceToken`, `Unregistered`) is deleted.
+  - A password reset, which ends every login, removes all of them. A phone that hasn't opened the app within the 90-day login gets none.
+  - Accepted risk: a token isn't proof of owning the phone, so someone who learned another person's token could move it to their own account. Tokens are long, random, and never shown to other users, and the worst case is missed pushes, not leaked data.
 - **Asking:** never on first launch. The app offers it right after you record a gift or publish a post, once, and iOS's own prompt follows only if you tap Turn on.
 
 ## Consequences

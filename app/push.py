@@ -67,8 +67,8 @@ def wants_push(user: User) -> bool:
     return user.push_on and not user.is_banned and not user.is_deleted
 
 
-def _send(token: str, title: str, body: str, path: str) -> bool:
-    """Send one push. Returns False when Apple says the token is dead."""
+def _send(token: str, title: str, body: str, path: str) -> bool | None:
+    """Send one push: True if sent, False if Apple says the token is dead, None if it failed."""
     cfg = current_app.config
     host = APNS_SANDBOX_HOST if cfg["APNS_SANDBOX"] else APNS_HOST
     response = _client().post(
@@ -91,7 +91,7 @@ def _send(token: str, title: str, body: str, path: str) -> bool:
     if reason == "ExpiredProviderToken":
         _jwt_cache.clear()
     current_app.logger.warning("Push not sent: %s %s", response.status_code, reason)
-    return True
+    return None
 
 
 def notify(user_id: int, title: str, body: str, path: str) -> int:
@@ -101,13 +101,27 @@ def notify(user_id: int, title: str, body: str, path: str) -> int:
     user = db.session.get(User, user_id)
     if user is None or not wants_push(user):
         return 0
-    tokens = list(db.session.scalars(select(PushDevice.token).where(PushDevice.user_id == user_id)))
+    # A phone that hasn't opened the app in a whole login's lifetime has been logged out.
+    since = utcnow() - current_app.config["REMEMBER_COOKIE_DURATION"]
+    tokens = list(
+        db.session.scalars(
+            select(PushDevice.token).where(
+                PushDevice.user_id == user_id, PushDevice.last_seen_at >= since
+            )
+        )
+    )
     sent = 0
     dead = []
     for token in tokens:
-        if _send(token, title, body, path):
+        # One phone's network error doesn't stop the others, or the cleanup.
+        try:
+            result = _send(token, title, body, path)
+        except httpx.HTTPError as error:
+            current_app.logger.warning("Push not sent: %s", type(error).__name__)
+            continue
+        if result:
             sent += 1
-        else:
+        elif result is False:
             dead.append(token)
     if dead:
         db.session.execute(delete(PushDevice).where(PushDevice.token.in_(dead)))
@@ -162,3 +176,8 @@ def ask_for_push() -> None:
     """Have the app offer push on the next page, right after a gift or a post (#261)."""
     if in_app_shell():
         session["push_ask"] = True
+
+
+def forget_everywhere(user: User) -> None:
+    """Every phone stops getting this user's pushes: their logins were all ended (#261)."""
+    db.session.execute(delete(PushDevice).where(PushDevice.user_id == user.id))

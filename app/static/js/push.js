@@ -22,7 +22,9 @@
   push.addListener("registration", ({ value }) => saveToken(value));
   push.addListener("pushNotificationActionPerformed", ({ notification }) => {
     const url = notification?.data?.url;
-    if (typeof url === "string" && url.startsWith("/")) window.location.assign(url);
+    if (typeof url !== "string") return;
+    const target = new URL(url, window.location.origin);
+    if (target.origin === window.location.origin) window.location.assign(target.href);
   });
 
   const fillLogout = () => {
