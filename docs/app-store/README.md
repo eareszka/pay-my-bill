@@ -62,7 +62,7 @@ The screenshots are in `screenshots/`, generated from the real app on seed data 
 
 | Folder | Size | Device class |
 |---|---|---|
-| `6.3in/` | 1206 × 2622 | 6.1" and 6.3", the one size App Store Connect requires. It scales these to every other iPhone. Uploaded 2026-12-09 |
+| `6.3in/` | 1206 × 2622 | 6.1" and 6.3", the one size App Store Connect's Media Manager listed as required on 2026-12-09. It scales these to every other iPhone. Uploaded 2026-12-09 |
 | `6.7in/` | 1290 × 2796 | 6.7" and 6.9", optional |
 | `6.5in/` | 1242 × 2688 | 6.5", optional |
 
@@ -102,11 +102,11 @@ The app shows yearnly.app, so everything the site collects counts. Apple: "Data 
 - User-generated content: yes, moderated. There are reports, an admin queue, the fundraising and objectionable-word holds, and blocking.
 - Messaging or chat between users: none in the app. The site's chat preview is a mock. The app shows no Chat button and can't open the preview (#377).
 - Unrestricted web access: no. Pay-app links leave the app for Cash App, Venmo, or PayPal.
-- Advertising, gambling, contests, mature themes, violence: none.
+- Advertising, gambling, mature themes, violence: none.
 - Sharing a user's location: no. Users may type a city and state, which shows on their posts; nothing reads the device's location.
 - Dating: no.
 - Age checks: sign-up requires confirming the user is 18 or older (T13). The native age check (decision 5) adds to this once it lands.
-- Social media: yes, a feed that spreads posts. Disabled for users under 13: yes, since everyone must be 18 or older. Apple then requires Age Assurance: yes (the sign-up attestation, plus the native age check).
+- Social media: yes, a feed that spreads posts. Disabled for users under 13: yes, since everyone must be 18 or older. Apple then requires Age Assurance: yes. Today that's the sign-up attestation. The native age check (ADR 0024, Proposed) adds to it once it lands.
 - Contests: frequent. Apple counts competing "for rankings", and the leaderboards do that.
 - Rating: **18+**, because the Terms and the sign-up attestation require adults. The questionnaire alone gives 13+, so it's overridden to 18+.
 - Content rights (App Information): yes, the app shows third-party content (users' posts and photos) and has the rights, because the Terms let Yearnly show what users post.
