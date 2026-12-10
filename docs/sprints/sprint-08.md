@@ -85,3 +85,4 @@
 - 2026-12-08 (release): #394: tar 8 override in mobile/ clears 18 Dependabot alerts (dev-only CLI); templates unpack byte for byte the same. Next: Daily jobs check at 15:00 UTC. Blocked: none.
 - 2026-12-09 (release): #396: App Store screenshots taken with the app user agent (no Chat button), regenerated in the Orb look. Next: App Store Connect setup. Blocked: none.
 - 2026-12-10 (release): #261: iOS push straight to APNs (gift, waiting gifts, update due), asked after a gift or post, off switch in Settings. Next: owner APNs key + secrets. Blocked: none.
+- 2026-12-10 (release): #399: owner's new logo on iOS, Android, web icons, and store art. Next: ships in 1.0.1 with push. Blocked: none.
