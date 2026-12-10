@@ -12,8 +12,9 @@ from app.seed import SEED_PASSWORD
 from tests.e2e.conftest import LiveServer
 
 OUT = Path(__file__).resolve().parents[2] / "docs" / "app-store" / "screenshots"
-# Points at @3x: 430x932 is 1290x2796 (6.7"/6.9"), 414x896 is 1242x2688 (6.5").
-SIZES = {"6.7in": (430, 932), "6.5in": (414, 896)}
+# Points at @3x: 402x874 is 1206x2622 (6.3", the size App Store Connect requires),
+# 430x932 is 1290x2796 (6.7"/6.9"), and 414x896 is 1242x2688 (6.5").
+SIZES = {"6.3in": (402, 874), "6.7in": (430, 932), "6.5in": (414, 896)}
 DONOR = "dev_tom"  # a seed account with gifts, a level, and a gift to confirm
 # The iOS shell appends YearnlyApp to its user agent (mobile/capacitor.config.json), and the
 # server hides web-only features for it, so the screenshots show what the app shows (#396).

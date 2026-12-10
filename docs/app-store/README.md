@@ -62,8 +62,11 @@ The screenshots are in `screenshots/`, generated from the real app on seed data 
 
 | Folder | Size | Device class |
 |---|---|---|
-| `6.7in/` | 1290 × 2796 | 6.7" and 6.9" (upload this set first) |
-| `6.5in/` | 1242 × 2688 | 6.5" |
+| `6.3in/` | 1206 × 2622 | 6.1" and 6.3", the one size App Store Connect requires. It scales these to every other iPhone. Uploaded 2026-12-09 |
+| `6.7in/` | 1290 × 2796 | 6.7" and 6.9", optional |
+| `6.5in/` | 1242 × 2688 | 6.5", optional |
+
+The test browses with the apps' `YearnlyApp` user agent, so the shots show what the app shows (#396). The app is iPhone only, so there are no iPad screenshots.
 
 Order: 1 front door, 2 how it works, 3 the feed, 4 a post, 5 Chip in, 6 your gifts and level, 7 leaders. The names on them (maria_g, priya_k, dev_tom, …) are seed accounts, not real people.
 
@@ -103,7 +106,10 @@ The app shows yearnly.app, so everything the site collects counts. Apple: "Data 
 - Sharing a user's location: no. Users may type a city and state, which shows on their posts; nothing reads the device's location.
 - Dating: no.
 - Age checks: sign-up requires confirming the user is 18 or older (T13). The native age check (decision 5) adds to this once it lands.
-- Rating: **18+**, because the Terms and the sign-up attestation require adults.
+- Social media: yes, a feed that spreads posts. Disabled for users under 13: yes, since everyone must be 18 or older. Apple then requires Age Assurance: yes (the sign-up attestation, plus the native age check).
+- Contests: frequent. Apple counts competing "for rankings", and the leaderboards do that.
+- Rating: **18+**, because the Terms and the sign-up attestation require adults. The questionnaire alone gives 13+, so it's overridden to 18+.
+- Content rights (App Information): yes, the app shows third-party content (users' posts and photos) and has the rights, because the Terms let Yearnly show what users post.
 
 ## Review notes (paste into App Review Information)
 Demo account: username `<from App Store Connect>`, password `<from App Store Connect>`. It has a verified email, payment handles, an open post, and one gift waiting to be confirmed.
