@@ -70,6 +70,13 @@ The test browses with the apps' `YearnlyApp` user agent, so the shots show what 
 
 Order: 1 front door, 2 how it works, 3 the feed, 4 a post, 5 Chip in, 6 your gifts and level, 7 leaders. The names on them (maria_g, priya_k, dev_tom, …) are seed accounts, not real people.
 
+## Product page art
+`product-page/` holds the two images for App Store Connect's Header and Search Results tab, both uploaded 2026-12-09:
+- `header-3840x1646.png`, the header
+- `search-1920x1280.png`, the search results asset
+
+Each is the app icon, the wordmark, and the tagline on brand green, next to the 6.3" screenshots. Rebuild them after the screenshots change. The app icon comes from the build (`mobile/ios/App/App/Assets.xcassets`).
+
 ## App Privacy (nutrition label)
 The app shows yearnly.app, so everything the site collects counts. Apple: "Data collected via web traffic must be declared, unless you are enabling the user to navigate the open web" (https://developer.apple.com/app-store/app-privacy-details/, read 2026-12-06).
 
