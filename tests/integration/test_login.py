@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 import pytest
+from flask import g
 from flask.testing import FlaskClient
 from sqlalchemy import select, update
 
@@ -108,6 +109,24 @@ def test_logout_ends_session(client: FlaskClient, make_user: MakeUser) -> None:
     assert b"logged out" in resp.data
     assert logged_in_as(client) is None
     assert b"Log in" in resp.data
+
+
+@pytest.mark.parametrize("agent", ["Mozilla/5.0 (iPhone) YearnlyApp", "Mozilla/5.0 (iPhone)"])
+def test_logout_sticks_in_the_app_and_on_the_web(
+    client: FlaskClient, make_user: MakeUser, agent: str
+) -> None:
+    # The app's login has a 90-day cookie that logged people straight back in (#405).
+    make_user("maria_g")
+    headers = {"User-Agent": agent}
+    client.post("/login", data={"identifier": "maria_g", "password": PASSWORD}, headers=headers)
+    assert (client.get_cookie("remember_token") is not None) == ("YearnlyApp" in agent)
+    g.pop("_login_user", None)
+    assert client.get("/activity", headers=headers).status_code == 200
+    g.pop("_login_user", None)
+    client.post("/logout", headers=headers)
+    g.pop("_login_user", None)
+    assert client.get_cookie("remember_token") is None
+    assert client.get("/activity", headers=headers).status_code == 302
 
 
 def test_logout_requires_post(client: FlaskClient) -> None:
