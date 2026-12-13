@@ -47,6 +47,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Block another user (#257, App Store Guideline 1.2). Block from someone's profile or post, and unblock from Settings → Blocked. A block works both ways: neither of you sees the other's posts in the feed or can open, chip in on, or react to them. It's silent, so they're never told. Deleting an account drops its blocks, and the Privacy page lists them. Migration 0021 adds `blocks`.
 
 ### Fixed
+- Log out works in the app (#405). The app's 90-day login cookie survived logging out and logged you straight back in. Logging out now deletes it. The website was never affected.
 - The first page after a quiet spell no longer fails (#340). The site now checks each pooled database connection before using it and retires connections before the database's idle cutoff, so a suspended database just wakes a little slower.
 - Error reports and the server log carry less (#342). Reports no longer include stack-frame variables or breadcrumbs, and one-tap link tokens are cut out of log messages and exception text as well as the URL. The server's "Exception on …" line names the path with `[token]` in place of a token.
 - Amounts are checked for length before anything else (#343). A goal, gift, card amount, or tip with more than 9 whole-dollar digits gets the usual "enter an amount" message straight away, and an unexpected tip choice gets the tip message instead of an error page.

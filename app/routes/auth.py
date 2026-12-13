@@ -321,10 +321,11 @@ def logout() -> Response:
     token = request.form.get("push_token", "")
     if current_user.is_authenticated and push.valid_token(token):
         push.forget(current_user, token)
-    logout_user()
     # Nothing from this visit (a saved way back, the CSRF token) carries over to
-    # whoever uses the browser next (#171).
+    # whoever uses the browser next (#171). Clear first: logout_user() leaves a note in the
+    # session to delete the app's 90-day login cookie, which would log them back in (#405).
     session.clear()
+    logout_user()
     flash("You're logged out.", "info")
     return redirect(url_for("main.index"))
 

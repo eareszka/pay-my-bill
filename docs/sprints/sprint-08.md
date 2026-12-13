@@ -88,3 +88,4 @@
 - 2026-12-10 (release): #399: owner's new logo on iOS, Android, web icons, and store art. Next: ships in 1.0.1 with push. Blocked: none.
 - 2026-12-11 (release): #401: iOS MARKETING_VERSION 1.0.1; the 1.0 train closed after approval and failed the TestFlight upload. Next: rerun TestFlight, submit 1.0.1. Blocked: none.
 - 2026-12-12 (release): #403: story only logged out; Log in button; Chip in and handles need a login, browsing stays open. Next: 1.0.1 store draft. Blocked: owner's TestFlight approval.
+- 2026-12-12 (release): #405: Log out in the app now deletes the 90-day login cookie (owner's TestFlight find). Next: owner rechecks; 1.0.1 is in review. Blocked: none.
