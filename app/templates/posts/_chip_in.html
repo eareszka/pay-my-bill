@@ -2,9 +2,6 @@
 {% macro card_form() %}
       <form method="post" action="{{ url_for('card.checkout', post_id=post.id) }}" class="card-gift" novalidate>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        {% if not current_user.is_authenticated %}
-          <p class="notice"><a href="{{ url_for('auth.login', next=url_for('posts.chip_in', post_id=post.id)) }}">Log in first</a> so your gift counts. Gifts are only credited to an account.</p>
-        {% endif %}
         <div class="field">
           <label for="card-amount">Amount</label>
           <input id="card-amount" name="amount" inputmode="decimal" autocomplete="off" required aria-describedby="card-amount-hint card-net"{% if card_error %} aria-invalid="true" autofocus{% endif %} value="{{ request.form.get('amount', '') if card_error else '' }}" data-card-rate="{{ card_fee.card_rate }}" data-card-fixed="{{ card_fee.card_fixed }}" data-platform-rate="{{ card_fee.platform_rate }}" data-min-cents="{{ min_card_gift }}" data-max-cents="{{ post.goal_cents }}">
@@ -36,6 +33,17 @@
     <p class="hint">{% if card_ready %}You can still chip in instantly by card. {% elif post.is_open %}You can chip in again once it's confirmed or marked not received. {% endif %}<a href="{{ url_for('activity.index', _anchor='your-gifts') }}">See your gifts</a></p>
     {% if card_ready %}{{ card_form() }}{% endif %}
     <script src="{{ url_for('static', filename='js/chip-in.js') }}" defer></script>
+  {% elif (pay_options or card_ready) and not current_user.is_authenticated %}
+    {# Anyone can look; paying and recording a gift take an account, so every gift counts (#403). #}
+    {% if post.is_open %}
+      <p class="notice">Log in to chip in. Gifts are only credited to an account, so {{ poster }} knows it was you and it counts.</p>
+    {% else %}
+      <p class="notice">This post just closed. If you already sent a gift, log in to record it so it counts. You have {{ late_gift_hours }} hours from when it closed.</p>
+    {% endif %}
+    <div class="login-first">
+      <a class="btn" href="{{ url_for('auth.login', next=url_for('posts.chip_in', post_id=post.id)) }}">Log in</a>
+      <a class="btn btn-secondary" href="{{ url_for('auth.signup', next=url_for('posts.chip_in', post_id=post.id)) }}">Sign up</a>
+    </div>
   {% elif pay_options or card_ready %}
     {% if card_ready %}
       {{ card_form() }}
@@ -48,8 +56,6 @@
       <button type="submit" disabled hidden aria-hidden="true"></button>
       {% if not post.is_open %}
         <p class="hint">This post just closed. If you already sent a gift, record it now so it counts. You have {{ late_gift_hours }} hours from when it closed.</p>
-      {% elif not current_user.is_authenticated %}
-        <p class="notice"><a href="{{ url_for('auth.login', next=url_for('posts.chip_in', post_id=post.id)) }}">Log in first</a> so your gift counts. Gifts are only credited to an account.</p>
       {% elif not current_user.is_verified %}
         <p class="notice"><a href="{{ url_for('auth.verify_pending') }}">Verify your email first</a> so your gift counts.</p>
       {% endif %}
@@ -72,26 +78,20 @@
           <p class="hint">Opens {{ poster }}'s page in the app. Yearnly never holds money.</p>
         {% endif %}
       </div>
-      {% if current_user.is_authenticated %}
-        <h3 class="section-title step-pay">Sent it?</h3>
-        <div class="sent-row">
-          <div class="field step-pay"><label for="method">{{ form.method.label.text }}</label>{% if form.method.errors %}{{ form.method(aria_invalid="true", aria_describedby="method-error", autofocus=True) }}{% else %}{{ form.method() }}{% endif %}</div>
-          <button type="submit" class="btn btn-secondary">I sent it</button>
-          <button type="button" class="btn btn-secondary step-sent" id="not-yet" hidden>Not yet</button>
-        </div>
-        {% if form.method.errors %}<small class="error" id="method-error">{{ form.method.errors | join(" ") }}</small>{% endif %}
-        <div class="field">
-          <label for="payer_name">{{ form.payer_name.label.text }}</label>
-          {% set name_attrs = dict(autocomplete="name", maxlength=60, aria_describedby="payer-name-hint") %}
-          {% if form.payer_name.errors %}{{ form.payer_name(aria_invalid="true", **name_attrs) }}{% else %}{{ form.payer_name(**name_attrs) }}{% endif %}
-          <small id="payer-name-hint"{% if form.payer_name.errors %} class="error"{% endif %}>{{ form.payer_name.errors[0] if form.payer_name.errors else "Only " ~ poster ~ " sees it, to find your payment." }}</small>
-        </div>
-        <p class="hint">It counts once {{ poster }} confirms it came through.</p>
-      {% elif post.is_open %}
-        <p class="hint">Already paid? <a href="{{ url_for('auth.login', next=url_for('posts.chip_in', post_id=post.id)) }}">Log in</a> to record your gift so it counts.</p>
-      {% else %}
-        <p class="hint"><a href="{{ url_for('auth.login', next=url_for('posts.chip_in', post_id=post.id)) }}">Log in</a> to record your gift so it counts.</p>
-      {% endif %}
+      <h3 class="section-title step-pay">Sent it?</h3>
+      <div class="sent-row">
+        <div class="field step-pay"><label for="method">{{ form.method.label.text }}</label>{% if form.method.errors %}{{ form.method(aria_invalid="true", aria_describedby="method-error", autofocus=True) }}{% else %}{{ form.method() }}{% endif %}</div>
+        <button type="submit" class="btn btn-secondary">I sent it</button>
+        <button type="button" class="btn btn-secondary step-sent" id="not-yet" hidden>Not yet</button>
+      </div>
+      {% if form.method.errors %}<small class="error" id="method-error">{{ form.method.errors | join(" ") }}</small>{% endif %}
+      <div class="field">
+        <label for="payer_name">{{ form.payer_name.label.text }}</label>
+        {% set name_attrs = dict(autocomplete="name", maxlength=60, aria_describedby="payer-name-hint") %}
+        {% if form.payer_name.errors %}{{ form.payer_name(aria_invalid="true", **name_attrs) }}{% else %}{{ form.payer_name(**name_attrs) }}{% endif %}
+        <small id="payer-name-hint"{% if form.payer_name.errors %} class="error"{% endif %}>{{ form.payer_name.errors[0] if form.payer_name.errors else "Only " ~ poster ~ " sees it, to find your payment." }}</small>
+      </div>
+      <p class="hint">It counts once {{ poster }} confirms it came through.</p>
     </form>
     <script src="{{ url_for('static', filename='js/chip-in.js') }}" defer></script>
     {% endif %}

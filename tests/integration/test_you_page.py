@@ -161,6 +161,7 @@ def test_see_your_gifts_opens_activity(client: FlaskClient, poster: User, donor:
 
 def test_profile_card_shows_the_person(client: FlaskClient, make_user: MakeUser) -> None:
     make_user("maria_g", city="Tampa", state="FL", bio="Nurse, mom of two.", venmo_handle="@mg")
+    login_as(client, make_user("dev_tom"))
     page = client.get("/u/maria_g").get_data(as_text=True)
     card = page.split('class="card profile-card"')[1].split("</section>")[0]
     assert '<span class="avatar avatar-xl" aria-hidden="true">M</span>' in card

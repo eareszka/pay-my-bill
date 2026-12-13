@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 import pytest
+from flask import g
 from flask.testing import FlaskClient
 
 from app.accounts import delete_post
@@ -41,12 +42,24 @@ def add_post(owner: User, closed_hours_ago: float | None = None) -> Post:
     return post
 
 
-def test_visitor_is_warned_before_the_pay_buttons(client: FlaskClient, poster: User) -> None:
+def test_visitor_logs_in_before_seeing_how_to_pay(
+    client: FlaskClient, poster: User, donor: User
+) -> None:
     post = add_post(poster)
-    page = client.get(f"/posts/{post.id}/chip-in").get_data(as_text=True)
-    assert page.index("Log in first") < page.index('class="pay-buttons"')
-    assert f'href="/login?next=/posts/{post.id}/chip-in">Log in first' in page
-    assert "Already paid?" in page
+    url = f"/posts/{post.id}/chip-in"
+    page = client.get(url).get_data(as_text=True)
+    assert "Log in to chip in" in page
+    assert f'<a class="btn" href="/login?next={url}">Log in</a>' in page
+    assert f'<a class="btn btn-secondary" href="/signup?next={url}">Sign up</a>' in page
+    handles = [h for h in (poster.cashapp_handle, poster.venmo_handle, poster.paypal_handle) if h]
+    assert handles
+    for hidden in ("pay-buttons", "chip-amount", "cash.app", "venmo.com", "paypal.me", *handles):
+        assert hidden not in page
+    g.pop("_login_user", None)
+    login_as(client, donor)
+    page = client.get(url).get_data(as_text=True)
+    assert 'class="pay-buttons"' in page
+    assert "Log in to chip in" not in page
 
 
 def test_login_and_signup_keep_the_way_back(client: FlaskClient) -> None:
@@ -193,8 +206,10 @@ def test_owner_gets_no_late_form(client: FlaskClient, poster: User) -> None:
 def test_late_visitor_is_told_to_log_in(client: FlaskClient, poster: User) -> None:
     post = add_post(poster, closed_hours_ago=1)
     page = client.get(f"/posts/{post.id}/chip-in").get_data(as_text=True)
-    assert "Log in first" not in page
-    assert "to record your gift so it counts." in page
+    assert "Log in to chip in" not in page
+    assert "log in to record it so it counts" in page
+    assert f'href="/login?next=/posts/{post.id}/chip-in">Log in</a>' in page
+    assert 'id="chip-amount"' not in page
 
 
 def test_unverified_donor_is_told_before_paying(

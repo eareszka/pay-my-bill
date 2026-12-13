@@ -52,6 +52,9 @@ RETIRED_STEPS = {("help", 4): 3}
 @bp.get("/how/<any(help, ask):path>", defaults={"step": 1})
 @bp.get("/how/<any(help, ask):path>/<int:step>")
 def how(path: str, step: int) -> str | Response:
+    # Like the doors, the story is only for people who aren't logged in (#403).
+    if current_user.is_authenticated:
+        return redirect(url_for("main.index"))
     total = STORY_STEPS[path]
     if (path, step) in RETIRED_STEPS:
         return redirect(url_for("main.how", path=path, step=RETIRED_STEPS[path, step]), 301)
@@ -66,13 +69,11 @@ def how(path: str, step: int) -> str | Response:
         total=total,
         prefetch=story_neighbors(path, step, total),
     )
-    return front_door_page(html) if not current_user.is_authenticated else html
+    return front_door_page(html)
 
 
 def story_neighbors(path: str, step: int, total: int) -> list[str]:
     # The pages one tap away, fetched ahead so Next and Back open at once (#219).
-    if current_user.is_authenticated:
-        return []
     back = url_for("main.how", path=path, step=step - 1) if step > 1 else url_for("main.home")
     if step < total:
         return [url_for("main.how", path=path, step=step + 1), back]

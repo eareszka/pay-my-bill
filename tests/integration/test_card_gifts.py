@@ -172,8 +172,8 @@ def test_card_form_hidden_without_stripe_or_when_not_ready(
 
 def test_logged_out_visitor_is_asked_to_log_in(client: FlaskClient, post: Post) -> None:
     page = client.get(f"/posts/{post.id}/chip-in").get_data(as_text=True)
-    assert "Chip in instantly" in page
-    assert "Log in first" in page
+    assert "Log in to chip in" in page
+    assert "Chip in instantly" not in page
 
 
 def test_checkout_redirects_to_stripe_with_direct_charge(

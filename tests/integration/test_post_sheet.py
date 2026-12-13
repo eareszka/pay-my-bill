@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from flask import g
 from flask.testing import FlaskClient
 
 from app.accounts import anonymize
@@ -175,10 +176,15 @@ def test_the_app_shows_chat_nowhere(client: FlaskClient, make_user: MakeUser) ->
     login_as(client, make_user("dev_tom"))
     chat = f"/posts/{post.id}/chat"
     app_ua = {"User-Agent": "Mozilla/5.0 (iPhone) YearnlyApp"}
-    for page in (f"/posts/{post.id}", "/feed", "/u/maria_g", "/how/help"):
+    for page in (f"/posts/{post.id}", "/feed", "/u/maria_g"):
         assert 'href="#i-chat"' in client.get(page).get_data(as_text=True)
         in_app = client.get(page, headers=app_ua).get_data(as_text=True)
         assert 'href="#i-chat"' not in in_app
         assert chat not in in_app
     assert client.get(chat).status_code == 200
     assert client.get(chat, headers=app_ua).status_code == 404
+    # The story is only for logged-out visitors (#403).
+    visitor = client.application.test_client()
+    g.pop("_login_user", None)
+    assert 'href="#i-chat"' in visitor.get("/how/help").get_data(as_text=True)
+    assert 'href="#i-chat"' not in visitor.get("/how/help", headers=app_ua).get_data(as_text=True)
