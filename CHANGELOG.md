@@ -4,6 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 ### Changed
+- The iOS app is now version 1.0.1 (#401). Apple closed 1.0 for new builds once it was approved; 1.0.1 carries push notifications (#261) and the new icon (#399). Android stays 1.0 until its first release.
 - A new app icon everywhere (#399, the owner's logo): a lowercase y on two mint cards. It replaces the iPhone and Android icons, the favicon, the home-screen and install icons, and the App Store product-page art. The App Store shows it from the next build. `docs/brand/yearnly-icon-1024.png` is the master; the old HTML source is gone.
 - Payout setup is web-only, like card gifts (#358, owner's decision; ADR 0022 amended). Inside the apps, Settings has no card-gifts section and the Stripe Connect pages answer 404. Posting with no way to be paid asks for a Cash App, Venmo, or PayPal handle there.
 - CI hygiene (#366). The daily jobs and demo data run in the `production` GitHub environment, and TestFlight in `app-store`, so their secrets can leave repository scope. The App Store Connect key reaches only the two steps that use it. Checkouts don't keep the job's token, and TestFlight builds pin Xcode 26.6. `.gitignore` covers signing keys and local env files, and `.env.example` no longer describes a card-gift fee.
