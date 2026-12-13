@@ -25,7 +25,8 @@ def test_new_visitors_get_just_the_two_doors(client: FlaskClient) -> None:
     assert '<a class="home-door home-door-help" href="/how/help">' in page
     assert '<a class="home-door home-door-ask" href="/how/ask">' in page
     assert '<a class="btn home-signup" href="/signup">Sign up</a>' in page
-    assert 'Already have an account? <a href="/login">Log in</a>' in page
+    assert '<a class="btn btn-secondary home-login" href="/login">Log in</a>' in page
+    assert '<a class="home-look" href="/feed">Just look around</a>' in page
     assert "how-step" not in page
     assert 'aria-label="Main"' not in page
 
@@ -55,12 +56,15 @@ def test_every_step_keeps_sign_up_and_log_in_at_the_foot(
         page = page_at(client, step_url(path, step))
         way_in = page.split('<div class="home-way-in how-way-in">')[1]
         assert f'<a class="btn home-signup" href="/signup?from={path}">Sign up</a>' in way_in
-        assert 'Already have an account? <a href="/login">Log in</a>' in way_in
+        assert '<a class="btn btn-secondary home-login" href="/login">Log in</a>' in way_in
 
 
-def test_logged_in_stories_have_no_way_in(client: FlaskClient, make_user: MakeUser) -> None:
+@pytest.mark.parametrize("url", ["/", "/how/help", "/how/help/2", "/how/ask/3", "/how/help/4"])
+def test_logged_in_people_never_see_the_story(
+    client: FlaskClient, make_user: MakeUser, url: str
+) -> None:
     login_as(client, make_user("maria_g"))
-    assert "how-way-in" not in page_at(client, "/how/help/2")
+    assert client.get(url).location == "/feed"
 
 
 @pytest.mark.parametrize(("path", "total", "other"), STORIES)
@@ -68,16 +72,9 @@ def test_each_story_ends_on_sign_up_or_the_other_story(
     client: FlaskClient, path: str, total: int, other: str
 ) -> None:
     page = page_at(client, f"/how/{path}/{total}")
-    assert "how-end" not in page
     assert f'href="{other}">' in page
     assert "Or see how" in page
     assert 'rel="next"' not in page
-
-
-def test_a_logged_in_reader_ends_at_the_feed(client: FlaskClient, make_user: MakeUser) -> None:
-    login_as(client, make_user("maria_g"))
-    page = page_at(client, "/how/ask/3")
-    assert '<a class="btn how-end" href="/feed">Go to the feed</a>' in page
 
 
 @pytest.mark.parametrize("url", ["/how/help/0", "/how/help/5", "/how/ask/4", "/how/give"])
@@ -135,12 +132,6 @@ def test_other_logged_out_pages_keep_the_nav(client: FlaskClient, url: str) -> N
     assert "front-door" not in page
     # A scrolling feed never reaches a footer (#322); the other pages keep theirs.
     assert ("site-footer" in page) is (url != "/feed")
-
-
-def test_logged_in_stories_keep_the_nav(client: FlaskClient, make_user: MakeUser) -> None:
-    login_as(client, make_user("maria_g"))
-    page = page_at(client, "/how/help")
-    assert 'aria-label="Main"' in page and "front-door" not in page
 
 
 def test_feed_is_open_to_everyone(client: FlaskClient) -> None:

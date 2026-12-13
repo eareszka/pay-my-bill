@@ -4,6 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 ### Changed
+- Look around freely, log in to contribute (#403, the owner's decision). The how-it-works story shows only when you're logged out; logged in, its links go to the feed. Log in is now a full button beside Sign up on the start page and every story step, and "Just look around" opens the feed. Logged out, Chip in asks you to log in and brings you back to the same post, instead of showing pay buttons for a gift that could never count, and profiles don't list payment handles. The feed, Discover, Leaders, posts, and profiles stay open to everyone.
 - The iOS app is now version 1.0.1 (#401). Apple closed 1.0 for new builds once it was approved; 1.0.1 carries push notifications (#261) and the new icon (#399). Android stays 1.0 until its first release.
 - A new app icon everywhere (#399, the owner's logo): a lowercase y on two mint cards. It replaces the iPhone and Android icons, the favicon, the home-screen and install icons, and the App Store product-page art. The App Store shows it from the next build. `docs/brand/yearnly-icon-1024.png` is the master; the old HTML source is gone.
 - Payout setup is web-only, like card gifts (#358, owner's decision; ADR 0022 amended). Inside the apps, Settings has no card-gifts section and the Stripe Connect pages answer 404. Posting with no way to be paid asks for a Cash App, Venmo, or PayPal handle there.

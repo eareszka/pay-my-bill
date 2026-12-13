@@ -37,9 +37,10 @@ def test_front_door(ui: Ui) -> None:
     page = ui.page
     expect(page.locator(".home-door-help")).to_be_visible()
     expect(page.locator(".home-door-ask")).to_be_visible()
-    # The front door offers only Sign up and Log in (#196), with no top bar (#205).
+    # The front door offers Sign up, Log in, and a look around (#196, #403), with no top bar (#205).
     expect(page.locator(".home-signup")).to_have_text("Sign up")
-    expect(page.locator(".home-login a")).to_have_text("Log in")
+    expect(page.locator(".home-login")).to_have_text("Log in")
+    expect(page.locator(".home-look")).to_be_in_viewport()
     ui.check("doors")
     assert_clean(ui)
 
@@ -54,7 +55,7 @@ def test_how_it_works_stories(ui: Ui) -> None:
             expect(ui.page).to_have_url(re.compile(re.escape(suffix) + "/?$"))
             # Sign up and Log in stay on screen on every step (2026-11-16).
             expect(ui.page.locator(".how-way-in .home-signup")).to_be_in_viewport()
-            expect(ui.page.locator(".how-way-in .home-login a")).to_be_in_viewport()
+            expect(ui.page.locator(".how-way-in .home-login")).to_be_in_viewport()
             ui.check(f"{path}-step{step}")
             if step < 3:
                 ui.goto(f"/how/{path}/{step + 1}")

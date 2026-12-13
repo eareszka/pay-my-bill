@@ -54,6 +54,17 @@ def test_save_profile_normalizes_and_shows_handles(
     assert "paypal.me/MariaG" in page
 
 
+def test_logged_out_profile_asks_for_a_login_instead_of_handles(
+    client: FlaskClient, make_user: MakeUser
+) -> None:
+    make_user("maria_g", cashapp_handle="$maria", paypal_handle="MariaG", bio="Hi there")
+    page = client.get("/u/maria_g").get_data(as_text=True)
+    assert "Hi there" in page
+    assert '<a href="/login?next=/u/maria_g">Log in</a> to see how to pay maria_g.' in page
+    assert "$maria" not in page
+    assert "paypal.me" not in page
+
+
 def test_no_notice_when_handles_unchanged(
     client: FlaskClient, make_user: MakeUser, caplog: pytest.LogCaptureFixture
 ) -> None:

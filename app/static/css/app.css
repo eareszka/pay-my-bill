@@ -1007,13 +1007,12 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
 .home-door:hover .home-door-go .icon { transform: translateX(4px); }
 .home-door:active .home-door-go { transform: scale(0.98); }
 .home-door:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
-/* The way in: the green Sign up, then Log in as the gray pill it is in the logged-out bar. */
-.home-way-in { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 10px; }
-.home-signup { width: 100%; min-height: 52px; font-size: 1.0625rem; }
-.home-login { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; margin: 0; color: var(--muted); }
-.home-login a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-weight: 700; color: var(--ink); text-decoration: none; background: var(--fill); border-radius: var(--pill); transition: background-color var(--fast) ease-out, transform var(--fast) var(--ease-out); }
-.home-login a:hover { background: var(--fill-hover); }
-.home-login a:active { transform: scale(0.98); }
+/* The way in: the green Sign up and the gray Log in side by side (#403), then a quiet way to look around first. */
+.home-way-in { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 10px; }
+.home-way-in .btn { min-height: 52px; font-size: 1.0625rem; }
+.home-look { grid-column: 1 / -1; justify-self: center; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; color: var(--ink); font-weight: 700; }
+.login-first { display: flex; gap: 8px; }
+.login-first .btn { flex: 1; }
 
 /* A story step, paced like the composer: thin step bars, the line as a large title, the example as the app's own
    white card, then a gray back circle, the count and a green next circle in thumb reach. */
@@ -1051,7 +1050,6 @@ body.stage-page .container-wide:has(> .home, > .how, > .join) { max-width: none;
 .how-controls { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; min-height: 52px; margin: 0 8px; }
 .how-controls .how-back { justify-self: start; }
 .how-controls > :last-child:not(.how-count) { justify-self: end; }
-.how-end { white-space: nowrap; }
 .how-back, .how-next { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; transition: background-color var(--fast) ease-out, transform var(--fast) var(--ease-out); }
 .how-back { color: var(--ink); background: var(--nav-fill); }
 .how-back:hover { background: var(--nav-fill-hover); }
@@ -1181,7 +1179,7 @@ body:not(.front-door) .join { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .arrive .home-door, .arrive .home-way-in { animation: how-fade-in 200ms ease-out both; }
-  .how-switch:active, .how-back:active, .how-next:active, .home-door:active .home-door-go, .home-login a:active { transform: none; }
+  .how-switch:active, .how-back:active, .how-next:active, .home-door:active .home-door-go { transform: none; }
 }
 @keyframes door-rise { from { opacity: 0; transform: translateY(24px); } }
 @keyframes door-words { from { opacity: 0; transform: translateY(12px); } }

@@ -30,9 +30,10 @@ def owner(make_user: MakeUser) -> User:
 
 
 def test_open_post_shows_story_poster_goal_progress_and_handles(
-    client: FlaskClient, owner: User
+    client: FlaskClient, owner: User, make_user: MakeUser
 ) -> None:
     post = add_post(owner)
+    login_as(client, make_user("dev_tom"))
     page = client.get(f"/posts/{post.id}").get_data(as_text=True)
     assert '<h1 class="post-title">Electric bill help</h1>' in page
     assert "AC broke in August.\nThe bill came in high." in page

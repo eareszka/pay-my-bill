@@ -1,5 +1,7 @@
 {# How to pay them, as pills (#324). The pay buttons on a post open each app. #}
-{% if user.has_payment_handle %}
+{% if user.has_payment_handle and not current_user.is_authenticated %}
+  <p class="hint handle-none"><a href="{{ url_for('auth.login', next=url_for('profile.show', username=user.username)) }}">Log in</a> to see how to pay {{ user.username }}.</p>
+{% elif user.has_payment_handle %}
   <ul class="handle-pills" aria-label="How to pay {{ user.username }}">
     {% if user.cashapp_handle %}<li><span class="handle-app">Cash App</span> {{ user.cashapp_handle }}</li>{% endif %}
     {% if user.venmo_handle %}<li><span class="handle-app">Venmo</span> {{ user.venmo_handle }}</li>{% endif %}
