@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Numbers · Yearnly{% endblock %}
+{% macro cells(row) %}
+  <td>{{ row.signups }}</td>
+  <td>{{ row.verified }}</td>
+  <td>{{ row.posts }}</td>
+  <td>{{ row.posters }}</td>
+  <td>{{ row.gifts }}</td>
+  <td>{{ row.confirmed }}</td>
+  <td>{{ row.confirmed_cents | cents }}</td>
+  <td>{{ row.givers }}</td>
+{% endmacro %}
+{% block content %}
+  <h1>Numbers</h1>
+  <p><a href="{{ url_for('admin.queue') }}">‹ Admin queue</a></p>
+  <p class="hint">Weeks run Monday to Sunday in UTC. A gift is confirmed in the week its poster confirmed it. Demo accounts are left out.</p>
+  <div class="page-form admin-numbers">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Week of</th>
+          <th scope="col">Sign-ups</th>
+          <th scope="col">Verified</th>
+          <th scope="col">Posts</th>
+          <th scope="col">People who posted</th>
+          <th scope="col">Gifts recorded</th>
+          <th scope="col">Gifts confirmed</th>
+          <th scope="col">Confirmed</th>
+          <th scope="col">People who gave</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">All time</th>
+          {{ cells(total) }}
+        </tr>
+        {% for week in weeks %}
+          <tr>
+            <th scope="row">{{ week.start.strftime("%b %d, %Y") }}{% if loop.first %} (so far){% endif %}</th>
+            {{ cells(week) }}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

@@ -851,6 +851,10 @@ fieldset.field > legend { margin-bottom: 4px; padding: 0; font-weight: 700; }
 .site-footer a { display: inline-block; min-width: 44px; padding-inline: 4px; margin-inline: -4px; text-align: center; }
 .admin-item { margin-bottom: 12px; }
 .admin-item h3 { margin: 0 0 4px; font-size: 1rem; }
+.admin-numbers { overflow-x: auto; }
+.admin-numbers table { border-collapse: collapse; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.admin-numbers th, .admin-numbers td { padding: 6px 10px; text-align: right; }
+.admin-numbers th:first-child { text-align: left; }
 
 /* The new-post photo step (#279), like a dating app's photo grid: five portrait boxes, three across. Each is a file
    input with its picture behind it; the first is the cover and required. Tapping a filled box swaps its photo. */

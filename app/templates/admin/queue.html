@@ -12,6 +12,7 @@
 {%- endmacro %}
 {% block content %}
   <h1>Admin queue</h1>
+  <p><a href="{{ url_for('admin.numbers') }}">Numbers: sign-ups, posts, and gifts by week ›</a></p>
 
   <h2>Waiting for review ({{ flagged | length }})</h2>
   {% for post in flagged %}
