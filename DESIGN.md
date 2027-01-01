@@ -283,6 +283,7 @@ Round, filled for the one action, gray for the rest.
 ### Navigation
 - **Phone:** section circles (Feed, Discover, Leaders, and Admin for admins) are 48px Nav Gray circles floating at the bottom left, with the name for screen readers only; "+" for Post floats at the bottom right. The bell and your circle (44px) sit top right, or Log in and Sign up pills while logged out. A pending gift count is a small white badge on the bell.
 - **Current:** the current circle is Yearnly Green with a 2px white ring inset 6px and a heavier 2.5px glyph stroke, so it never rests on colour alone. The green circle is the link's own `::before`, so it slides from the section you left to the one you open.
+- **Tapped:** a section or tab you tap turns current at once and the circle sets off, before the next page arrives; that page joins the slide where it was, or leaves it be if it had finished. Only when the page takes longer than 400ms does the tapped mark breathe (opacity 1 to 0.6, 800ms, back and forth). With reduced motion nothing slides and the mark dims once and holds. Sections still swap with a cut.
 - **Desktop:** one row of labeled pills in the black bar, transparent at rest, gray fill on hover, the current one a green pill with the heavier glyph.
 - **Segmented pills** (feed filter, leader tabs): gray pills with muted 700-weight text, at least 44px; the current one fills Yearnly Green with white text.
 

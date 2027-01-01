@@ -4,10 +4,13 @@ Every page along the way gets a full-page screenshot and the design checks; a te
 the flow breaks or if any check finds something.
 """
 
+import contextlib
 import re
+import time
 
 import pytest
-from playwright.sync_api import expect
+from playwright.sync_api import Error as PlaywrightError
+from playwright.sync_api import Route, expect
 from sqlalchemy import select
 
 from app.extensions import db
@@ -334,21 +337,132 @@ def test_the_front_door_holds_still_and_the_feed_scrolls(ui: Ui, live_server: Li
     assert ui.page.evaluate(f"Math.abs({circles} - innerHeight) <= 1")
 
 
-def test_current_pill_slides_from_the_last_tab(ui: Ui, live_server: LiveServer) -> None:
-    ui.page.add_init_script(
-        "window.slides = []; const animate = Element.prototype.animate;"
-        "Element.prototype.animate = function (frames, options) {"
-        " if (options?.pseudoElement === '::before')"
-        "  window.slides.push([this.textContent.trim(), frames[0].left, frames[0].top]);"
-        " return animate.call(this, frames, options); };"
-    )
+# Counts the pill's slides on each page, and notes what the bar showed right after a tap on it and
+# again 800ms later. The notes outlive the page in sessionStorage, so the next page can read them.
+RECORD_TAPS = """
+window.slides = [];
+const animate = Element.prototype.animate;
+Element.prototype.animate = function (frames, options) {
+  if (options?.pseudoElement === "::before") window.slides.push(this.textContent.trim());
+  return animate.call(this, frames, options);
+};
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.(".topbar > nav a");
+  if (!link) return;
+  const note = (key) => sessionStorage.setItem(key, JSON.stringify({
+    path: window.location.pathname,
+    current: document.querySelector('.topbar > nav a[aria-current="page"]')?.textContent.trim(),
+    slides: window.slides,
+    mark: parseFloat(getComputedStyle(link.querySelector(".icon")).opacity),
+    going: document.querySelectorAll(".is-going").length,
+  }));
+  setTimeout(() => note("tap-at-once"), 0);
+  setTimeout(() => note("tap-later"), 800);
+});
+"""
+NOTES = "(key) => JSON.parse(sessionStorage.getItem(key))"
+
+
+def slow(route: Route) -> None:
+    """Hold a page back for over a second, as a slow connection would."""
+    time.sleep(1.2)
+    # A page given up on for another tap has nothing left to continue.
+    with contextlib.suppress(PlaywrightError):
+        route.continue_()
+
+
+def test_a_tapped_section_answers_before_its_page_arrives(
+    make_ui: UiFactory, live_server: LiveServer
+) -> None:
+    # Without the service worker, so the test itself can slow a page down.
+    ui = make_ui(service_workers="block")
+    page = ui.page
+    page.add_init_script(RECORD_TAPS)
     ui.login(live_server.make_user("slider"))
     ui.goto("/feed")
-    ui.page.get_by_role("link", name="Leaders").click()
-    ui.page.wait_for_url(re.compile(r"/leaders"))
-    ui.page.wait_for_function("() => window.slides.length > 0")
-    # The green circle slides over from Feed, the section you left.
-    assert ui.page.evaluate("window.slides[0][0]") == "Leaders"
+    page.route(re.compile(r"/leaders"), slow)
+    page.get_by_role("link", name="Leaders", exact=True).click()
+    page.wait_for_url(re.compile(r"/leaders"))
+    ui.settle()
+    # Still on the feed, Leaders was already the current circle with the pill on its way (#410).
+    at_once = page.evaluate(NOTES, "tap-at-once")
+    assert at_once["path"].startswith("/feed")
+    assert at_once["current"] == "Leaders"
+    assert at_once["slides"] == ["Leaders"]
+    assert at_once["mark"] == 1
+    # The page was slow, so the circle's mark had started to breathe.
+    later = page.evaluate(NOTES, "tap-later")
+    assert later["path"].startswith("/feed")
+    assert later["mark"] < 1
+    expect(page.get_by_role("link", name="Leaders", exact=True)).to_have_attribute(
+        "aria-current", "page"
+    )
+    expect(page.locator(".is-going")).to_have_count(0)
+    # The slide had finished before this page came, so it doesn't play a second time.
+    assert page.evaluate("window.slides") == []
+    ui.check("leaders-after-tap")
+    assert_clean(ui)
+
+
+def test_a_second_tap_takes_over_from_the_first(
+    make_ui: UiFactory, live_server: LiveServer
+) -> None:
+    ui = make_ui(service_workers="block")
+    page = ui.page
+    page.add_init_script(RECORD_TAPS)
+    ui.login(live_server.make_user("twice"))
+    ui.goto("/feed")
+    page.route(re.compile(r"/(discover|leaders)"), slow)
+    # Leaders is tapped from inside the page, 300ms after Discover and before Discover arrives.
+    page.evaluate(
+        """() => document.addEventListener("click", () => setTimeout(() =>
+          [...document.querySelectorAll(".nav-main a")]
+            .find((a) => a.textContent.trim() === "Leaders").click(),
+        300), { once: true })"""
+    )
+    page.get_by_role("link", name="Discover", exact=True).click(no_wait_after=True)
+    page.wait_for_url(re.compile(r"/leaders"))
+    ui.settle()
+    later = page.evaluate(NOTES, "tap-later")
+    assert later["path"].startswith("/feed")
+    # Only the circle tapped last is current and waiting.
+    assert later["current"] == "Leaders"
+    assert later["going"] == 1
+
+
+def test_a_quick_page_picks_the_slide_up(ui: Ui, live_server: LiveServer) -> None:
+    page = ui.page
+    page.add_init_script(RECORD_TAPS)
+    ui.login(live_server.make_user("quick"))
+    ui.goto("/feed")
+    page.get_by_role("link", name="Leaders", exact=True).click()
+    page.wait_for_url(re.compile(r"/leaders"))
+    ui.settle()
+    assert page.evaluate(NOTES, "tap-at-once")["current"] == "Leaders"
+    expect(page.get_by_role("link", name="Feed", exact=True)).not_to_have_attribute(
+        "aria-current", "page"
+    )
+    expect(page.locator(".is-going")).to_have_count(0)
+
+
+def test_a_tapped_section_answers_without_motion(
+    make_ui: UiFactory, live_server: LiveServer
+) -> None:
+    ui = make_ui(reduced_motion="reduce", service_workers="block")
+    page = ui.page
+    page.add_init_script(RECORD_TAPS)
+    ui.login(live_server.make_user("calm"))
+    ui.goto("/feed")
+    page.route(re.compile(r"/discover"), slow)
+    page.get_by_role("link", name="Discover", exact=True).click()
+    page.wait_for_url(re.compile(r"/discover"))
+    ui.settle()
+    at_once = page.evaluate(NOTES, "tap-at-once")
+    assert at_once["current"] == "Discover"
+    # Nothing slides; the slow page still shows, as a mark that dims once and holds.
+    assert at_once["slides"] == []
+    assert page.evaluate(NOTES, "tap-later")["mark"] == pytest.approx(0.6)
+    assert page.evaluate("window.slides") == []
 
 
 @pytest.mark.parametrize("size", ["mobile"])

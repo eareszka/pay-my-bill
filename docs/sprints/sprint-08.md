@@ -26,6 +26,11 @@
 | Rebuild 4: composer, edit, results update | #323 | main + ui | — | To do |
 | Rebuild 5: logged-out feed, sign up, log in, stories | #325 | main + ui | — | To do |
 | Rebuild 6: admin, legal, errors, offline, finish review | #326 | ui | — | To do |
+| Smoother navigation, Instagram-style (owner's ask, epic) | #409 | main + ui | — | In progress |
+| Nav 1: sections answer at once | #410 | ui | — | In review |
+| Nav 2: detail screens push and pop, clean swipe back | #411 | ui | — | To do |
+| Nav 3: pull to refresh | #412 | ui | — | To do |
+| Nav 4: reactions in place | #413 | main + ui | — | To do |
 
 **Total:** 5 points, plus 8 carried (Sprint 7: 21 of 16).
 
@@ -89,3 +94,4 @@
 - 2026-12-11 (release): #401: iOS MARKETING_VERSION 1.0.1; the 1.0 train closed after approval and failed the TestFlight upload. Next: rerun TestFlight, submit 1.0.1. Blocked: none.
 - 2026-12-12 (release): #403: story only logged out; Log in button; Chip in and handles need a login, browsing stays open. Next: 1.0.1 store draft. Blocked: owner's TestFlight approval.
 - 2026-12-12 (release): #405: Log out in the app now deletes the 90-day login cookie (owner's TestFlight find). Next: owner rechecks; 1.0.1 is in review. Blocked: none.
+- 2027-01-01 (ui): #410: tapped section turns current at once, pill slides before the page comes, slow pages show on the circle. Next: #411 push and pop. Blocked: none.
