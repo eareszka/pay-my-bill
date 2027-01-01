@@ -89,6 +89,7 @@ PUBLIC_PAGES = frozenset(
 PRIVATE_PAGES = frozenset(
     {
         "activity.index",
+        "admin.numbers",
         "admin.queue",
         "auth.verify_pending",
         "gifts.index",
@@ -119,6 +120,7 @@ OWNER_ONLY: tuple[tuple[str, str, dict[str, str]], ...] = (
 # Every admin route.
 ADMIN_ROUTES = (
     ("admin.queue", "GET"),
+    ("admin.numbers", "GET"),
     ("admin.approve", "POST"),
     ("admin.ban", "POST"),
     ("admin.ban_cluster", "POST"),
@@ -213,7 +215,13 @@ def test_every_route_is_sorted(app: Flask) -> None:
     owner_only = {endpoint for endpoint, _, _ in OWNER_ONLY}
     admin = {endpoint for endpoint, _ in ADMIN_ROUTES}
     assert {rule.endpoint for rule in app.url_map.iter_rules() if "admin" in rule.endpoint} == admin
-    groups = [PUBLIC_POSTS, SELF_POSTS, VISITOR_ACTIONS, owner_only, admin - {"admin.queue"}]
+    groups = [
+        PUBLIC_POSTS,
+        SELF_POSTS,
+        VISITOR_ACTIONS,
+        owner_only,
+        admin - {"admin.queue", "admin.numbers"},
+    ]
     posts = {rule.endpoint for rule in rules(app, "POST")}
     assert posts == set().union(*groups)
     assert sum(map(len, groups)) == len(posts), "a POST is in more than one group"

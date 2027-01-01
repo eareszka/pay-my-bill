@@ -5,6 +5,7 @@ from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import joinedload
 from werkzeug.wrappers import Response
 
+from app import numbers as usage
 from app import photos
 from app.accounts import anonymize
 from app.auth import admin_required
@@ -122,6 +123,12 @@ def queue() -> str:
         actions=actions,
         form=EmptyForm(),
     )
+
+
+@bp.get("/numbers")
+@admin_required
+def numbers() -> str:
+    return render_template("admin/numbers.html", total=usage.count(), weeks=usage.weekly())
 
 
 @bp.post("/posts/<int:post_id>/approve")
