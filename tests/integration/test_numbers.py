@@ -4,7 +4,16 @@ from flask.testing import FlaskClient
 
 from app.demo import DEMO_EMAIL_DOMAIN
 from app.extensions import db
-from app.models import Donation, DonationStatus, PaymentMethod, Post, PostKind, User
+from app.models import (
+    Donation,
+    DonationStatus,
+    PaymentMethod,
+    Post,
+    PostKind,
+    PostStatus,
+    User,
+    utcnow,
+)
 from app.numbers import count, week_start, weekly
 from tests.conftest import MakeUser, login_as
 
@@ -103,6 +112,50 @@ def test_demo_accounts_are_left_out(make_user: MakeUser) -> None:
 
     assert (total.signups, total.posts, total.posters) == (1, 1, 1)
     assert (total.gifts, total.confirmed, total.confirmed_cents, total.givers) == (0, 0, 0, 0)
+
+
+def test_posts_that_are_not_public_are_left_out_with_their_gifts(make_user: MakeUser) -> None:
+    poster, giver = make_user("pat"), make_user("gia")
+    make_post(poster, THIS_WEEK).status = PostStatus.PENDING_REVIEW
+    removed = make_post(poster, THIS_WEEK)
+    make_gift(removed, giver, THIS_WEEK, THIS_WEEK)
+    removed.status = PostStatus.REMOVED
+    closed = make_post(poster, THIS_WEEK)
+    make_gift(closed, giver, THIS_WEEK, THIS_WEEK)
+    closed.status = PostStatus.CLOSED
+    db.session.commit()
+
+    total = count()
+
+    assert (total.posts, total.posters) == (1, 1)
+    assert (total.gifts, total.confirmed, total.confirmed_cents, total.givers) == (1, 1, 2_500, 1)
+
+
+def test_banned_accounts_are_left_out(make_user: MakeUser) -> None:
+    banned, real = make_user("bo"), make_user("gia")
+    make_gift(make_post(banned, THIS_WEEK), real, THIS_WEEK, THIS_WEEK)
+    make_gift(make_post(real, THIS_WEEK), banned, THIS_WEEK, THIS_WEEK)
+    banned.banned_at = utcnow()
+    db.session.commit()
+
+    total = count()
+
+    assert (total.signups, total.verified, total.posts, total.posters) == (1, 1, 1, 1)
+    assert (total.gifts, total.confirmed, total.confirmed_cents, total.givers) == (0, 0, 0, 0)
+
+
+def test_a_confirmed_gift_with_no_confirm_time_counts_when_it_was_recorded(
+    make_user: MakeUser,
+) -> None:
+    post = make_post(make_user("pat"), LAST_WEEK)
+    gift = make_gift(post, make_user("gia"), LAST_WEEK + timedelta(days=1))
+    gift.status = DonationStatus.CONFIRMED
+    db.session.commit()
+
+    this_week, last_week, *_ = weekly(NOW)
+
+    assert (this_week.confirmed, last_week.confirmed, last_week.confirmed_cents) == (0, 1, 2_500)
+    assert count().confirmed == 1
 
 
 def test_the_page_shows_the_numbers_and_the_queue_links_to_it(

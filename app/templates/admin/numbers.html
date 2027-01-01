@@ -13,7 +13,8 @@
 {% block content %}
   <h1>Numbers</h1>
   <p><a href="{{ url_for('admin.queue') }}">‹ Admin queue</a></p>
-  <p class="hint">Weeks run Monday to Sunday in UTC. A gift is confirmed in the week its poster confirmed it. Demo accounts are left out.</p>
+  <p class="hint">Weeks run Monday to Sunday in UTC. A gift is confirmed in the week its poster confirmed it. Demo accounts, banned accounts, posts in review or removed, and gifts to or from any of them are left out.</p>
+  <p class="hint">A post held for review counts in the week it was approved. A deleted account still counts as a sign-up, but not as verified, so past weeks can change.</p>
   <div class="page-form admin-numbers">
     <table>
       <thead>

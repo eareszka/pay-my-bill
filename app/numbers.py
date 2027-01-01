@@ -1,18 +1,18 @@
 """Weekly usage numbers for the owner, counted from our own tables (#407).
 
-No third-party analytics and no cookie: the privacy policy promises neither. Demo accounts,
-their posts, and gifts to or from them are left out.
+No third-party analytics and no cookie: the privacy policy promises neither. Demo and banned
+accounts, posts that aren't public, and gifts to or from any of them are left out.
 """
 
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
-from sqlalchemy import ColumnElement, func, select
+from sqlalchemy import ColumnElement, func, or_, select
 
 from app.demo import DEMO_EMAIL_DOMAIN
 from app.extensions import db
-from app.models import Donation, DonationStatus, Post, User, utcnow
+from app.models import PUBLIC_STATUSES, Donation, DonationStatus, Post, User, utcnow
 
 WEEKS = 8
 
@@ -42,18 +42,26 @@ def _within(column: Any, start: datetime | None, end: datetime | None) -> list[C
 
 def count(start: datetime | None = None, end: datetime | None = None) -> Numbers:
     """What happened from start up to (not including) end. Either end may be open."""
-    demo_users = select(User.id).where(User.email.endswith(DEMO_EMAIL_DOMAIN))
-    demo_posts = select(Post.id).where(Post.user_id.in_(demo_users))
-    real_gift = (Donation.donor_id.not_in(demo_users), Donation.post_id.not_in(demo_posts))
+    left_out = select(User.id).where(
+        or_(User.email.endswith(DEMO_EMAIL_DOMAIN), User.banned_at.is_not(None))
+    )
+    # Posts in review or removed by an admin never reached the feed, so they aren't usage.
+    real_post = (Post.user_id.not_in(left_out), Post.status.in_(PUBLIC_STATUSES))
+    real_gift = (
+        Donation.donor_id.not_in(left_out),
+        Donation.post_id.in_(select(Post.id).where(*real_post)),
+    )
+    # A few confirmed gifts have no resolved_at; they fall back as the leaderboard's do.
+    confirmed_at = func.coalesce(Donation.resolved_at, Donation.created_at)
 
     signups, verified = db.session.execute(
         select(func.count(User.id), func.count(User.email_verified_at)).where(
-            User.id.not_in(demo_users), *_within(User.created_at, start, end)
+            User.id.not_in(left_out), *_within(User.created_at, start, end)
         )
     ).one()
     posts, posters = db.session.execute(
         select(func.count(Post.id), func.count(Post.user_id.distinct())).where(
-            Post.user_id.not_in(demo_users), *_within(Post.created_at, start, end)
+            *real_post, *_within(Post.created_at, start, end)
         )
     ).one()
     gifts = db.session.scalar(
@@ -68,7 +76,7 @@ def count(start: datetime | None = None, end: datetime | None = None) -> Numbers
         ).where(
             *real_gift,
             Donation.status == DonationStatus.CONFIRMED,
-            *_within(Donation.resolved_at, start, end),
+            *_within(confirmed_at, start, end),
         )
     ).one()
     return Numbers(
