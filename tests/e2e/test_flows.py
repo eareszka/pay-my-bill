@@ -11,7 +11,7 @@ from playwright.sync_api import expect
 from sqlalchemy import select
 
 from app.extensions import db
-from app.models import Donation, PaymentMethod, Post, PostKind, PostStatus, User
+from app.models import Donation, PaymentMethod, Post, PostKind, PostStatus, User, utcnow
 from tests.conftest import jpeg
 from tests.e2e.checks import assert_clean, long_motion
 from tests.e2e.conftest import LiveServer, Ui, UiFactory
@@ -445,3 +445,38 @@ def test_block_asks_first_then_blocks(ui: Ui, live_server: LiveServer) -> None:
     ui.goto("/profile#blocked")
     expect(ui.page.locator("#blocked .settings-item")).to_have_count(1)
     ui.check("blocked-list")
+
+
+def test_kudos_flips_in_place(ui: Ui, live_server: LiveServer) -> None:
+    with live_server.app.app_context():
+        post = db.session.scalars(
+            select(Post).where(Post.status == PostStatus.CLOSED).order_by(Post.id)
+        ).first()
+        assert post is not None, "the seed should have a closed post"
+        # The seed has no results updates, and reactions live under one.
+        post.update_body = "Rent is paid. Thank you, everyone who chipped in."
+        post.update_posted_at = utcnow()
+        db.session.commit()
+        post_id = post.id
+    page = ui.page
+    ui.login(live_server.make_user("cheerer"))
+    ui.goto(f"/posts/{post_id}")
+    kudos = page.locator("[data-reactions] button.react").first
+    kudos.scroll_into_view_if_needed()
+    before = kudos.inner_text()
+    count = int(kudos.get_attribute("data-count") or 0)
+    page.evaluate("window.same = true")
+    place = page.evaluate("scrollY")
+    kudos.click()
+    # The button flips and counts up where it is: same page, same place (#413).
+    pressed = page.locator("[data-reactions] button.react[aria-pressed='true']")
+    expect(pressed).to_have_text(f"Kudos {count + 1}")
+    expect(page.locator("[data-reactions-status]")).to_have_text("Reaction added.")
+    assert page.evaluate("window.same") is True
+    assert abs(page.evaluate("scrollY") - place) < 4
+    ui.check("kudos-given")
+    page.locator("[data-reactions] button.react").first.click()
+    expect(page.locator("[data-reactions] button.react").first).to_have_text(before)
+    expect(page.locator("[data-reactions] button.react[aria-pressed='true']")).to_have_count(0)
+    assert page.evaluate("window.same") is True
+    assert_clean(ui)

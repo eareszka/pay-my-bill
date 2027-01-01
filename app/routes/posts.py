@@ -415,7 +415,7 @@ def update(post_id: int) -> Response | tuple[str, int]:
 
 @bp.post("/<int:post_id>/react/<any(kudos, up, hmm):kind>")
 @verified_required
-def react(post_id: int, kind: str) -> Response:
+def react(post_id: int, kind: str) -> Response | str:
     post = locked_post(post_id)
     if (
         post is None
@@ -442,6 +442,9 @@ def react(post_id: int, kind: str) -> Response:
         if other in mine:
             post.reactions.remove(mine[other])
     db.session.commit()
+    # react.js keeps the reader on the page and swaps in the new buttons and counts (#413).
+    if request.headers.get("X-Requested-With") == "fetch":
+        return render_template("posts/_reactions.html", post=post, reactions=reaction_view(post))
     return redirect(url_for("posts.show", post_id=post_id, _anchor="update"))
 
 

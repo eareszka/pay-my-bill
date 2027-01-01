@@ -302,3 +302,49 @@ def test_donor_is_told_what_the_emoji_mean(client: FlaskClient, post: Post, dono
 def test_poster_gets_no_emoji_hint(client: FlaskClient, post: Post, poster: User) -> None:
     login_as(client, poster)
     assert "reactions-hint" not in client.get(f"/posts/{post.id}").get_data(as_text=True)
+
+
+def test_a_reaction_from_the_page_script_answers_with_the_new_buttons(
+    client: FlaskClient, post: Post, stranger: User
+) -> None:
+    login_as(client, stranger)
+    in_place = {"X-Requested-With": "fetch"}
+
+    response = client.post(f"/posts/{post.id}/react/kudos", data=ON, headers=in_place)
+
+    assert response.status_code == 200
+    assert kinds(post, stranger) == {ReactionKind.KUDOS}
+    page = response.get_data(as_text=True)
+    # Just the reactions block, with the button pressed and the count it now has.
+    assert "<html" not in page
+    assert 'aria-pressed="true"' in page
+    assert 'data-count="1"' in page
+    assert f"/posts/{post.id}/react/kudos" in page
+
+    response = client.post(f"/posts/{post.id}/react/kudos", data=OFF, headers=in_place)
+
+    assert response.status_code == 200
+    assert kinds(post, stranger) == set()
+    assert 'aria-pressed="false"' in response.get_data(as_text=True)
+
+
+def test_a_reaction_without_the_script_still_redirects(
+    client: FlaskClient, post: Post, stranger: User
+) -> None:
+    login_as(client, stranger)
+
+    response = client.post(f"/posts/{post.id}/react/kudos", data=ON)
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith(f"/posts/{post.id}#update")
+
+
+def test_the_page_script_gets_the_same_refusals(
+    client: FlaskClient, post: Post, stranger: User
+) -> None:
+    login_as(client, stranger)
+    in_place = {"X-Requested-With": "fetch"}
+
+    # A thumbs up is for people whose gift was confirmed.
+    assert client.post(f"/posts/{post.id}/react/up", data=ON, headers=in_place).status_code == 403
+    assert kinds(post, stranger) == set()

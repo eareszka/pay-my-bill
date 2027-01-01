@@ -257,6 +257,7 @@ Round, filled for the one action, gray for the rest.
 - **Secondary:** gray fill with ink text (dark gray on black, light gray in a card), no stroke. Hover one step lighter or darker.
 - **Danger:** Danger Red fill, white text, hover #a5241e, on either ground.
 - **Press:** pills give to 98% on press, circles to 92%; with reduced motion nothing scales, colour still answers.
+- **Reactions:** Kudos, 👍 and 🤨 flip and count the moment you tap, in place; the pill settles from 94% over 240ms, and the server's counts then replace the guess. With reduced motion it only changes colour.
 - **Disabled:** 50% opacity, not-allowed cursor.
 
 ### Chips and tags

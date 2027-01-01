@@ -70,7 +70,9 @@
       <p class="hint">Posted {{ post.update_posted_at | date }}</p>
       <p class="post-body update-body">{{ post.update_body }}</p>
       {% if post.update_photo_key %}<img class="update-photo" src="{{ photo_url(post.update_photo_key) }}" alt="Photo from {{ post.user.username }}'s update" loading="lazy" decoding="async">{% endif %}
-      {% include "posts/_reactions.html" %}
+      {# react.js swaps this block in place when you tap a reaction (#413). #}
+      <div data-reactions>{% include "posts/_reactions.html" %}</div>
+      <p class="sr-only" role="status" data-reactions-status></p>
     </section>
   {% elif post.owes_update and is_owner %}
     {% set helped = post.confirmed_donors | length %}
@@ -140,6 +142,7 @@
     </section>
   {% endif %}
   <script src="{{ url_for('static', filename='js/viewer.js') }}" defer></script>
+  {% if post.update_body %}<script src="{{ url_for('static', filename='js/react.js') }}" defer></script>{% endif %}
 {% endblock %}
 {% block action_bar %}
   {# Visitors reach the poster from the foot, in thumb reach: Chat, and Chip in as the one filled action. #}
