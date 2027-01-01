@@ -1241,6 +1241,15 @@ body:not(.front-door) .join { min-height: 0; }
 @keyframes sheet-in { from { transform: translateY(100%); } }
 @keyframes sheet-out { to { transform: translateY(100%); } }
 
+/* A tapped section turns current before its page arrives (#410, pill.js). Only if that page is slow, after 400ms,
+   does its mark breathe, so a wait reads as the app working and a quick page never shows it. With reduced motion
+   the mark dims once and holds. */
+.is-going .icon, .nav-user.is-going .nav-label, .tabs a.is-going { animation: nav-wait 800ms ease-in-out 400ms infinite alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .is-going .icon, .nav-user.is-going .nav-label, .tabs a.is-going { animation: nav-wait 1ms linear 400ms forwards; }
+}
+@keyframes nav-wait { to { opacity: 0.6; } }
+
 /* Every press answers at once (#314): circles give to 92%, pills to 98%, on the compositor. */
 .back-pill:active, .menu-item:active, .tabs a:active { transform: scale(0.98); }
 .topbar > nav a .icon { transition: transform var(--fast) var(--ease-out); }
