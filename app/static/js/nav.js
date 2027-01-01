@@ -1,13 +1,38 @@
 // Moving around (#322). Back steps back through history when that's where you came from, so the page you
 // return to keeps its place. A card grows into its post and shrinks home again. Chip in and Chat slide up over
-// the post as sheets and down off it. "…" menus close on a tap outside or Escape. Loaded in <head> without
-// defer, so pageswap and pagereveal are heard in time. A block keeps these names to itself.
+// the post as sheets and down off it. Any other detail screen pushes in from the right and slides back out
+// (#411). "…" menus close on a tap outside or Escape. Loaded in <head> without defer, so pageswap and
+// pagereveal are heard in time. A block keeps these names to itself.
 {
   const POST = /^\/posts\/(\d+)$/;
   const SHEET = /^(\/posts\/\d+)\/(chip-in|chat)$/;
   const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pathOf = (url) => { try { return new URL(url, window.location.href).pathname; } catch { return null; } };
   const plain = (event) => !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0);
+  // Safari slides the page itself when you swipe back from the edge, so our own move would play on top of it.
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  // Short notes from one page to the next, kept in sessionStorage and good for a few seconds.
+  const BACK = "nav-back";
+  const LINK = "nav-link";
+  const MOVE = "nav-move";
+  const PAIR = "nav-pair";
+  const note = (key, value) => { try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), ...value })); } catch {} };
+  const take = (key, within) => {
+    try {
+      const found = JSON.parse(sessionStorage.getItem(key));
+      sessionStorage.removeItem(key);
+      return found && Date.now() - found.at <= within ? found : null;
+    } catch { return null; }
+  };
+
+  // A push or a pop follows a tap on a link, never a form that lands back on its own page.
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (!link || !plain(event)) return;
+    note(link.matches("a[data-back], a.sheet-close") ? BACK : LINK, {});
+  }, true);
+  document.addEventListener("submit", () => { take(LINK, 0); take(BACK, 0); }, true);
 
   // Back and a sheet's ×: history when the page before is where they lead, else the link itself.
   document.addEventListener("click", (event) => {
@@ -37,17 +62,33 @@
   };
 
   window.addEventListener("pageswap", (event) => {
+    // The tap may be a while ago by now: a slow page swaps in long after it.
+    const tapped = take(BACK, 30000);
+    const linked = take(LINK, 30000);
     if (!event.viewTransition || calm()) return;
-    const to = pathOf(event.activation?.entry?.url);
-    const here = window.location.pathname;
-    const opening = to && POST.exec(to);
-    if (opening) {
-      name(document.getElementById(`post-${opening[1]}`), opening[1]);
+    const activation = event.activation;
+    const traverse = activation?.navigationType === "traverse";
+    // Back with no tap on our Back pill is the browser's own: on an iPhone, the swipe from the edge.
+    if (traverse && !tapped && ios) {
+      event.viewTransition.skipTransition();
       return;
     }
+    const back = Boolean(tapped) || (traverse && activation.entry?.index < activation.from?.index);
+    const to = pathOf(activation?.entry?.url);
+    const here = window.location.pathname;
+    const move = { back, link: Boolean(tapped || linked || traverse), detail: document.body.classList.contains("detail"), pair: false };
+    const opening = to && POST.exec(to);
     const leaving = POST.exec(here);
-    // Leaving a post for anywhere but its own sheets: the post shrinks back into its card.
-    if (leaving && to && !SHEET.test(to)) name(document.querySelector(".post-detail"), leaving[1]);
+    if (opening) {
+      const card = document.getElementById(`post-${opening[1]}`);
+      name(card, opening[1]);
+      move.pair = Boolean(card);
+    } else if (back && leaving && to && !SHEET.test(to) && take(PAIR, Infinity)?.id === leaving[1]) {
+      // Going back from a post that grew out of a card: it shrinks back into the card.
+      name(document.querySelector(".post-detail"), leaving[1]);
+      move.pair = true;
+    }
+    note(MOVE, move);
   });
 
   window.addEventListener("pagereveal", (event) => {
@@ -66,10 +107,20 @@
       return;
     }
     if (calm()) return;
+    const move = take(MOVE, 5000);
     const post = POST.exec(here);
-    if (post && from && !SHEET.test(from)) name(document.querySelector(".post-detail"), post[1]);
+    // The post grows only out of a card the page before had; any other way in, it pushes like the rest.
+    if (post && from && !SHEET.test(from) && move?.pair) {
+      name(document.querySelector(".post-detail"), post[1]);
+      note(PAIR, { id: post[1] });
+    }
     const back = from && POST.exec(from);
-    if (back) name(document.getElementById(`post-${back[1]}`), back[1]);
+    if (back && move?.pair) name(document.getElementById(`post-${back[1]}`), back[1]);
+    // Detail screens push in from the right and slide back out; sections and forms just cut.
+    if (!named.size && move?.link && from !== here) {
+      if (move.back && move.detail) event.viewTransition.types.add("pop");
+      else if (!move.back && document.body.classList.contains("detail")) event.viewTransition.types.add("push");
+    }
     event.viewTransition.finished?.then(unname, unname);
   });
 

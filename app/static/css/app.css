@@ -1240,6 +1240,18 @@ body:not(.front-door) .join { min-height: 0; }
 }
 @keyframes sheet-in { from { transform: translateY(100%); } }
 @keyframes sheet-out { to { transform: translateY(100%); } }
+/* Any other detail screen pushes in from the right over the screen you left, which steps back and dims on the
+   black stage; Back slides it off again, quicker (#411). The curve is the one iPhone screens push with. */
+@media (prefers-reduced-motion: no-preference) {
+  html:active-view-transition-type(push)::view-transition-old(root) { animation: step-back 340ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+  html:active-view-transition-type(push)::view-transition-new(root) { animation: push-in 340ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+  html:active-view-transition-type(pop)::view-transition-old(root) { z-index: 1; animation: pop-out 280ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+  html:active-view-transition-type(pop)::view-transition-new(root) { animation: step-up 280ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+}
+@keyframes push-in { from { transform: translateX(100%); } }
+@keyframes pop-out { to { transform: translateX(100%); } }
+@keyframes step-back { to { transform: translateX(-24%); opacity: 0.4; } }
+@keyframes step-up { from { transform: translateX(-24%); opacity: 0.4; } }
 
 /* Every press answers at once (#314): circles give to 92%, pills to 98%, on the compositor. */
 .back-pill:active, .menu-item:active, .tabs a:active { transform: scale(0.98); }
