@@ -250,11 +250,17 @@ def test_feed_scrolls_and_back_keeps_your_place(ui: Ui, live_server: LiveServer)
     ui.check("feed")
     ui.page.mouse.wheel(0, 1200)
     ui.page.wait_for_function("() => scrollY > 600")
-    before = ui.page.evaluate("scrollY")
     seen = ui.page.evaluate(
         "() => [...document.querySelectorAll('.post-card')]"
         ".findIndex(card => card.getBoundingClientRect().top > 80)"
     )
+    # The click itself may nudge the card's title into view, so note the place after that.
+    ui.page.locator(".post-card .post-title a").nth(seen).scroll_into_view_if_needed()
+    ui.page.wait_for_function(
+        """() => new Promise((resolve) => { const y = scrollY;
+          setTimeout(() => resolve(scrollY === y), 250); })"""
+    )
+    before = ui.page.evaluate("scrollY")
     open_card(ui, seen)
     ui.check("post")
     expect(ui.page.locator(".back-pill")).to_contain_text("Feed")
@@ -445,3 +451,63 @@ def test_block_asks_first_then_blocks(ui: Ui, live_server: LiveServer) -> None:
     ui.goto("/profile#blocked")
     expect(ui.page.locator("#blocked .settings-item")).to_have_count(1)
     ui.check("blocked-list")
+
+
+# Notes the kind of move each page arrived with ("push", "pop", a sheet, or none), once nav.js
+# has named it.
+RECORD_MOVES = """
+window.addEventListener("pagereveal", (event) => {
+  window.move = null;
+  if (!event.viewTransition) return;
+  setTimeout(() => { window.move = [...event.viewTransition.types]; }, 0);
+});
+"""
+
+
+def arrival(ui: Ui) -> list[str] | None:
+    ui.page.wait_for_load_state("networkidle")
+    found: list[str] | None = ui.page.evaluate("window.move")
+    ui.settle()
+    return found
+
+
+def test_detail_screens_push_in_and_slide_back(ui: Ui, live_server: LiveServer) -> None:
+    page = ui.page
+    page.add_init_script(RECORD_MOVES)
+    ui.login(live_server.make_user("pusher"))
+    ui.goto("/feed")
+    # A card still grows into its post and shrinks home: no push on top of that (#411).
+    page.locator(".post-card .post-title a").first.click()
+    page.wait_for_url(re.compile(r"/posts/\d+$"))
+    assert arrival(ui) == []
+    page.locator(".back-pill").click()
+    page.wait_for_url(re.compile(r"/feed"))
+    assert arrival(ui) == []
+    # Someone's profile is a push; Back pops it off again.
+    page.locator(".post-card a.who").first.click()
+    page.wait_for_url(re.compile(r"/u/"))
+    assert arrival(ui) == ["push"]
+    ui.check("profile-pushed")
+    page.locator(".back-pill").click()
+    page.wait_for_url(re.compile(r"/feed"))
+    assert arrival(ui) == ["pop"]
+    # A section is a cut, not a push.
+    page.get_by_role("link", name="Leaders", exact=True).click()
+    page.wait_for_url(re.compile(r"/leaders"))
+    assert arrival(ui) == []
+    assert_clean(ui)
+
+
+def test_settings_pushes_and_saving_it_does_not(ui: Ui, live_server: LiveServer) -> None:
+    page = ui.page
+    page.add_init_script(RECORD_MOVES)
+    user = live_server.make_user("settler")
+    ui.login(user)
+    ui.goto(f"/u/{user}")
+    page.locator(".topbar-gear").click()
+    page.wait_for_url(re.compile(r"/profile"))
+    assert arrival(ui) == ["push"]
+    # Saving lands back on Settings: the same screen, so nothing slides.
+    page.locator(".settings-save").click()
+    page.wait_for_load_state("networkidle")
+    assert arrival(ui) in ([], None)

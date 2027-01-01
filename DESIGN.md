@@ -237,6 +237,8 @@ At 960px and up the nav moves into the top bar (60px): one row of labeled pills,
 
 **The Steady Chrome Rule.** The floating circles and the top controls hold still through every page change (named view transitions with no animation); only the content moves.
 
+**The Push and Pop Rule.** A detail screen reached by a link pushes in from the right (340ms, `cubic-bezier(0.32, 0.72, 0, 1)`) while the screen you left steps 24% to the left and dims to 40% on the black ground; Back slides it off again in 280ms. Three things don't push: a feed card still grows into its post, Chip in and Chat still rise as sheets, and sections and forms cut. On an iPhone, a swipe back from the edge plays Safari's own slide and nothing of ours. With reduced motion every change is a cut.
+
 ## Elevation & Depth
 
 Flat. There are no shadows, no blur or glass, and no borders on cards. Depth is tonal and binary: black ground, white card, with gray fills marking secondary controls on either. Layering is shown by placement and by motion (a card grows into its post, Chip in and Chat slide up over the post as sheets), never by a cast shadow. In forced-colours mode cards and circles gain a 1px CanvasText border so their edges survive.
