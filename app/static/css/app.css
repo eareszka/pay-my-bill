@@ -702,6 +702,11 @@ fieldset.field > legend { margin-bottom: 4px; padding: 0; font-weight: 700; }
 .reactions form { margin: 0; }
 .react { min-height: 44px; padding: 6px 14px; font-variant-numeric: tabular-nums; }
 .react[aria-pressed="true"] { background: var(--accent-tint); border-color: var(--accent); }
+/* A tapped reaction gives and settles as it flips in place (#413, react.js). */
+@media (prefers-reduced-motion: no-preference) {
+  .react.is-sent { animation: react-settle 240ms var(--ease-out); }
+}
+@keyframes react-settle { from { transform: scale(0.94); } }
 .reaction-count { color: var(--muted); font-variant-numeric: tabular-nums; }
 .reactions-hint { margin-top: 8px; }
 

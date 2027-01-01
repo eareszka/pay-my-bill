@@ -2,7 +2,7 @@
   <form method="post" action="{{ url_for('posts.react', post_id=post.id, kind=kind.value) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="on" value="{{ '0' if kind in reactions.mine else '1' }}">
-    <button type="submit" class="btn btn-secondary react" aria-pressed="{{ 'true' if kind in reactions.mine else 'false' }}" aria-label="{{ description }}{% if count %}, {{ count }}{% endif %}">{{ label }}{% if count %} {{ count }}{% endif %}</button>
+    <button type="submit" class="btn btn-secondary react" aria-pressed="{{ 'true' if kind in reactions.mine else 'false' }}" aria-label="{{ description }}{% if count %}, {{ count }}{% endif %}" data-label="{{ label }}"{% if count is not none %} data-count="{{ count }}"{% endif %}>{{ label }}{% if count %} {{ count }}{% endif %}</button>
   </form>
 {% endmacro %}
 {% set kudos, up, hmm = reactions.counts[ReactionKind.KUDOS], reactions.counts[ReactionKind.UP], reactions.counts[ReactionKind.HMM] %}
