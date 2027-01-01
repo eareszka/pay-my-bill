@@ -98,47 +98,54 @@
     });
   });
 
-  // Pull a sheet (Chip in, Chat) down from its top to slide it back to the post.
-  document.addEventListener("DOMContentLoaded", () => {
-    if (!SHEET.test(window.location.pathname)) return;
-    const page = document.querySelector("main");
-    const close = document.querySelector("a.sheet-close");
-    if (!page || !close) return;
+  // One finger pulling down from the very top of the page. onMove hears how far (0 when the pull lapses)
+  // and onEnd hears where it was let go. The sheet below and pull.js (#412) both ride on it.
+  const trackPull = ({ allow = () => true, onMove, onEnd }) => {
     const top = () => Math.max(document.body.scrollTop, document.documentElement.scrollTop) <= 0;
     let pull = null;
 
     document.addEventListener("touchstart", (event) => {
       const [touch] = event.touches;
-      pull = event.touches.length === 1 && top() ? { x: touch.clientX, y: touch.clientY, dy: 0 } : null;
+      pull = event.touches.length === 1 && top() && allow(event) ? { x: touch.clientX, y: touch.clientY, dy: 0 } : null;
     }, { passive: true });
 
     document.addEventListener("touchmove", (event) => {
       if (!pull) return;
       const [touch] = event.touches;
       const dy = touch.clientY - pull.y;
-      if (dy < 0 || !top() || Math.abs(touch.clientX - pull.x) > dy) {
-        pull.dy = 0;
-        page.style.transform = "";
-        return;
-      }
-      pull.dy = dy;
-      if (!calm()) page.style.transform = `translateY(${dy / 2}px)`;
+      pull.dy = dy < 0 || !top() || Math.abs(touch.clientX - pull.x) > dy ? 0 : dy;
+      onMove(pull.dy);
     }, { passive: true });
 
     const release = () => {
       if (!pull) return;
       const { dy } = pull;
       pull = null;
-      if (dy > 100) {
-        close.click();
-        return;
-      }
-      if (!dy || calm()) return;
-      const from = page.style.transform;
-      page.style.transform = "";
-      page.animate?.([{ transform: from }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+      onEnd(dy);
     };
     document.addEventListener("touchend", release);
     document.addEventListener("touchcancel", release);
+  };
+  window.yearnlyTrackPull = trackPull;
+
+  // Pull a sheet (Chip in, Chat) down from its top to slide it back to the post.
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!SHEET.test(window.location.pathname)) return;
+    const page = document.querySelector("main");
+    const close = document.querySelector("a.sheet-close");
+    if (!page || !close) return;
+    trackPull({
+      onMove: (dy) => { page.style.transform = dy && !calm() ? `translateY(${dy / 2}px)` : ""; },
+      onEnd: (dy) => {
+        if (dy > 100) {
+          close.click();
+          return;
+        }
+        if (!dy || calm()) return;
+        const from = page.style.transform;
+        page.style.transform = "";
+        page.animate?.([{ transform: from }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+      },
+    });
   });
 }
