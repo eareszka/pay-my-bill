@@ -445,3 +445,48 @@ def test_block_asks_first_then_blocks(ui: Ui, live_server: LiveServer) -> None:
     ui.goto("/profile#blocked")
     expect(ui.page.locator("#blocked .settings-item")).to_have_count(1)
     ui.check("blocked-list")
+
+
+# One finger pulling down the page from y=200, let go after `by` pixels.
+PULL_BY = """(by) => {
+  const at = (y) => [new Touch({identifier: 1, target: document.body, clientX: 200, clientY: y})];
+  const fire = (type, y) => document.dispatchEvent(new TouchEvent(type, {
+    touches: type === "touchend" ? [] : at(y), changedTouches: at(y), bubbles: true}));
+  fire("touchstart", 200);
+  fire("touchmove", 200 + by / 2);
+  fire("touchmove", 200 + by);
+  window.pulled = getComputedStyle(document.querySelector(".pull-mark")).opacity
+    + " " + document.querySelector(".pull-mark").className;
+  fire("touchend", 200 + by);
+}"""
+
+
+@pytest.mark.parametrize("size", ["mobile"])
+def test_pull_down_refreshes_a_section(ui: Ui, live_server: LiveServer) -> None:
+    page = ui.page
+    ui.login(live_server.make_user("puller"))
+    ui.goto("/feed?through=1")
+    page.evaluate("window.stale = true")
+    # A short pull shows the circle and settles back; nothing reloads (#412).
+    page.evaluate(PULL_BY, 80)
+    page.wait_for_timeout(500)
+    assert "is-ready" not in page.evaluate("window.pulled")
+    assert page.evaluate("window.stale") is True
+    assert page.evaluate("document.querySelector('main').style.transform") == ""
+    expect(page.locator(".pull-mark")).not_to_have_class(re.compile("is-shown"))
+    # A long pull turns it green, and letting go reloads the feed from its start.
+    page.evaluate(PULL_BY, 220)
+    page.wait_for_url(re.compile(r"/feed$"))
+    ui.settle()
+    assert page.evaluate("window.stale") is None
+    ui.check("feed-refreshed")
+    assert_clean(ui)
+
+
+@pytest.mark.parametrize("size", ["mobile"])
+def test_pull_to_refresh_stays_off_detail_screens(ui: Ui, live_server: LiveServer) -> None:
+    ui.login(live_server.make_user("unpuller"))
+    ui.goto(f"/posts/{open_post_by_someone_else(live_server)}")
+    expect(ui.page.locator(".pull-mark")).to_have_count(0)
+    ui.goto("/leaders")
+    expect(ui.page.locator(".pull-mark")).to_have_count(1)

@@ -1241,6 +1241,20 @@ body:not(.front-door) .join { min-height: 0; }
 @keyframes sheet-in { from { transform: translateY(100%); } }
 @keyframes sheet-out { to { transform: translateY(100%); } }
 
+/* Pull to refresh (#412, pull.js): a Nav Gray circle rides down on top of the page as you pull, in the gap that
+   opens under the top controls, and turns green once letting go will reload; it spins while the page reloads.
+   With reduced motion the page stays put, the circle shows just under the controls, and nothing turns. */
+.pull-mark { position: fixed; top: calc(var(--bar-h) - 44px); left: 50%; z-index: 12; display: grid; place-items: center; width: 40px; height: 40px; margin-left: -20px; color: var(--ink); background: var(--nav-fill); border-radius: 50%; opacity: 0; pointer-events: none; transition: background-color var(--fast) ease-out, opacity var(--fast) ease-out; }
+.pull-mark .icon { width: 20px; height: 20px; }
+.pull-mark.is-shown { opacity: 1; }
+.pull-mark.is-ready { color: var(--on-accent); background: var(--accent); }
+.pull-mark.is-loading .icon { animation: pull-spin 700ms linear infinite; }
+@keyframes pull-spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .pull-mark { top: calc(var(--bar-h) + 8px); }
+  .pull-mark.is-loading .icon { animation: none; }
+}
+
 /* Every press answers at once (#314): circles give to 92%, pills to 98%, on the compositor. */
 .back-pill:active, .menu-item:active, .tabs a:active { transform: scale(0.98); }
 .topbar > nav a .icon { transition: transform var(--fast) var(--ease-out); }

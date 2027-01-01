@@ -237,6 +237,8 @@ At 960px and up the nav moves into the top bar (60px): one row of labeled pills,
 
 **The Steady Chrome Rule.** The floating circles and the top controls hold still through every page change (named view transitions with no animation); only the content moves.
 
+**Pull to refresh.** On Feed, Discover, Leaders and Activity, pulling down from the top moves the page at half the finger's speed, and a 40px Nav Gray circle with the refresh glyph rides on top of it in the gap under the top controls. Past 140px of pull the circle turns Yearnly Green: letting go reloads, and the glyph spins until the page comes. Short of that the page settles back in 220ms. Touch only, never on a detail screen or sheet, and not while a menu is open. With reduced motion the page stays put, the circle shows just under the controls and nothing spins.
+
 ## Elevation & Depth
 
 Flat. There are no shadows, no blur or glass, and no borders on cards. Depth is tonal and binary: black ground, white card, with gray fills marking secondary controls on either. Layering is shown by placement and by motion (a card grows into its post, Chip in and Chat slide up over the post as sheets), never by a cast shadow. In forced-colours mode cards and circles gain a 1px CanvasText border so their edges survive.
